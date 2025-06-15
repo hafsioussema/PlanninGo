@@ -1,0 +1,11 @@
+# Flutter
+/frontend/build/
+/frontend/.dart_tool/
+/frontend/.idea/
+
+# Node.js
+/backend/node_modules/
+/backend/.env
+
+# Autres
+.DS_Store
