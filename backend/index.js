@@ -7,7 +7,7 @@ app.use(cors());
 app.use(express.json());
 
 app.get('/', (req, res) => {
-  res.send('API mobile sociale OK ✅');
+  res.send('API mobile sociale OK ');
 });
 
 const PORT = process.env.PORT || 5000;
