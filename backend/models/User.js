@@ -1,0 +1,25 @@
+const mongoose = require('mongoose');
+
+const userSchema = new mongoose.Schema({
+  name: String,
+  email: { type: String, unique: true },
+  password: String,
+  location: {
+    type: {
+      type: String,
+      enum: ['Point'],
+      required: true
+    },
+    coordinates: {
+      type: [Number],
+      required: true
+    }
+  },
+  preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Preference' }],
+  availability: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Availability' }]
+});
+
+// Create a 2dsphere index for geospatial queries
+userSchema.index({ location: '2dsphere' });
+
+module.exports = mongoose.model('User', userSchema);

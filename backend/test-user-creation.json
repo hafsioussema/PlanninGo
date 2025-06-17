@@ -1,0 +1,9 @@
+{
+  "name": "Test User Paris",
+  "email": "test.paris@example.com",
+  "password": "password123",
+  "location": {
+    "latitude": 48.8566,
+    "longitude": 2.3522
+  }
+} 

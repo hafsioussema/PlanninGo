@@ -1,0 +1,47 @@
+[
+  {
+    "name": "User Très Proche",
+    "email": "tres.proche@example.com",
+    "password": "password123",
+    "location": {
+      "latitude": 48.8566,
+      "longitude": 2.3522
+    }
+  },
+  {
+    "name": "User Proche",
+    "email": "proche@example.com",
+    "password": "password123",
+    "location": {
+      "latitude": 48.8600,
+      "longitude": 2.3500
+    }
+  },
+  {
+    "name": "User Moyen",
+    "email": "moyen@example.com",
+    "password": "password123",
+    "location": {
+      "latitude": 48.8700,
+      "longitude": 2.3400
+    }
+  },
+  {
+    "name": "User Loin",
+    "email": "loin@example.com",
+    "password": "password123",
+    "location": {
+      "latitude": 48.9000,
+      "longitude": 2.3000
+    }
+  },
+  {
+    "name": "User Très Loin",
+    "email": "tres.loin@example.com",
+    "password": "password123",
+    "location": {
+      "latitude": 48.9500,
+      "longitude": 2.2500
+    }
+  }
+] 
