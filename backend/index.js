@@ -1,21 +1,16 @@
+require('dotenv').config();
 const express = require('express');
 const cors = require('cors');
 const mongoose = require('mongoose');
-require('dotenv').config();
 
 const app = express();
 app.use(cors());
 app.use(express.json());
 
-// Connexion à MongoDB
-mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/planningo', {
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-}).then(() => {
-  console.log('Connecté à MongoDB');
-}).catch((err) => {
-  console.error('Erreur de connexion à MongoDB:', err);
-});
+// Connexion à MongoDB (sans options obsolètes)
+mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/planningo')
+  .then(() => console.log('Connecté à MongoDB'))
+  .catch((err) => console.error('Erreur de connexion à MongoDB:', err));
 
 // Importation des routes
 app.use('/api/users', require('./routes/user.routes'));
@@ -34,7 +29,7 @@ app.get('/', (req, res) => {
   res.send('API mobile sociale OK ');
 });
 
-const PORT = process.env.PORT || 5000;
+const PORT = process.env.PORT || 5050;
 app.listen(PORT, () => {
   console.log(`Serveur sur http://localhost:${PORT}`);
 });
