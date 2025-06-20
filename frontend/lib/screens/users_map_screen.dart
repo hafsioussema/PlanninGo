@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
+import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
 import '../services/user_service.dart';
 
@@ -10,38 +11,65 @@ class UsersMapScreen extends StatefulWidget {
 
 class _UsersMapScreenState extends State<UsersMapScreen> {
   final MapController _mapController = MapController();
-  late Future<List<dynamic>> _usersFuture;
+  late Future<List<Marker>> _markersFuture;
 
   @override
   void initState() {
     super.initState();
-    _usersFuture = UserService.getUsers();
+    _markersFuture = _loadUsersAndBuildMarkers();
   }
 
-  List<Marker> _buildMarkers(List<dynamic> users) {
+  Future<List<Marker>> _loadUsersAndBuildMarkers() async {
+    final users = await UserService.getUsers();
     return users.where((user) {
-      // Filter out users without a valid location
       return user['location'] != null &&
-             user['location']['coordinates'] != null &&
-             user['location']['coordinates'].length == 2;
+          user['location']['coordinates'] != null &&
+          user['location']['coordinates'].length == 2;
     }).map((user) {
       final coords = user['location']['coordinates'];
       final lat = coords[1].toDouble();
       final lng = coords[0].toDouble();
       return Marker(
-        width: 80.0,
-        height: 80.0,
+        width: 40.0,
+        height: 40.0,
         point: LatLng(lat, lng),
         child: GestureDetector(
-          onTap: () {
-            ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(content: Text('Utilisateur: ${user['name']}')),
-            );
-          },
-          child: Icon(Icons.location_on, color: Colors.blue, size: 40.0),
+          onTap: () => _showUserDetailsBottomSheet(context, user),
+          child: CircleAvatar(
+            child: Text(user['name']?[0] ?? 'U'),
+          ),
         ),
       );
     }).toList();
+  }
+
+  void _showUserDetailsBottomSheet(BuildContext context, dynamic user) {
+    showModalBottomSheet(
+      context: context,
+      builder: (context) {
+        return Container(
+          padding: EdgeInsets.all(16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(user['name'] ?? 'Utilisateur', style: Theme.of(context).textTheme.headlineSmall),
+              SizedBox(height: 8),
+              Text(user['email'] ?? 'Pas d\'email'),
+            ],
+          ),
+        );
+      },
+    );
+  }
+  
+  void _fitBounds(List<Marker> markers) {
+    if (markers.isEmpty) return;
+    var bounds = LatLngBounds.fromPoints(markers.map((m) => m.point).toList());
+    _mapController.fitCamera(CameraFit.bounds(
+      bounds: bounds,
+      padding: EdgeInsets.all(80.0),
+    ));
   }
 
   @override
@@ -50,8 +78,8 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
       appBar: AppBar(
         title: Text('Carte des utilisateurs'),
       ),
-      body: FutureBuilder<List<dynamic>>(
-        future: _usersFuture,
+      body: FutureBuilder<List<Marker>>(
+        future: _markersFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
@@ -63,12 +91,17 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
             return Center(child: Text('Aucun utilisateur à afficher'));
           }
 
-          final markers = _buildMarkers(snapshot.data!);
+          final markers = snapshot.data!;
+          
+          // Fit bounds after the first frame is built
+          WidgetsBinding.instance.addPostFrameCallback((_) {
+            _fitBounds(markers);
+          });
 
           return FlutterMap(
             mapController: _mapController,
             options: MapOptions(
-              initialCenter: LatLng(36.8065, 10.1815), // Tunis
+              initialCenter: LatLng(36.8065, 10.1815),
               initialZoom: 6.0,
             ),
             children: [
@@ -76,7 +109,25 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
                 urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
                 userAgentPackageName: 'com.example.frontend',
               ),
-              MarkerLayer(markers: markers),
+              MarkerClusterLayerWidget(
+                options: MarkerClusterLayerOptions(
+                  maxClusterRadius: 45,
+                  size: Size(40, 40),
+                  markers: markers,
+                  builder: (context, markers) {
+                    return Container(
+                      decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(20), color: Colors.blue),
+                      child: Center(
+                        child: Text(
+                          markers.length.toString(),
+                          style: TextStyle(color: Colors.white),
+                        ),
+                      ),
+                    );
+                  },
+                ),
+              ),
             ],
           );
         },
