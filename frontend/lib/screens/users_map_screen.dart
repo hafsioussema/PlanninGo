@@ -9,6 +9,7 @@ class UsersMapScreen extends StatefulWidget {
 }
 
 class _UsersMapScreenState extends State<UsersMapScreen> {
+  final MapController _mapController = MapController();
   late Future<List<dynamic>> _usersFuture;
 
   @override
@@ -65,6 +66,7 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
           final markers = _buildMarkers(snapshot.data!);
 
           return FlutterMap(
+            mapController: _mapController,
             options: MapOptions(
               initialCenter: LatLng(36.8065, 10.1815), // Tunis
               initialZoom: 6.0,
@@ -78,6 +80,26 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
             ],
           );
         },
+      ),
+      floatingActionButton: Column(
+        mainAxisAlignment: MainAxisAlignment.end,
+        children: [
+          FloatingActionButton(
+            heroTag: "zoomIn",
+            onPressed: () {
+              _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1);
+            },
+            child: Icon(Icons.add),
+          ),
+          SizedBox(height: 8),
+          FloatingActionButton(
+            heroTag: "zoomOut",
+            onPressed: () {
+              _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1);
+            },
+            child: Icon(Icons.remove),
+          ),
+        ],
       ),
     );
   }
