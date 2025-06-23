@@ -124,4 +124,23 @@ exports.logout = catchAsync(async (req, res, next) => {
     success: true,
     message: 'Déconnexion réussie'
   });
+});
+
+// Activate invitation
+exports.activateInvitation = catchAsync(async (req, res, next) => {
+  const { token, password } = req.body;
+  if (!token || !password) {
+    throw new AppError('Token et mot de passe sont obligatoires', 400);
+  }
+  const user = await User.findOne({ invitationToken: token });
+  if (!user) {
+    throw new AppError('Lien d\'invitation invalide ou expiré', 400);
+  }
+  // Hasher le mot de passe
+  const salt = await bcrypt.genSalt(10);
+  const hashedPassword = await bcrypt.hash(password, salt);
+  user.password = hashedPassword;
+  user.invitationToken = null;
+  await user.save();
+  res.status(200).json({ message: 'Mot de passe défini avec succès. Vous pouvez maintenant vous connecter.' });
 }); 

@@ -3,7 +3,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AdminService {
-  static String get baseUrl => 'http://192.168.100.216:5050/api/admins';
+  static String get baseUrl => 'http://192.168.143.80:5050/api/users/admins';
 
   static Future<void> createAdmin({required String name, required String email}) async {
     final prefs = await SharedPreferences.getInstance();
@@ -14,7 +14,14 @@ class AdminService {
         'Content-Type': 'application/json',
         if (token != null) 'Authorization': 'Bearer $token',
       },
-      body: jsonEncode({'name': name, 'email': email}),
+      body: jsonEncode({
+        'name': name,
+        'email': email,
+        'location': {
+          'type': 'Point',
+          'coordinates': [0, 0]
+        }
+      }),
     );
     if (response.statusCode != 201) {
       throw Exception(jsonDecode(response.body)['message'] ?? 'Erreur lors de la création de l\'admin');

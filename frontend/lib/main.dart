@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'screens/login_screen.dart';
 import 'screens/user_list_screen.dart';
+import 'screens/invitation_screen.dart';
 import 'services/auth_service.dart';
 
 void main() {
@@ -12,11 +13,24 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Planningo',
-    debugShowCheckedModeBanner: false,
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
+      onGenerateRoute: (settings) {
+        // Gestion de la route /invitation?token=...
+        if (settings.name != null && settings.name!.startsWith('/invitation')) {
+          final uri = Uri.parse(settings.name!);
+          final token = uri.queryParameters['token'] ?? '';
+          return MaterialPageRoute(
+            builder: (context) => InvitationScreen(token: token),
+            settings: settings,
+          );
+        }
+        // Route par défaut
+        return MaterialPageRoute(builder: (context) => AuthWrapper());
+      },
       home: AuthWrapper(),
     );
   }

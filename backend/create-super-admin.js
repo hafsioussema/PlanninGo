@@ -6,7 +6,7 @@ async function createSuperAdmin() {
   await mongoose.connect('mongodb+srv://oussema:1hd6SfMTNDnK1WHU@cluster0.j1kiqlr.mongodb.net/test?retryWrites=true&w=majority&appName=Cluster0');
 
   const email = 'superadmin@planningo.com';
-  const password = 'SuperPassword123'; // choisis un mot de passe fort
+  const password = 'SuperPassword123'; 
   const name = 'Super Admin';
 
   // Vérifie si le super admin existe déjà

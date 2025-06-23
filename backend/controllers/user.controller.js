@@ -4,6 +4,8 @@ const userService = require('../services/user.service');
 const User = require('../models/User');
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../errors/AppError');
+const crypto = require('crypto');
+const nodemailer = require('nodemailer');
 
 exports.createUser = catchAsync(async (req, res, next) => {
   const { name, email, password, location, preferences, availability } = req.body;
@@ -99,6 +101,59 @@ exports.getMe = catchAsync(async (req, res, next) => {
 
   res.status(200).json({
     message: 'Profil utilisateur récupéré avec succès',
+    user
+  });
+});
+
+exports.createAdmin = catchAsync(async (req, res, next) => {
+  const { name, email, location } = req.body;
+
+  if (!name || !email) {
+    throw new AppError('Nom et email sont obligatoires', 400);
+  }
+
+  // Vérifie si l'utilisateur existe déjà
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new AppError('Un utilisateur avec cet email existe déjà', 400);
+  }
+
+  // Génère un token d'invitation unique
+  const invitationToken = crypto.randomBytes(32).toString('hex');
+
+  // Crée l'utilisateur admin sans mot de passe
+  const user = await User.create({
+    name,
+    email,
+    location,
+    role: 'admin',
+    invitationToken
+  });
+
+  // Exemple d'URL d'invitation (à envoyer par email)
+  const invitationUrl = `http://localhost:8080/#/invitation?token=${invitationToken}`;
+
+  // Envoi de l'email d'invitation via Nodemailer (Gmail)
+  const transporter = nodemailer.createTransport({
+    service: 'gmail',
+    auth: {
+      user: 'ousemahafsi@gmail.com',
+      pass: 'cxqv ulna ozri jygo'
+    }
+  });
+
+  const mailOptions = {
+    from: 'ousemahafsi@gmail.com',
+    to: email,
+    subject: 'Invitation à devenir administrateur Planningo',
+    text: `Bonjour,\n\nVous avez été invité comme administrateur sur Planningo.\nCliquez sur ce lien pour définir votre mot de passe et activer votre compte :\n${invitationUrl}\n\nCe lien est à usage unique.\n\nL'équipe Planningo`
+  };
+
+  await transporter.sendMail(mailOptions);
+
+  res.status(201).json({
+    message: 'Administrateur créé. Un email d\'invitation a été envoyé.',
+    invitationUrl,
     user
   });
 }); 

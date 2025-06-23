@@ -16,7 +16,6 @@ mongoose.connect(process.env.MONGODB_URI || 'mongodb://localhost:27017/planningo
 const authRoutes = require('./routes/auth.routes');
 app.use('/api/auth', authRoutes);
 app.use('/api/users', require('./routes/user.routes'));
-app.use('/api/admins', require('./routes/admin.routes'));
 app.use('/api/activities', require('./routes/activity.routes'));
 app.use('/api/messages', require('./routes/message.routes'));
 app.use('/api/notifications', require('./routes/notification.routes'));

@@ -10,6 +10,9 @@ const { protect, restrictToAdmin } = require('../middleware/auth');
 // Route protégée : seuls les admins peuvent voir tous les utilisateurs
 router.get('/', protect, restrictToAdmin, userController.getAllUsers);
 
+// Route pour créer un admin avec invitation
+router.post('/admins', protect, restrictToAdmin, userController.createAdmin);
+
 router.post('/', userController.createUser);
 
 // Route pour récupérer le profil de l'utilisateur connecté

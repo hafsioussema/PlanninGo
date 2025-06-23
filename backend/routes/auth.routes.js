@@ -11,4 +11,7 @@ router.post('/login', authController.login);
 router.get('/me', protect, authController.getMe);
 router.post('/logout', protect, authController.logout);
 
+// Route d'activation d'invitation
+router.post('/invitation', authController.activateInvitation);
+
 module.exports = router; 

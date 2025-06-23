@@ -8,16 +8,16 @@ class AuthService {
   static String get baseUrl {
     if (kIsWeb) {
       // Pour Chrome/Web
-      return 'http://127.0.0.1:5050/api';
+      return 'http://192.168.143.80:5050/api';
     } else if (Platform.isAndroid) {
       // Pour Android (émulateur ou vrai téléphone)
-      return 'http://192.168.100.216:5050/api';
+      return 'http://192.168.143.80:5050/api';
     } else if (Platform.isMacOS) {
       // Pour macOS desktop
-      return 'http://127.0.0.1:5050/api';
+      return 'http://192.168.143.80:5050/api';
     } else {
       // Fallback
-      return 'http://127.0.0.1:5050/api';
+      return 'http://192.168.143.80:5050/api';
     }
   }
   
