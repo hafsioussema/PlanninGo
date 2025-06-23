@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/user_service.dart';
+import '../services/auth_service.dart';
 import 'package:frontend/screens/add_user_screen.dart';
 import 'users_map_screen.dart';
+import 'login_screen.dart';
 
 class UserListScreen extends StatefulWidget {
   @override
@@ -23,6 +25,24 @@ class _UserListScreenState extends State<UserListScreen> {
     });
   }
 
+  Future<void> _logout() async {
+    try {
+      await AuthService.logout();
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+        );
+      }
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Erreur lors de la déconnexion'),
+          backgroundColor: Colors.red,
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -41,6 +61,10 @@ class _UserListScreenState extends State<UserListScreen> {
             icon: Icon(Icons.refresh),
             onPressed: refreshUsers,
           ),
+          IconButton(
+            icon: Icon(Icons.logout),
+            onPressed: _logout,
+          ),
         ],
       ),
       body: FutureBuilder<List<dynamic>>(
@@ -49,7 +73,7 @@ class _UserListScreenState extends State<UserListScreen> {
           if (snapshot.connectionState == ConnectionState.waiting) {
             return Center(child: CircularProgressIndicator());
           } else if (snapshot.hasError) {
-            return Center(child: Text('Erreur: \\${snapshot.error}'));
+            return Center(child: Text('Erreur: ${snapshot.error}'));
           } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
             return Center(child: Text('Aucun utilisateur'));
           }

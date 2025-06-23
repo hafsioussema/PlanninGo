@@ -1,12 +1,35 @@
 import 'dart:convert';
+import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
-const String baseUrl = 'http://10.0.2.2:5050/api/users';
+String get baseUrl {
+  if (kIsWeb) {
+    // Pour Chrome/Web
+    return 'http://127.0.0.1:5050/api/users';
+  } else if (Platform.isAndroid) {
+    // Pour Android (émulateur ou vrai téléphone)
+    return 'http://192.168.100.216:5050/api/users';
+  } else if (Platform.isMacOS) {
+    // Pour macOS desktop
+    return 'http://127.0.0.1:5050/api/users';
+  } else {
+    // Fallback
+    return 'http://127.0.0.1:5050/api/users';
+  }
+}
 
 class UserService {
   // GET all users
   static Future<List<dynamic>> getUsers() async {
-    final response = await http.get(Uri.parse(baseUrl));
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.get(Uri.parse(baseUrl), headers: headers);
     if (response.statusCode == 200) {
       return jsonDecode(response.body);
     } else {

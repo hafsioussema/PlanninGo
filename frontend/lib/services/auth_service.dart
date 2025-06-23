@@ -1,0 +1,192 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart';
+
+class AuthService {
+  static String get baseUrl {
+    if (kIsWeb) {
+      // Pour Chrome/Web
+      return 'http://127.0.0.1:5050/api';
+    } else if (Platform.isAndroid) {
+      // Pour Android (émulateur ou vrai téléphone)
+      return 'http://192.168.100.216:5050/api';
+    } else if (Platform.isMacOS) {
+      // Pour macOS desktop
+      return 'http://127.0.0.1:5050/api';
+    } else {
+      // Fallback
+      return 'http://127.0.0.1:5050/api';
+    }
+  }
+  
+  // Register user
+  static Future<Map<String, dynamic>> register({
+    required String name,
+    required String email,
+    required String password,
+    Map<String, dynamic>? location,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/auth/register'),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'name': name,
+          'email': email,
+          'password': password,
+          if (location != null) 'location': location,
+        }),
+      );
+
+      final data = jsonDecode(response.body);
+      
+      if (response.statusCode == 201) {
+        // Sauvegarder le token
+        await _saveToken(data['token']);
+        await _saveUser(data['user']);
+        return data;
+      } else {
+        throw Exception(data['message'] ?? 'Erreur lors de l\'inscription');
+      }
+    } catch (e) {
+      throw Exception('Erreur de connexion: $e');
+    }
+  }
+
+  // Login user
+  static Future<Map<String, dynamic>> login({
+    required String email,
+    required String password,
+  }) async {
+    try {
+      final response = await http.post(
+        Uri.parse('$baseUrl/auth/login'),
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: jsonEncode({
+          'email': email,
+          'password': password,
+        }),
+      ).timeout(
+        Duration(seconds: 10),
+        onTimeout: () {
+          throw Exception('Délai d\'attente dépassé. Vérifiez votre connexion internet.');
+        },
+      );
+
+      final data = jsonDecode(response.body);
+
+      if (response.statusCode == 200) {
+        // Succès : on ne teste pas data['success'] mais le code HTTP
+        await _saveToken(data['token']);
+        await _saveUser(data['user']);
+        return data;
+      } else {
+        // Gérer les erreurs du backend de façon robuste
+        String errorMessage = 'Email ou mot de passe incorrect';
+        if (data is Map && data['message'] != null && data['message'] is String) {
+          errorMessage = data['message'];
+        } else if (data is Map && data['error'] != null && data['error'] is Map && data['error']['message'] is String) {
+          errorMessage = data['error']['message'];
+        }
+        throw Exception(errorMessage);
+      }
+    } on FormatException catch (e) {
+      throw Exception('Erreur de format de réponse: $e');
+    } on SocketException catch (e) {
+      throw Exception('Erreur de connexion au serveur: $e');
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+      throw Exception('Erreur de connexion: $e');
+    }
+  }
+
+  // Logout user
+  static Future<void> logout() async {
+    try {
+      final token = await _getToken();
+      if (token != null) {
+        await http.post(
+          Uri.parse('$baseUrl/auth/logout'),
+          headers: {
+            'Authorization': 'Bearer $token',
+            'Content-Type': 'application/json',
+          },
+        );
+      }
+    } catch (e) {
+      // Ignorer les erreurs lors du logout
+    } finally {
+      // Supprimer les données locales
+      await _clearLocalData();
+    }
+  }
+
+  // Get current user
+  static Future<Map<String, dynamic>?> getCurrentUser() async {
+    try {
+      final token = await _getToken();
+      if (token == null) return null;
+
+      final response = await http.get(
+        Uri.parse('$baseUrl/auth/me'),
+        headers: {
+          'Authorization': 'Bearer $token',
+          'Content-Type': 'application/json',
+        },
+      );
+
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        return data['user'];
+      }
+      return null;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  // Check if user is logged in
+  static Future<bool> isLoggedIn() async {
+    final token = await _getToken();
+    return token != null;
+  }
+
+  // Helper methods for local storage
+  static Future<void> _saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('auth_token', token);
+  }
+
+  static Future<String?> _getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('auth_token');
+  }
+
+  static Future<void> _saveUser(Map<String, dynamic> user) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('user_data', jsonEncode(user));
+  }
+
+  static Future<Map<String, dynamic>?> _getUser() async {
+    final prefs = await SharedPreferences.getInstance();
+    final userData = prefs.getString('user_data');
+    if (userData != null) {
+      return jsonDecode(userData);
+    }
+    return null;
+  }
+
+  static Future<void> _clearLocalData() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('auth_token');
+    await prefs.remove('user_data');
+  }
+} 
