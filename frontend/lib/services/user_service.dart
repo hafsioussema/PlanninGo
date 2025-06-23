@@ -3,11 +3,24 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import '../config/app_config.dart';
+
+String get baseUrl {
+  if (kIsWeb) {
+    // Pour Chrome/Web
+    return 'http://192.168.143.80:5050/api/users';
+  } else if (Platform.isAndroid) {
+    // Pour Android (émulateur ou vrai téléphone)
+    return 'http://192.168.143.80:5050/api/users';
+  } else if (Platform.isMacOS) {
+    // Pour macOS desktop
+    return 'http://192.168.143.80:5050/api/users';
+  } else {
+    // Fallback
+    return 'http://192.168.143.80:5050/api/users';
+  }
+}
 
 class UserService {
-  static String get baseUrl => AppConfig.usersUrl;
-  
   // GET all users
   static Future<List<dynamic>> getUsers() async {
     final prefs = await SharedPreferences.getInstance();
@@ -59,4 +72,6 @@ class UserService {
       throw Exception('Erreur lors de la suppression de l\'utilisateur');
     }
   }
+
+
 }

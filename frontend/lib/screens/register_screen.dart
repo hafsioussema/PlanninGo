@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
 import 'user_list_screen.dart';
+import 'map_picker_screen.dart';
+import 'package:latlong2/latlong.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -17,7 +19,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
   bool _isLoading = false;
   bool _obscurePassword = true;
   bool _obscureConfirmPassword = true;
-  Map<String, dynamic>? _selectedLocation;
+  LatLng? _selectedLocation;
 
   @override
   void dispose() {
@@ -35,19 +37,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
       _isLoading = true;
     });
 
-                  try {
-                    await AuthService.register(
-                name: _nameController.text.trim(),
-                email: _emailController.text.trim(),
-                password: _passwordController.text,
-                location: _selectedLocation,
-              );
-
-              if (mounted) {
-                Navigator.of(context).pushReplacement(
-                  MaterialPageRoute(builder: (context) => UserListScreen()),
-                );
+    try {
+      await AuthService.register(
+        name: _nameController.text.trim(),
+        email: _emailController.text.trim(),
+        password: _passwordController.text,
+        location: _selectedLocation != null
+            ? {
+                'type': 'Point',
+                'coordinates': [_selectedLocation!.longitude, _selectedLocation!.latitude]
               }
+            : null,
+      );
+
+      if (mounted) {
+        Navigator.of(context).pushReplacement(
+          MaterialPageRoute(builder: (context) => UserListScreen()),
+        );
+      }
     } catch (e) {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -66,22 +73,22 @@ class _RegisterScreenState extends State<RegisterScreen> {
     }
   }
 
-  void _selectLocation() {
-    // Pour simplifier, on utilise une localisation par défaut
-    // Dans une vraie app, vous pourriez ouvrir une carte pour sélectionner
-    setState(() {
-      _selectedLocation = {
-        'type': 'Point',
-        'coordinates': [2.3522, 48.8566] // Paris par défaut
-      };
-    });
-    
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Localisation définie sur Paris (vous pourrez la modifier plus tard)'),
-        backgroundColor: Colors.green,
-      ),
+  Future<void> _selectLocation() async {
+    final result = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => MapPickerScreen()),
     );
+    if (result != null && result is LatLng) {
+      setState(() {
+        _selectedLocation = result;
+      });
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Position choisie !'),
+          backgroundColor: Colors.green,
+        ),
+      );
+    }
   }
 
   @override
@@ -270,24 +277,13 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         SizedBox(height: 16),
 
                         // Location Selection
-                        Container(
-                          width: double.infinity,
-                          child: OutlinedButton.icon(
-                            onPressed: _selectLocation,
-                            icon: Icon(Icons.location_on, color: Colors.green.shade600),
-                            label: Text(
-                              _selectedLocation != null 
-                                  ? 'Localisation définie' 
-                                  : 'Définir ma localisation',
-                              style: TextStyle(color: Colors.green.shade600),
-                            ),
-                            style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: Colors.green.shade600),
-                              shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
-                              ),
-                              padding: EdgeInsets.symmetric(vertical: 16),
-                            ),
+                        ElevatedButton.icon(
+                          icon: Icon(Icons.location_on),
+                          label: Text(_selectedLocation == null ? 'Choisir ma position (optionnel)' : 'Position choisie'),
+                          onPressed: _selectLocation,
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: _selectedLocation == null ? Colors.grey.shade300 : Colors.green.shade600,
+                            foregroundColor: _selectedLocation == null ? Colors.black : Colors.white,
                           ),
                         ),
                         SizedBox(height: 24),

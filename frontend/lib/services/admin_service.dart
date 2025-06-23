@@ -1,10 +1,9 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
-import '../config/app_config.dart';
 
 class AdminService {
-  static String get baseUrl => AppConfig.adminUrl;
+  static String get baseUrl => 'http://192.168.143.80:5050/api/users/admins';
 
   static Future<void> createAdmin({required String name, required String email}) async {
     final prefs = await SharedPreferences.getInstance();

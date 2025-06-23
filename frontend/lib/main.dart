@@ -1,63 +1,101 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart';
 import 'screens/login_screen.dart';
 import 'screens/user_list_screen.dart';
 import 'screens/invitation_screen.dart';
-import 'screens/config_screen.dart';
 import 'services/auth_service.dart';
-import 'config/app_config.dart';
-import 'utils/ip_detector.dart';
 
-void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialiser la configuration IP au démarrage
-  await _initializeApp();
-  
+void main() {
   runApp(MyApp());
 }
 
-Future<void> _initializeApp() async {
-  try {
-    // Détecter l'IP locale automatiquement
-    final detectedIp = await IpDetector.detectIpAddress();
-    AppConfig.updateLocalIp(detectedIp);
-    print('IP détectée et configurée: $detectedIp');
-  } catch (e) {
-    print('Erreur lors de l\'initialisation IP: $e');
-    // Utiliser l'IP par défaut
-    AppConfig.updateLocalIp('192.168.143.80');
-  }
-}
-
 class MyApp extends StatelessWidget {
+  final Color primaryColor = Colors.green.shade700;
+  final Color accentColor = Colors.greenAccent.shade400;
+
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Planningo',
+      debugShowCheckedModeBanner: false,
       theme: ThemeData(
-        primarySwatch: Colors.blue,
+        colorScheme: ColorScheme.fromSeed(
+          seedColor: primaryColor,
+          primary: primaryColor,
+          secondary: accentColor,
+        ),
+        scaffoldBackgroundColor: Colors.grey[100],
+        appBarTheme: AppBarTheme(
+          backgroundColor: primaryColor,
+          foregroundColor: Colors.white,
+          elevation: 2,
+        ),
+        elevatedButtonTheme: ElevatedButtonThemeData(
+          style: ElevatedButton.styleFrom(
+            backgroundColor: primaryColor,
+            foregroundColor: Colors.white,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            elevation: 2,
+            textStyle: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        outlinedButtonTheme: OutlinedButtonThemeData(
+          style: OutlinedButton.styleFrom(
+            foregroundColor: primaryColor,
+            side: BorderSide(color: primaryColor),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+            textStyle: TextStyle(fontWeight: FontWeight.bold),
+          ),
+        ),
+        inputDecorationTheme: InputDecorationTheme(
+          filled: true,
+          fillColor: Colors.white,
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: BorderSide(color: primaryColor, width: 2),
+          ),
+          labelStyle: TextStyle(color: primaryColor),
+        ),
+        floatingActionButtonTheme: FloatingActionButtonThemeData(
+          backgroundColor: accentColor,
+          foregroundColor: Colors.white,
+        ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 4,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(16),
+          ),
+        ),
+        snackBarTheme: SnackBarThemeData(
+          backgroundColor: primaryColor,
+          contentTextStyle: TextStyle(color: Colors.white),
+        ),
+        progressIndicatorTheme: ProgressIndicatorThemeData(
+          color: accentColor,
+        ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
-      initialRoute: '/',
       onGenerateRoute: (settings) {
-        switch (settings.name) {
-          case '/':
-            return MaterialPageRoute(builder: (_) => LoginScreen());
-          case '/user-list':
-            return MaterialPageRoute(builder: (_) => UserListScreen());
-          case '/invitation':
-            final args = settings.arguments as Map<String, dynamic>?;
-            final token = args?['token'] as String?;
-            return MaterialPageRoute(
-              builder: (_) => InvitationScreen(token: token ?? ''),
-            );
-          case '/config':
-            return MaterialPageRoute(builder: (_) => ConfigScreen());
-          default:
-            return MaterialPageRoute(builder: (_) => LoginScreen());
+        // Gestion de la route /invitation?token=...
+        if (settings.name != null && settings.name!.startsWith('/invitation')) {
+          final uri = Uri.parse(settings.name!);
+          final token = uri.queryParameters['token'] ?? '';
+          return MaterialPageRoute(
+            builder: (context) => InvitationScreen(token: token),
+            settings: settings,
+          );
         }
+        // Route par défaut
+        return MaterialPageRoute(builder: (context) => AuthWrapper());
       },
+      home: AuthWrapper(),
     );
   }
 }
