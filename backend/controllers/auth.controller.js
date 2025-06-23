@@ -8,6 +8,9 @@ const { generateToken } = require('../middleware/auth');
 exports.register = catchAsync(async (req, res, next) => {
   const { name, email, password, location } = req.body;
 
+  // Empêcher l'utilisateur de définir le champ 'role' à l'inscription
+  // Le rôle sera toujours 'user' pour une inscription normale
+
   // Validation des champs obligatoires
   if (!name || !email || !password) {
     throw new AppError('Nom, email et mot de passe sont obligatoires', 400);
@@ -27,7 +30,8 @@ exports.register = catchAsync(async (req, res, next) => {
   const userData = {
     name,
     email,
-    password: hashedPassword
+    password: hashedPassword,
+    role: 'user' // Forcé à 'user' pour toute inscription normale
   };
 
   // Ajouter la location si fournie
@@ -47,7 +51,8 @@ exports.register = catchAsync(async (req, res, next) => {
     email: user.email,
     location: user.location,
     preferences: user.preferences,
-    availability: user.availability
+    availability: user.availability,
+    role: user.role
   };
 
   res.status(201).json({
@@ -89,7 +94,8 @@ exports.login = catchAsync(async (req, res, next) => {
     email: user.email,
     location: user.location,
     preferences: user.preferences,
-    availability: user.availability
+    availability: user.availability,
+    role: user.role
   };
 
   res.status(200).json({

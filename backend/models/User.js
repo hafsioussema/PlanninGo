@@ -16,7 +16,9 @@ const userSchema = new mongoose.Schema({
     }
   },
   preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Preference' }],
-  availability: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Availability' }]
+  availability: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Availability' }],
+  role: { type: String, enum: ['user', 'admin'], default: 'user' },
+  invitationToken: { type: String, default: null }
 });
 
 // Create a 2dsphere index for geospatial queries

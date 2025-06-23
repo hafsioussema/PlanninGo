@@ -86,4 +86,19 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
   }
 
   res.status(204).json({ message: 'Utilisateur supprimé avec succès', data: null });
+});
+
+exports.getMe = catchAsync(async (req, res, next) => {
+  const user = await User.findById(req.user._id)
+    .populate('preferences')
+    .populate('availability');
+
+  if (!user) {
+    throw new AppError('Utilisateur non trouvé', 404);
+  }
+
+  res.status(200).json({
+    message: 'Profil utilisateur récupéré avec succès',
+    user
+  });
 }); 
