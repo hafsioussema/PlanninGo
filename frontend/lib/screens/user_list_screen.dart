@@ -32,7 +32,7 @@ class _UserListScreenState extends State<UserListScreen> {
       role = user?['role'] ?? 'user';
       print('ROLE DEBUG: $role');
       if (role == 'admin') {
-        users = UserService.getUsers();
+    users = UserService.getUsers();
       } else {
         userProfile = AuthService.getCurrentUser();
       }
@@ -86,19 +86,19 @@ class _UserListScreenState extends State<UserListScreen> {
               },
             ),
           if (role == 'admin')
-            IconButton(
-              icon: Icon(Icons.map_outlined),
-              onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => UsersMapScreen()),
-                );
-              },
-            ),
+          IconButton(
+            icon: Icon(Icons.map_outlined),
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(builder: (context) => UsersMapScreen()),
+              );
+            },
+          ),
           if (role == 'admin')
-            IconButton(
-              icon: Icon(Icons.refresh),
-              onPressed: refreshUsers,
-            ),
+          IconButton(
+            icon: Icon(Icons.refresh),
+            onPressed: refreshUsers,
+          ),
           IconButton(
             icon: Icon(Icons.logout),
             onPressed: _logout,
@@ -109,36 +109,36 @@ class _UserListScreenState extends State<UserListScreen> {
           ? Center(child: CircularProgressIndicator())
           : role == 'admin'
               ? FutureBuilder<List<dynamic>>(
-                  future: users,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: CircularProgressIndicator());
-                    } else if (snapshot.hasError) {
+        future: users,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          } else if (snapshot.hasError) {
                       return Center(child: Text('Erreur: \\${snapshot.error}'));
-                    } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-                      return Center(child: Text('Aucun utilisateur'));
-                    }
-                    return ListView.builder(
-                      itemCount: snapshot.data!.length,
-                      itemBuilder: (context, index) {
-                        final user = snapshot.data![index];
-                        return ListTile(
-                          title: Text(user['name'] ?? ''),
-                          subtitle: Text(user['email'] ?? ''),
-                          trailing: IconButton(
-                            icon: Icon(Icons.delete, color: Colors.red),
-                            onPressed: () async {
-                              await UserService.deleteUser(user['_id']);
-                              refreshUsers();
-                            },
-                          ),
-                          onTap: () {
-                            // Pour la modification, à compléter plus tard
-                          },
-                        );
-                      },
-                    );
+          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+            return Center(child: Text('Aucun utilisateur'));
+          }
+          return ListView.builder(
+            itemCount: snapshot.data!.length,
+            itemBuilder: (context, index) {
+              final user = snapshot.data![index];
+              return ListTile(
+                title: Text(user['name'] ?? ''),
+                subtitle: Text(user['email'] ?? ''),
+                trailing: IconButton(
+                  icon: Icon(Icons.delete, color: Colors.red),
+                  onPressed: () async {
+                    await UserService.deleteUser(user['_id']);
+                    refreshUsers();
                   },
+                ),
+                onTap: () {
+                  // Pour la modification, à compléter plus tard
+                },
+              );
+            },
+          );
+        },
                 )
               : FutureBuilder<Map<String, dynamic>?>(
                   future: userProfile,
@@ -171,15 +171,15 @@ class _UserListScreenState extends State<UserListScreen> {
                 ),
       floatingActionButton: role == 'admin'
           ? FloatingActionButton(
-              child: Icon(Icons.add),
-              onPressed: () async {
-                final result = await Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => AddUserScreen()),
-                );
-                if (result == true) {
-                  refreshUsers();
-                }
-              },
+        child: Icon(Icons.add),
+        onPressed: () async {
+          final result = await Navigator.of(context).push(
+            MaterialPageRoute(builder: (context) => AddUserScreen()),
+          );
+          if (result == true) {
+            refreshUsers();
+          }
+        },
             )
           : null,
     );

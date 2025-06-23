@@ -1,11 +1,33 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'screens/login_screen.dart';
 import 'screens/user_list_screen.dart';
 import 'screens/invitation_screen.dart';
+import 'screens/config_screen.dart';
 import 'services/auth_service.dart';
+import 'config/app_config.dart';
+import 'utils/ip_detector.dart';
 
-void main() {
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  
+  // Initialiser la configuration IP au démarrage
+  await _initializeApp();
+  
   runApp(MyApp());
+}
+
+Future<void> _initializeApp() async {
+  try {
+    // Détecter l'IP locale automatiquement
+    final detectedIp = await IpDetector.detectIpAddress();
+    AppConfig.updateLocalIp(detectedIp);
+    print('IP détectée et configurée: $detectedIp');
+  } catch (e) {
+    print('Erreur lors de l\'initialisation IP: $e');
+    // Utiliser l'IP par défaut
+    AppConfig.updateLocalIp('192.168.143.80');
+  }
 }
 
 class MyApp extends StatelessWidget {
@@ -13,25 +35,29 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Planningo',
-      debugShowCheckedModeBanner: false,
       theme: ThemeData(
         primarySwatch: Colors.blue,
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
+      initialRoute: '/',
       onGenerateRoute: (settings) {
-        // Gestion de la route /invitation?token=...
-        if (settings.name != null && settings.name!.startsWith('/invitation')) {
-          final uri = Uri.parse(settings.name!);
-          final token = uri.queryParameters['token'] ?? '';
-          return MaterialPageRoute(
-            builder: (context) => InvitationScreen(token: token),
-            settings: settings,
-          );
+        switch (settings.name) {
+          case '/':
+            return MaterialPageRoute(builder: (_) => LoginScreen());
+          case '/user-list':
+            return MaterialPageRoute(builder: (_) => UserListScreen());
+          case '/invitation':
+            final args = settings.arguments as Map<String, dynamic>?;
+            final token = args?['token'] as String?;
+            return MaterialPageRoute(
+              builder: (_) => InvitationScreen(token: token ?? ''),
+            );
+          case '/config':
+            return MaterialPageRoute(builder: (_) => ConfigScreen());
+          default:
+            return MaterialPageRoute(builder: (_) => LoginScreen());
         }
-        // Route par défaut
-        return MaterialPageRoute(builder: (context) => AuthWrapper());
       },
-      home: AuthWrapper(),
     );
   }
 }
