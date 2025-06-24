@@ -6,6 +6,8 @@ const Availability = require('../models/Availability');
 const userService = require('../services/user.service');
 const userController = require('../controllers/user.controller');
 const { protect, restrictToAdmin } = require('../middleware/auth');
+const multer = require('multer');
+const path = require('path');
 
 // Route protégée : seuls les admins peuvent voir tous les utilisateurs
 router.get('/', protect, restrictToAdmin, userController.getAllUsers);
@@ -17,6 +19,20 @@ router.post('/', userController.createUser);
 
 // Route pour récupérer le profil de l'utilisateur connecté
 router.get('/me', protect, userController.getMe);
+router.patch('/me', protect, userController.updateMe);
+
+const storage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.join(__dirname, '../uploads'));
+  },
+  filename: function (req, file, cb) {
+    const ext = path.extname(file.originalname);
+    cb(null, req.user._id + '_' + Date.now() + ext);
+  }
+});
+const upload = multer({ storage });
+
+router.patch('/me/photo', protect, upload.single('photo'), userController.updatePhoto);
 
 // Routes for specific user by ID
 router.get('/:id', userController.getUserById);

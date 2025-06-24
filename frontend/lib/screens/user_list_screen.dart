@@ -69,6 +69,12 @@ class _UserListScreenState extends State<UserListScreen> {
       appBar: AppBar(
         title: Text(role == 'admin' ? 'Utilisateurs' : 'Mon profil'),
         actions: [
+          IconButton(
+            icon: Icon(Icons.account_circle),
+            onPressed: () {
+              Navigator.of(context).pushNamed('/profile');
+            },
+          ),
           if (role == 'admin')
             IconButton(
               icon: Icon(Icons.admin_panel_settings),

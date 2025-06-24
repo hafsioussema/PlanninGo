@@ -1,11 +1,11 @@
 const Preference = require('../models/Preference');
 const Availability = require('../models/Availability');
 const userService = require('../services/user.service');
-const User = require('../models/User');
 const catchAsync = require('../utils/catchAsync');
 const AppError = require('../errors/AppError');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
+const mailer = require('../utils/mailer');
 
 exports.createUser = catchAsync(async (req, res, next) => {
   const { name, email, password, location, preferences, availability } = req.body;
@@ -34,10 +34,9 @@ exports.createUser = catchAsync(async (req, res, next) => {
 });
 
 exports.getAllUsers = catchAsync(async (req, res, next) => {
-  const users = await User.find()
-    .populate('preferences')
-    .populate('availability');
-  res.json(users);
+  const { page, limit, sort, email, name } = req.query;
+  const result = await userService.getAllUsers({ page, limit, sort, email, name });
+  res.json(result);
 });
 
 exports.getUserById = catchAsync(async (req, res, next) => {
@@ -91,9 +90,7 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
 });
 
 exports.getMe = catchAsync(async (req, res, next) => {
-  const user = await User.findById(req.user._id)
-    .populate('preferences')
-    .populate('availability');
+  const user = await userService.getUserById(req.user._id);
 
   if (!user) {
     throw new AppError('Utilisateur non trouvé', 404);
@@ -112,36 +109,14 @@ exports.createAdmin = catchAsync(async (req, res, next) => {
     throw new AppError('Nom et email sont obligatoires', 400);
   }
 
-  // Vérifie si l'utilisateur existe déjà
-  const existingUser = await User.findOne({ email });
-  if (existingUser) {
-    throw new AppError('Un utilisateur avec cet email existe déjà', 400);
+  let user, invitationToken;
+  try {
+    ({ user, invitationToken } = await userService.createAdmin({ name, email, location }));
+  } catch (err) {
+    throw new AppError(err.message, 400);
   }
 
-  // Génère un token d'invitation unique
-  const invitationToken = crypto.randomBytes(32).toString('hex');
-
-  // Crée l'utilisateur admin sans mot de passe
-  const user = await User.create({
-    name,
-    email,
-    location,
-    role: 'admin',
-    invitationToken
-  });
-
-  // Exemple d'URL d'invitation (à envoyer par email)
   const invitationUrl = `http://localhost:8080/#/invitation?token=${invitationToken}`;
-
-  // Envoi de l'email d'invitation via Nodemailer (Gmail)
-  const transporter = nodemailer.createTransport({
-    service: 'gmail',
-    auth: {
-      user: 'ousemahafsi@gmail.com',
-      pass: 'cxqv ulna ozri jygo'
-    }
-  });
-
   const mailOptions = {
     from: 'ousemahafsi@gmail.com',
     to: email,
@@ -149,11 +124,34 @@ exports.createAdmin = catchAsync(async (req, res, next) => {
     text: `Bonjour,\n\nVous avez été invité comme administrateur sur Planningo.\nCliquez sur ce lien pour définir votre mot de passe et activer votre compte :\n${invitationUrl}\n\nCe lien est à usage unique.\n\nL'équipe Planningo`
   };
 
-  await transporter.sendMail(mailOptions);
+  await mailer.sendMail(mailOptions);
 
   res.status(201).json({
-    message: 'Administrateur créé. Un email d\'invitation a été envoyé.',
+    message: "Administrateur créé. Un email d'invitation a été envoyé.",
     invitationUrl,
     user
   });
+});
+
+exports.updateMe = catchAsync(async (req, res, next) => {
+  // On ne permet pas de changer le mot de passe ici
+  const allowedFields = ['name', 'email', 'location', 'preferences', 'availability'];
+  const updateData = {};
+  for (const field of allowedFields) {
+    if (req.body[field] !== undefined) {
+      updateData[field] = req.body[field];
+    }
+  }
+  const updatedUser = await userService.updateUser(req.user._id, updateData);
+  if (!updatedUser) throw new AppError('Utilisateur non trouvé', 404);
+  res.status(200).json({ message: 'Profil mis à jour', user: updatedUser });
+});
+
+exports.updatePhoto = catchAsync(async (req, res, next) => {
+  if (!req.file) {
+    throw new AppError('Aucun fichier envoyé', 400);
+  }
+  const user = await userService.updateUser(req.user._id, { photo: `/uploads/${req.file.filename}` });
+  if (!user) throw new AppError('Utilisateur non trouvé', 404);
+  res.status(200).json({ message: 'Photo de profil mise à jour', photo: user.photo });
 }); 

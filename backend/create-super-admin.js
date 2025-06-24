@@ -3,34 +3,39 @@ const bcrypt = require('bcryptjs');
 const User = require('./models/User');
 
 async function createSuperAdmin() {
-  await mongoose.connect('mongodb+srv://oussema:1hd6SfMTNDnK1WHU@cluster0.j1kiqlr.mongodb.net/test?retryWrites=true&w=majority&appName=Cluster0');
+  const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/planningo';
+  await mongoose.connect(mongoUri);
 
-  const email = 'superadmin@planningo.com';
-  const password = 'SuperPassword123'; 
-  const name = 'Super Admin';
+  const email = process.env.SUPERADMIN_EMAIL;
+  const password = process.env.SUPERADMIN_PASSWORD;
+  const name = process.env.SUPERADMIN_NAME || 'Super Admin';
 
-  // Vérifie si le super admin existe déjà
-  const existing = await User.findOne({ email });
-  if (existing) {
-    console.log('Super admin déjà existant.');
-    process.exit(0);
+  if (!email || !password) {
+    throw new Error('SUPERADMIN_EMAIL et SUPERADMIN_PASSWORD doivent être définis dans les variables d\'environnement');
   }
 
-  const hashedPassword = await bcrypt.hash(password, 10);
-  const superAdmin = new User({
+  // Vérifie si le super admin existe déjà
+  const existing = await User.findOne({ email, role: 'superadmin' });
+  if (existing) {
+    console.log('Super admin déjà existant.');
+    return;
+  }
+
+  const hashedPassword = await bcrypt.hash(password, 12);
+  await User.create({
     name,
     email,
     password: hashedPassword,
-    role: 'admin',
-    location: {
-      type: 'Point',
-      coordinates: [0, 0]
-    }
+    role: 'superadmin',
+    location: { type: 'Point', coordinates: [0, 0] }
   });
-
-  await superAdmin.save();
-  console.log('Super admin créé avec succès !');
-  process.exit(0);
+  console.log('Super admin créé avec succès.');
 }
 
-createSuperAdmin(); 
+if (require.main === module) {
+  createSuperAdmin()
+    .then(() => process.exit(0))
+    .catch(err => { console.error(err); process.exit(1); });
+}
+
+module.exports = createSuperAdmin; 

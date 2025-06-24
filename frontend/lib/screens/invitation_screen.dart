@@ -27,7 +27,7 @@ class _InvitationScreenState extends State<InvitationScreen> {
     });
     try {
       final response = await http.post(
-        Uri.parse('http://192.168.143.80:5050/api/auth/invitation'),
+        Uri.parse('http://192.168.41.80:5050/api/auth/invitation'),
         headers: {'Content-Type': 'application/json'},
         body: jsonEncode({
           'token': widget.token,

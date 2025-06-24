@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'screens/login_screen.dart';
 import 'screens/user_list_screen.dart';
 import 'screens/invitation_screen.dart';
+import 'screens/profile_screen.dart';
 import 'services/auth_service.dart';
 
 void main() {
@@ -91,6 +92,10 @@ class MyApp extends StatelessWidget {
             builder: (context) => InvitationScreen(token: token),
             settings: settings,
           );
+        }
+        // Route vers le profil
+        if (settings.name == '/profile') {
+          return MaterialPageRoute(builder: (context) => const ProfileScreen());
         }
         // Route par défaut
         return MaterialPageRoute(builder: (context) => AuthWrapper());

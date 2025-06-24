@@ -3,6 +3,7 @@ const Preference = require('../models/Preference');
 const Availability = require('../models/Availability');
 const DataDuplicationError = require('../errors/DataDuplicationError');
 const DataInvalidError = require('../errors/DataInvalidError');
+const crypto = require('crypto');
 
 async function createUser({ name, email, password, location, preferences, availability }) {
   // Vérifie le format de l'email
@@ -77,4 +78,55 @@ async function deleteUser(id) {
   return User.findByIdAndDelete(id);
 }
 
-module.exports = { createUser, getUserById, updateUser, deleteUser }; 
+async function createAdmin({ name, email, location }) {
+  // Vérifie si l'utilisateur existe déjà
+  const existingUser = await User.findOne({ email });
+  if (existingUser) {
+    throw new Error('Un utilisateur avec cet email existe déjà');
+  }
+
+  // Génère un token d'invitation unique
+  const invitationToken = crypto.randomBytes(32).toString('hex');
+
+  // Crée l'utilisateur admin sans mot de passe
+  const user = await User.create({
+    name,
+    email,
+    location,
+    role: 'admin',
+    invitationToken
+  });
+
+  return { user, invitationToken };
+}
+
+/**
+ * Récupère les utilisateurs avec pagination, tri et filtrage
+ * @param {Object} options - { page, limit, sort, email, name }
+ */
+async function getAllUsers(options = {}) {
+  const { page = 1, limit = 10, sort = '-createdAt', email, name } = options;
+  const filter = {};
+  if (email) filter.email = { $regex: email, $options: 'i' };
+  if (name) filter.name = { $regex: name, $options: 'i' };
+
+  const skip = (page - 1) * limit;
+  const users = await User.find(filter)
+    .populate('preferences')
+    .populate('availability')
+    .sort(sort)
+    .skip(skip)
+    .limit(Number(limit));
+
+  const total = await User.countDocuments(filter);
+
+  return {
+    results: users.length,
+    total,
+    page: Number(page),
+    limit: Number(limit),
+    users
+  };
+}
+
+module.exports = { createUser, getUserById, updateUser, deleteUser, createAdmin, getAllUsers }; 

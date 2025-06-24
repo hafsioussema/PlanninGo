@@ -42,3 +42,12 @@ exports.restrictToAdmin = (req, res, next) => {
   }
   next();
 }; 
+
+exports.restrictTo = (...roles) => {
+  return (req, res, next) => {
+    if (!req.user || !roles.includes(req.user.role)) {
+      return next(new AppError('Accès refusé. Rôle insuffisant.', 403));
+    }
+    next();
+  };
+}; 

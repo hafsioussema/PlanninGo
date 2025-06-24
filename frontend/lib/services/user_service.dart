@@ -7,16 +7,16 @@ import 'package:shared_preferences/shared_preferences.dart';
 String get baseUrl {
   if (kIsWeb) {
     // Pour Chrome/Web
-    return 'http://192.168.143.80:5050/api/users';
+    return 'http://192.168.41.80:5050/api/users';
   } else if (Platform.isAndroid) {
     // Pour Android (émulateur ou vrai téléphone)
-    return 'http://192.168.143.80:5050/api/users';
+    return 'http://192.168.41.80:5050/api/users';
   } else if (Platform.isMacOS) {
     // Pour macOS desktop
-    return 'http://192.168.143.80:5050/api/users';
+    return 'http://192.168.41.80:5050/api/users';
   } else {
     // Fallback
-    return 'http://192.168.143.80:5050/api/users';
+    return 'http://192.168.41.80:5050/api/users';
   }
 }
 
@@ -31,7 +31,8 @@ class UserService {
     }
     final response = await http.get(Uri.parse(baseUrl), headers: headers);
     if (response.statusCode == 200) {
-      return jsonDecode(response.body);
+      final data = jsonDecode(response.body);
+      return data['users'] ?? [];
     } else {
       throw Exception('Erreur lors de la récupération des utilisateurs');
     }
@@ -73,5 +74,61 @@ class UserService {
     }
   }
 
+  // GET profile of current user
+  static Future<Map<String, dynamic>> getProfile() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.get(Uri.parse('$baseUrl/me'), headers: headers);
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['user'];
+    } else {
+      throw Exception('Erreur lors de la récupération du profil');
+    }
+  }
 
+  // PATCH update profile of current user
+  static Future<Map<String, dynamic>> updateProfile(Map<String, dynamic> updates) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.patch(
+      Uri.parse('$baseUrl/me'),
+      headers: headers,
+      body: jsonEncode(updates),
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['user'];
+    } else {
+      throw Exception('Erreur lors de la mise à jour du profil');
+    }
+  }
+
+  // PATCH upload profile photo
+  static Future<String> uploadProfilePhoto(File imageFile) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final uri = Uri.parse('$baseUrl/me/photo');
+    final request = http.MultipartRequest('PATCH', uri);
+    if (token != null) {
+      request.headers['Authorization'] = 'Bearer $token';
+    }
+    request.files.add(await http.MultipartFile.fromPath('photo', imageFile.path));
+    final streamedResponse = await request.send();
+    final response = await http.Response.fromStream(streamedResponse);
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['photo'];
+    } else {
+      throw Exception('Erreur lors de l\'upload de la photo');
+    }
+  }
 }
