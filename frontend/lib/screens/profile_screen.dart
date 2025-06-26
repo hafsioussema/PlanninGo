@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/user_service.dart';
 import '../config.dart';
+import 'interest_selection_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -19,7 +20,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   final _formKey = GlobalKey<FormState>();
   late TextEditingController nameController;
   late TextEditingController emailController;
-  List<String> allPreferences = ['Sport', 'Musique', 'Lecture', 'Voyage', 'Cinéma']; // À remplacer par l'appel API
+  List<dynamic> allPreferences = [];
   List<String> selectedPreferences = [];
   String? photoUrl;
   bool uploadingPhoto = false;
@@ -27,7 +28,21 @@ class _ProfileScreenState extends State<ProfileScreen> {
   @override
   void initState() {
     super.initState();
+    _loadAllPreferences();
     _loadProfile();
+  }
+
+  Future<void> _loadAllPreferences() async {
+    try {
+      final prefs = await UserService.getAllPreferences();
+      setState(() {
+        allPreferences = prefs;
+      });
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur chargement préférences: $e')),
+      );
+    }
   }
 
   Future<void> _loadProfile() async {
@@ -330,17 +345,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             ),
                             Wrap(
                               spacing: 8,
-                              children: allPreferences.map((pref) {
-                                final selected = selectedPreferences.contains(pref);
+                              children: allPreferences.map<Widget>((pref) {
+                                final name = pref is Map && pref['name'] != null ? pref['name'] : pref.toString();
+                                final selected = selectedPreferences.contains(name);
                                 return FilterChip(
-                                  label: Text(pref),
+                                  label: Text(name),
                                   selected: selected,
                                   onSelected: (val) {
                                     setState(() {
                                       if (val) {
-                                        selectedPreferences.add(pref);
+                                        selectedPreferences.add(name);
                                       } else {
-                                        selectedPreferences.remove(pref);
+                                        selectedPreferences.remove(name);
                                       }
                                     });
                                   },
@@ -360,7 +376,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         children: [
                           _infoRow(Icons.email, "Email", user!['email'] ?? ''),
                           _infoRow(Icons.verified_user, "Rôle", user!['role'] ?? 'user'),
-                          _infoRow(Icons.favorite, "Préférences", selectedPreferences.isEmpty ? 'Aucune' : selectedPreferences.join(', ')),
+                          _infoRow(
+                            Icons.favorite,
+                            "Préférences",
+                            (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
+                              ? (user!['preferences'] as List)
+                                  .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
+                                  .join(', ')
+                              : 'Aucune',
+                          ),
                           _infoRow(
                             Icons.access_time,
                             "Disponibilité",
@@ -393,6 +417,31 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
             ),
             SizedBox(height: 24),
+            if (user!['role'] == 'user')
+              ElevatedButton.icon(
+                onPressed: () async {
+                  await Navigator.push(
+                    context,
+                    MaterialPageRoute(
+                      builder: (context) => InterestSelectionScreen(
+                        initialSelected: selectedPreferences,
+                        onSaved: _loadProfile,
+                      ),
+                    ),
+                  );
+                },
+                icon: Icon(Icons.favorite),
+                label: Text("Modifier mes centres d'intérêt"),
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green.shade700,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+              ),
+            SizedBox(height: 12),
             ElevatedButton.icon(
               onPressed: _showChangePasswordDialog,
               icon: Icon(Icons.lock),

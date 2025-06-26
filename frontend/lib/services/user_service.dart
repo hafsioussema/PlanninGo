@@ -139,4 +139,14 @@ class UserService {
       throw Exception(data['message'] ?? 'Erreur lors du changement de mot de passe');
     }
   }
+
+  static Future<List<dynamic>> getAllPreferences() async {
+    final response = await http.get(Uri.parse(AppConfig.apiBaseUrl + '/api/preferences'));
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data;
+    } else {
+      throw Exception('Erreur lors de la récupération des préférences');
+    }
+  }
 }

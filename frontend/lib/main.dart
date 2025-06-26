@@ -3,7 +3,9 @@ import 'screens/login_screen.dart';
 import 'screens/user_list_screen.dart';
 import 'screens/invitation_screen.dart';
 import 'screens/profile_screen.dart';
+import 'screens/interest_selection_screen.dart';
 import 'services/auth_service.dart';
+import 'services/user_service.dart';
 
 void main() {
   runApp(MyApp());
@@ -113,6 +115,7 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> {
   bool _isLoading = true;
   bool _isLoggedIn = false;
+  Map<String, dynamic>? _user;
 
   @override
   void initState() {
@@ -123,14 +126,30 @@ class _AuthWrapperState extends State<AuthWrapper> {
   Future<void> _checkAuthStatus() async {
     try {
       final isLoggedIn = await AuthService.isLoggedIn();
-      setState(() {
-        _isLoggedIn = isLoggedIn;
-        _isLoading = false;
-      });
+      if (isLoggedIn) {
+        // Récupère le profil utilisateur à jour
+        final user = await UserService.getProfile();
+        // S'assure que le champ preferences existe et est un tableau
+        if (user['preferences'] == null) {
+          user['preferences'] = [];
+        }
+        setState(() {
+          _isLoggedIn = true;
+          _isLoading = false;
+          _user = user;
+        });
+      } else {
+        setState(() {
+          _isLoggedIn = false;
+          _isLoading = false;
+          _user = null;
+        });
+      }
     } catch (e) {
       setState(() {
         _isLoggedIn = false;
         _isLoading = false;
+        _user = null;
       });
     }
   }
@@ -178,6 +197,25 @@ class _AuthWrapperState extends State<AuthWrapper> {
           ),
         ),
       );
+    }
+
+    if (_isLoggedIn && _user != null && _user!['role'] == 'user') {
+      final prefs = _user!['preferences'];
+      final isPrefsEmpty = prefs == null ||
+        (prefs is List && (prefs.isEmpty || prefs.every((p) => p == null || (p is Map && (p['name'] == null || p['name'].toString().trim().isEmpty)))));
+      if (isPrefsEmpty) {
+        print('DEBUG: Affichage de l\'écran de sélection des centres d\'intérêt');
+        return InterestSelectionScreen(
+          onSaved: () async {
+            final user = await UserService.getProfile();
+            setState(() { _user = user; });
+            Navigator.of(context).pushAndRemoveUntil(
+              MaterialPageRoute(builder: (_) => UserListScreen()),
+              (route) => false,
+            );
+          },
+        );
+      }
     }
 
     return _isLoggedIn ? UserListScreen() : LoginScreen();

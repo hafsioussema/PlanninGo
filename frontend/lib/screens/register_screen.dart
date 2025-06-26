@@ -4,6 +4,7 @@ import 'login_screen.dart';
 import 'user_list_screen.dart';
 import 'map_picker_screen.dart';
 import 'package:latlong2/latlong.dart';
+import '../main.dart';
 
 class RegisterScreen extends StatefulWidget {
   @override
@@ -51,8 +52,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
       );
 
       if (mounted) {
-        Navigator.of(context).pushReplacement(
-          MaterialPageRoute(builder: (context) => UserListScreen()),
+        Navigator.of(context).pushAndRemoveUntil(
+          MaterialPageRoute(builder: (context) => LoginScreen()),
+          (route) => false,
         );
       }
     } catch (e) {
