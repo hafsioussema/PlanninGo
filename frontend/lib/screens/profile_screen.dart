@@ -148,182 +148,224 @@ class _ProfileScreenState extends State<ProfileScreen> {
         body: Center(child: Text('Impossible de charger le profil.')),
       );
     }
+    print('Localisation utilisateur : ${user!['location']}');
     return Scaffold(
-      backgroundColor: Colors.grey[100],
-      body: CustomScrollView(
-        slivers: [
-          SliverAppBar(
-            expandedHeight: 220,
-            pinned: true,
-            backgroundColor: Colors.green.shade700,
-            flexibleSpace: FlexibleSpaceBar(
-              title: Text(user!['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
-              background: Stack(
-                alignment: Alignment.bottomCenter,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [Colors.green.shade700, Colors.greenAccent.shade400],
-                        begin: Alignment.topLeft,
-                        end: Alignment.bottomRight,
-                      ),
+      backgroundColor: Colors.green.shade100,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: Icon(Icons.arrow_back, color: Colors.green.shade900),
+          onPressed: () => Navigator.of(context).pop(),
+        ),
+        actions: [
+          IconButton(
+            icon: Icon(isEditing ? Icons.close : Icons.edit, color: Colors.green.shade900),
+            onPressed: () => setState(() => isEditing = !isEditing),
+          ),
+        ],
+      ),
+      body: SingleChildScrollView(
+        child: Column(
+          children: [
+            SizedBox(height: 20),
+            Stack(
+              alignment: Alignment.bottomRight,
+              children: [
+                CircleAvatar(
+                  radius: 50,
+                  backgroundColor: Colors.white,
+                  backgroundImage: uploadingPhoto
+                      ? null
+                      : (_profileImage != null
+                          ? FileImage(_profileImage!)
+                          : (photoUrl != null && photoUrl!.isNotEmpty ? NetworkImage(getFullPhotoUrl(photoUrl)) : null)) as ImageProvider<Object>?,
+                  child: uploadingPhoto
+                      ? CircularProgressIndicator()
+                      : (_profileImage == null && (photoUrl == null || photoUrl!.isEmpty)
+                          ? Text(
+                              user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
+                              style: TextStyle(fontSize: 48, color: Colors.green),
+                            )
+                          : null),
+                ),
+                Positioned(
+                  bottom: 0,
+                  right: 0,
+                  child: InkWell(
+                    onTap: uploadingPhoto ? null : _pickImage,
+                    child: CircleAvatar(
+                      radius: 20,
+                      backgroundColor: Colors.greenAccent,
+                      child: Icon(Icons.camera_alt, size: 22, color: Colors.white),
                     ),
                   ),
-                  Positioned(
-                    bottom: 16,
-                    child: Stack(
-                      alignment: Alignment.bottomRight,
-                      children: [
-                        Hero(
-                          tag: 'profile-photo',
-                          child: CircleAvatar(
-                            radius: 54,
-                            backgroundColor: Colors.white,
-                            backgroundImage: uploadingPhoto
-                                ? null
-                                : (_profileImage != null
-                                    ? FileImage(_profileImage!)
-                                    : (photoUrl != null ? NetworkImage(getFullPhotoUrl(photoUrl)) : null)) as ImageProvider<Object>?,
-                            child: uploadingPhoto
-                                ? CircularProgressIndicator()
-                                : (_profileImage == null && (photoUrl == null || photoUrl!.isEmpty)
-                                    ? Text(
-                                        (user!['name'] ?? '').isNotEmpty ? user!['name'][0] : '?',
-                                        style: TextStyle(fontSize: 48, color: Colors.green.shade700),
-                                      )
-                                    : null),
-                          ),
-                        ),
-                        Positioned(
-                          bottom: 0,
-                          right: 0,
-                          child: InkWell(
-                            onTap: uploadingPhoto ? null : _pickImage,
-                            child: CircleAvatar(
-                              radius: 20,
-                              backgroundColor: Colors.greenAccent,
-                              child: Icon(Icons.camera_alt, size: 22, color: Colors.white),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+                ),
+              ],
+            ),
+            SizedBox(height: 16),
+            Text(
+              user!['name'] ?? '',
+              style: TextStyle(
+                fontSize: 28,
+                fontWeight: FontWeight.bold,
+                color: Colors.green.shade900,
               ),
             ),
-            actions: [
-              IconButton(
-                icon: Icon(isEditing ? Icons.close : Icons.edit),
-                onPressed: () => setState(() => isEditing = !isEditing),
+            SizedBox(height: 24),
+            Card(
+              margin: EdgeInsets.symmetric(horizontal: 24),
+              elevation: 4,
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(16),
               ),
-            ],
-          ),
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.all(16.0),
-              child: Card(
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                elevation: 4,
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: isEditing
-                      ? Form(
-                          key: _formKey,
-                          child: Column(
-                            children: [
-                              TextFormField(
-                                controller: nameController,
-                                decoration: const InputDecoration(labelText: 'Nom'),
-                                validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
-                              ),
-                              TextFormField(
-                                controller: emailController,
-                                decoration: const InputDecoration(labelText: 'Email'),
-                                validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
-                              ),
-                              const SizedBox(height: 16),
-                              Align(
-                                alignment: Alignment.centerLeft,
-                                child: Text('Préférences', style: TextStyle(fontWeight: FontWeight.bold)),
-                              ),
-                              Wrap(
-                                spacing: 8,
-                                children: allPreferences.map((pref) {
-                                  final selected = selectedPreferences.contains(pref);
-                                  return FilterChip(
-                                    label: Text(pref),
-                                    selected: selected,
-                                    onSelected: (val) {
-                                      setState(() {
-                                        if (val) {
-                                          selectedPreferences.add(pref);
-                                        } else {
-                                          selectedPreferences.remove(pref);
-                                        }
-                                      });
-                                    },
-                                  );
-                                }).toList(),
-                              ),
-                              const SizedBox(height: 20),
-                              ElevatedButton(
-                                onPressed: _saveProfile,
-                                child: const Text('Enregistrer'),
-                              ),
-                            ],
-                          ),
-                        )
-                      : Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
+              child: Padding(
+                padding: const EdgeInsets.all(20.0),
+                child: isEditing
+                    ? Form(
+                        key: _formKey,
+                        child: Column(
                           children: [
-                            ListTile(
-                              leading: Icon(Icons.email),
-                              title: Text('Email'),
-                              subtitle: Text(user!['email'] ?? ''),
+                            TextFormField(
+                              controller: nameController,
+                              decoration: const InputDecoration(labelText: 'Nom'),
+                              validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
                             ),
-                            ListTile(
-                              leading: Icon(Icons.verified_user),
-                              title: Text('Rôle'),
-                              subtitle: Text(user!['role'] ?? 'user'),
+                            TextFormField(
+                              controller: emailController,
+                              decoration: const InputDecoration(labelText: 'Email'),
+                              validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
                             ),
-                            ListTile(
-                              leading: Icon(Icons.favorite),
-                              title: Text('Préférences'),
-                              subtitle: Wrap(
-                                spacing: 8,
-                                children: selectedPreferences.isEmpty
-                                    ? [Text('Aucune')]
-                                    : selectedPreferences.map((p) => Chip(label: Text(p))).toList(),
-                              ),
+                            const SizedBox(height: 16),
+                            Align(
+                              alignment: Alignment.centerLeft,
+                              child: Text('Préférences', style: TextStyle(fontWeight: FontWeight.bold)),
                             ),
-                            ListTile(
-                              leading: Icon(Icons.access_time),
-                              title: Text('Disponibilité'),
-                              subtitle: Text((user!['availability'] ?? []).toString()),
+                            Wrap(
+                              spacing: 8,
+                              children: allPreferences.map((pref) {
+                                final selected = selectedPreferences.contains(pref);
+                                return FilterChip(
+                                  label: Text(pref),
+                                  selected: selected,
+                                  onSelected: (val) {
+                                    setState(() {
+                                      if (val) {
+                                        selectedPreferences.add(pref);
+                                      } else {
+                                        selectedPreferences.remove(pref);
+                                      }
+                                    });
+                                  },
+                                );
+                              }).toList(),
                             ),
-                            if (user!['location'] != null)
-                              ListTile(
-                                leading: Icon(Icons.location_on),
-                                title: Text('Localisation'),
-                                subtitle: Text(user!['location'].toString()),
-                              ),
-                            const SizedBox(height: 12),
-                            Center(
-                              child: ElevatedButton.icon(
-                                onPressed: _showChangePasswordDialog,
-                                icon: Icon(Icons.lock),
-                                label: Text('Changer le mot de passe'),
-                              ),
+                            const SizedBox(height: 20),
+                            ElevatedButton(
+                              onPressed: _saveProfile,
+                              child: const Text('Enregistrer'),
                             ),
                           ],
                         ),
-                ),
+                      )
+                    : Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _infoRow(Icons.email, "Email", user!['email'] ?? ''),
+                          _infoRow(Icons.verified_user, "Rôle", user!['role'] ?? 'user'),
+                          _infoRow(Icons.favorite, "Préférences", selectedPreferences.isEmpty ? 'Aucune' : selectedPreferences.join(', ')),
+                          _infoRow(Icons.access_time, "Disponibilité", (user!['availability'] ?? []).toString()),
+                          Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 8.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Icon(Icons.location_on, color: Colors.green),
+                                    SizedBox(width: 8),
+                                    Text(
+                                      "Localisation",
+                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                                    ),
+                                  ],
+                                ),
+                                SizedBox(height: 8),
+                                _locationMap(user!['location']),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
               ),
             ),
+            SizedBox(height: 24),
+            ElevatedButton.icon(
+              onPressed: _showChangePasswordDialog,
+              icon: Icon(Icons.lock),
+              label: Text("Changer le mot de passe"),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Colors.green,
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(8),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _infoRow(IconData icon, String label, String value, {Widget? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(icon, color: Colors.green),
+          SizedBox(width: 12),
+          Text(
+            "$label : ",
+            style: TextStyle(fontWeight: FontWeight.bold),
+          ),
+          Expanded(
+            child: trailing ?? Text(value, overflow: TextOverflow.ellipsis),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _locationMap(dynamic location) {
+    if (location == null || location['coordinates'] == null || location['coordinates'].length != 2) {
+      return Text('Non renseignée');
+    }
+    final lng = location['coordinates'][0];
+    final lat = location['coordinates'][1];
+    if (lng == 0 && lat == 0) {
+      return Text('Non renseignée');
+    }
+    final locationIqToken = 'pk.95490512a23cd1ad8e75cbf6777a9eb6';
+    final mapUrl =
+        'https://maps.locationiq.com/v3/staticmap?key=$locationIqToken&center=$lat,$lng&zoom=16&size=300x160&markers=icon:large-red-cutout|$lat,$lng';
+    return Padding(
+      padding: const EdgeInsets.only(top: 2.0, bottom: 2.0),
+      child: Material(
+        elevation: 3,
+        borderRadius: BorderRadius.circular(20),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(20),
+          child: Image.network(
+            mapUrl,
+            width: 300,
+            height: 160,
+            fit: BoxFit.cover,
+            errorBuilder: (context, error, stackTrace) => Text('Carte non disponible'),
+          ),
+        ),
       ),
     );
   }
