@@ -17,7 +17,7 @@ const userSchema = new mongoose.Schema({
   },
   preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Preference' }],
   availability: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Availability' }],
-  role: { type: String, enum: ['user', 'admin'], default: 'user' },
+  role: { type: String, enum: ['user', 'admin', 'superadmin'], default: 'user' },
   invitationToken: { type: String, default: null },
   photo: { type: String, default: null }
 });

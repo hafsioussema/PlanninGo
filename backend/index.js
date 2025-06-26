@@ -27,7 +27,13 @@ app.get('/test-error', (req, res, next) => {
   next(new Error('Erreur test'));
 });
 
-createSuperAdmin().catch(err => console.error('Erreur création super admin:', err));
+createSuperAdmin().catch(err => {
+  if (err.code === 11000 && err.keyPattern && err.keyPattern.email) {
+    console.log('Super admin déjà existant (email dupliqué).');
+  } else {
+    console.error('Erreur création super admin:', err);
+  }
+});
 connectDB();
 
 const PORT = process.env.PORT || 5050;

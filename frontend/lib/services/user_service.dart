@@ -3,22 +3,9 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../config.dart';
 
-String get baseUrl {
-  if (kIsWeb) {
-    // Pour Chrome/Web
-    return 'http://192.168.41.80:5050/api/users';
-  } else if (Platform.isAndroid) {
-    // Pour Android (émulateur ou vrai téléphone)
-    return 'http://192.168.41.80:5050/api/users';
-  } else if (Platform.isMacOS) {
-    // Pour macOS desktop
-    return 'http://192.168.41.80:5050/api/users';
-  } else {
-    // Fallback
-    return 'http://192.168.41.80:5050/api/users';
-  }
-}
+final String baseUrl = AppConfig.apiBaseUrl + '/api/users';
 
 class UserService {
   // GET all users

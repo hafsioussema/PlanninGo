@@ -1,0 +1,14 @@
+import 'dart:io';
+
+class AppConfig {
+  static String get apiBaseUrl {
+    if (Platform.isAndroid) {
+      return 'http://10.0.2.2:5050';
+    } else if (Platform.isIOS) {
+      // Remplacez par l'IP locale de votre machine si besoin
+      return 'http://localhost:5050';
+    } else {
+      return 'http://localhost:5050';
+    }
+  }
+} 

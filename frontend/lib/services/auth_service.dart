@@ -3,23 +3,10 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import '../../config.dart';
 
 class AuthService {
-  static String get baseUrl {
-    if (kIsWeb) {
-      // Pour Chrome/Web
-      return 'http://192.168.41.80:5050/api';
-    } else if (Platform.isAndroid) {
-      // Pour Android (émulateur ou vrai téléphone)
-      return 'http://192.168.41.80:5050/api';
-    } else if (Platform.isMacOS) {
-      // Pour macOS desktop
-      return 'http://192.168.41.80:5050/api';
-    } else {
-      // Fallback
-      return 'http://192.168.41.80:5050/api';
-    }
-  }
+  static String get baseUrl => AppConfig.apiBaseUrl + '/api/auth';
   
   // Register user
   static Future<Map<String, dynamic>> register({
@@ -30,7 +17,7 @@ class AuthService {
   }) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/auth/register'),
+        Uri.parse('$baseUrl/register'),
         headers: {
           'Content-Type': 'application/json',
         },
@@ -64,7 +51,7 @@ class AuthService {
   }) async {
     try {
       final response = await http.post(
-        Uri.parse('$baseUrl/auth/login'),
+        Uri.parse('$baseUrl/login'),
         headers: {
           'Content-Type': 'application/json',
         },
@@ -114,7 +101,7 @@ class AuthService {
       final token = await _getToken();
       if (token != null) {
         await http.post(
-          Uri.parse('$baseUrl/auth/logout'),
+          Uri.parse('$baseUrl/logout'),
           headers: {
             'Authorization': 'Bearer $token',
             'Content-Type': 'application/json',
@@ -136,7 +123,7 @@ class AuthService {
       if (token == null) return null;
 
       final response = await http.get(
-        Uri.parse('$baseUrl/auth/me'),
+        Uri.parse('$baseUrl/me'),
         headers: {
           'Authorization': 'Bearer $token',
           'Content-Type': 'application/json',
