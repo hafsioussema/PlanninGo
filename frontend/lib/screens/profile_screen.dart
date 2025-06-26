@@ -2,6 +2,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/user_service.dart';
+import '../config.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -133,7 +134,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
   String getFullPhotoUrl(String? url) {
     if (url == null || url.isEmpty) return '';
     if (url.startsWith('http')) return url;
-    return 'http://192.168.41.80:5050$url'; // Adapter l'IP si besoin
+    return AppConfig.apiBaseUrl + url;
   }
 
   @override
@@ -149,6 +150,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       );
     }
     print('Localisation utilisateur : ${user!['location']}');
+    print('photoUrl: ' + (photoUrl ?? 'null'));
     return Scaffold(
       backgroundColor: Colors.green.shade100,
       appBar: AppBar(
@@ -177,12 +179,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   backgroundColor: Colors.white,
                   backgroundImage: uploadingPhoto
                       ? null
-                      : (_profileImage != null
-                          ? FileImage(_profileImage!)
-                          : (photoUrl != null && photoUrl!.isNotEmpty ? NetworkImage(getFullPhotoUrl(photoUrl)) : null)) as ImageProvider<Object>?,
+                      : (photoUrl != null && photoUrl!.isNotEmpty
+                          ? NetworkImage(getFullPhotoUrl(photoUrl))
+                          : (_profileImage != null
+                              ? FileImage(_profileImage!)
+                              : null)) as ImageProvider<Object>?,
                   child: uploadingPhoto
                       ? CircularProgressIndicator()
-                      : (_profileImage == null && (photoUrl == null || photoUrl!.isEmpty)
+                      : ((photoUrl == null || photoUrl!.isEmpty) && _profileImage == null
                           ? Text(
                               user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
                               style: TextStyle(fontSize: 48, color: Colors.green),
@@ -274,7 +278,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                           _infoRow(Icons.email, "Email", user!['email'] ?? ''),
                           _infoRow(Icons.verified_user, "Rôle", user!['role'] ?? 'user'),
                           _infoRow(Icons.favorite, "Préférences", selectedPreferences.isEmpty ? 'Aucune' : selectedPreferences.join(', ')),
-                          _infoRow(Icons.access_time, "Disponibilité", (user!['availability'] ?? []).toString()),
+                          _infoRow(
+                            Icons.access_time,
+                            "Disponibilité",
+                            (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
+                              ? (user!['availability'] as List).join(', ')
+                              : 'Aucune',
+                          ),
                           Padding(
                             padding: const EdgeInsets.symmetric(vertical: 8.0),
                             child: Column(
