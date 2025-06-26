@@ -106,26 +106,109 @@ class _ProfileScreenState extends State<ProfileScreen> {
         final _oldPwd = TextEditingController();
         final _newPwd = TextEditingController();
         final _confirmPwd = TextEditingController();
-        return AlertDialog(
-          title: Text('Changer le mot de passe'),
-          content: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              TextField(controller: _oldPwd, obscureText: true, decoration: InputDecoration(labelText: 'Ancien mot de passe')),
-              TextField(controller: _newPwd, obscureText: true, decoration: InputDecoration(labelText: 'Nouveau mot de passe')),
-              TextField(controller: _confirmPwd, obscureText: true, decoration: InputDecoration(labelText: 'Confirmer le mot de passe')),
+        bool obscureOld = true;
+        bool obscureNew = true;
+        bool obscureConfirm = true;
+        return StatefulBuilder(
+          builder: (context, setState) => AlertDialog(
+            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+            insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+            title: Row(
+              children: [
+                Icon(Icons.lock, color: Colors.green),
+                SizedBox(width: 8),
+                Text('Changer le mot de passe'),
+              ],
+            ),
+            content: ConstrainedBox(
+              constraints: BoxConstraints(
+                maxWidth: 350,
+                maxHeight: MediaQuery.of(context).size.height * 0.5,
+              ),
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    TextField(
+                      controller: _oldPwd,
+                      obscureText: obscureOld,
+                      decoration: InputDecoration(
+                        labelText: 'Ancien mot de passe',
+                        prefixIcon: Icon(Icons.lock_outline),
+                        suffixIcon: IconButton(
+                          icon: Icon(obscureOld ? Icons.visibility : Icons.visibility_off),
+                          onPressed: () => setState(() => obscureOld = !obscureOld),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    TextField(
+                      controller: _newPwd,
+                      obscureText: obscureNew,
+                      decoration: InputDecoration(
+                        labelText: 'Nouveau mot de passe',
+                        prefixIcon: Icon(Icons.lock),
+                        suffixIcon: IconButton(
+                          icon: Icon(obscureNew ? Icons.visibility : Icons.visibility_off),
+                          onPressed: () => setState(() => obscureNew = !obscureNew),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: 12),
+                    TextField(
+                      controller: _confirmPwd,
+                      obscureText: obscureConfirm,
+                      decoration: InputDecoration(
+                        labelText: 'Confirmer le mot de passe',
+                        prefixIcon: Icon(Icons.lock),
+                        suffixIcon: IconButton(
+                          icon: Icon(obscureConfirm ? Icons.visibility : Icons.visibility_off),
+                          onPressed: () => setState(() => obscureConfirm = !obscureConfirm),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(context),
+                child: Text('Annuler'),
+              ),
+              ElevatedButton(
+                style: ElevatedButton.styleFrom(
+                  backgroundColor: Colors.green,
+                  foregroundColor: Colors.white,
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                ),
+                onPressed: () async {
+                  if (_newPwd.text != _confirmPwd.text) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Les nouveaux mots de passe ne correspondent pas')),
+                    );
+                    return;
+                  }
+                  try {
+                    await UserService.changePassword(
+                      oldPassword: _oldPwd.text,
+                      newPassword: _newPwd.text,
+                    );
+                    Navigator.pop(context);
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Mot de passe changé avec succès')),
+                    );
+                  } catch (e) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Erreur: ${e.toString()}')),
+                    );
+                  }
+                },
+                child: Text('Valider'),
+              ),
             ],
           ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: Text('Annuler')),
-            ElevatedButton(onPressed: () {
-              // TODO: call backend to change password
-              Navigator.pop(context);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Mot de passe changé (mock)')),
-              );
-            }, child: Text('Valider')),
-          ],
         );
       },
     );

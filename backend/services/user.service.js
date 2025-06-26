@@ -54,10 +54,14 @@ async function createUser({ name, email, password, location, preferences, availa
   return user;
 }
 
-async function getUserById(id) {
-  return User.findById(id)
+async function getUserById(id, includePassword = false) {
+  const query = User.findById(id)
     .populate('preferences')
     .populate('availability');
+  if (includePassword) {
+    query.select('+password');
+  }
+  return query;
 }
 
 async function updateUser(id, updateData) {

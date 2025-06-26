@@ -118,4 +118,25 @@ class UserService {
       throw Exception('Erreur lors de l\'upload de la photo');
     }
   }
+
+  static Future<void> changePassword({required String oldPassword, required String newPassword}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.patch(
+      Uri.parse('$baseUrl/me/password'),
+      headers: headers,
+      body: jsonEncode({
+        'oldPassword': oldPassword,
+        'newPassword': newPassword,
+      }),
+    );
+    if (response.statusCode != 200) {
+      final data = jsonDecode(response.body);
+      throw Exception(data['message'] ?? 'Erreur lors du changement de mot de passe');
+    }
+  }
 }

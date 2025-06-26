@@ -6,6 +6,7 @@ const AppError = require('../errors/AppError');
 const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const mailer = require('../utils/mailer');
+const bcrypt = require('bcryptjs');
 
 exports.createUser = catchAsync(async (req, res, next) => {
   const { name, email, password, location, preferences, availability } = req.body;
@@ -154,4 +155,20 @@ exports.updatePhoto = catchAsync(async (req, res, next) => {
   const user = await userService.updateUser(req.user._id, { photo: `/uploads/${req.file.filename}` });
   if (!user) throw new AppError('Utilisateur non trouvé', 404);
   res.status(200).json({ message: 'Photo de profil mise à jour', photo: user.photo });
+});
+
+exports.changePassword = catchAsync(async (req, res, next) => {
+  const userId = req.user._id;
+  const { oldPassword, newPassword } = req.body;
+  if (!oldPassword || !newPassword) {
+    throw new AppError('Ancien et nouveau mot de passe requis', 400);
+  }
+  const user = await userService.getUserById(userId, true); // true pour inclure le mot de passe
+  if (!user) throw new AppError('Utilisateur non trouvé', 404);
+  const isMatch = await bcrypt.compare(oldPassword, user.password);
+  if (!isMatch) throw new AppError('Ancien mot de passe incorrect', 400);
+  const hashed = await bcrypt.hash(newPassword, 12);
+  user.password = hashed;
+  await user.save();
+  res.status(200).json({ message: 'Mot de passe changé avec succès' });
 }); 

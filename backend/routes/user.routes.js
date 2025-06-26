@@ -39,4 +39,6 @@ router.get('/:id', userController.getUserById);
 router.put('/:id', userController.updateUser);
 router.delete('/:id', userController.deleteUser);
 
+router.patch('/me/password', protect, userController.changePassword);
+
 module.exports = router; 
