@@ -4,6 +4,8 @@ import 'package:image_picker/image_picker.dart';
 import '../services/user_service.dart';
 import '../config.dart';
 import 'interest_selection_screen.dart';
+import '../services/auth_service.dart';
+import 'login_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -130,7 +132,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             title: Row(
               children: [
-                Icon(Icons.lock, color: Colors.green),
+                Icon(Icons.lock, color: Colors.deepPurple),
                 SizedBox(width: 8),
                 Text('Changer le mot de passe'),
               ],
@@ -193,9 +195,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green,
+                  backgroundColor: Colors.deepPurple,
                   foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
                 onPressed: () async {
@@ -247,211 +249,287 @@ class _ProfileScreenState extends State<ProfileScreen> {
         body: Center(child: Text('Impossible de charger le profil.')),
       );
     }
-    print('Localisation utilisateur : ${user!['location']}');
-    print('photoUrl: ' + (photoUrl ?? 'null'));
+    // --- Météo mock ---
+    final now = DateTime.now();
+    final weather = [
+      {'icon': Icons.wb_sunny, 'label': 'Sunny', 'temp': '28°C'},
+      {'icon': Icons.cloud, 'label': 'Cloudy', 'temp': '22°C'},
+      {'icon': Icons.grain, 'label': 'Windy', 'temp': '25°C'},
+      {'icon': Icons.beach_access, 'label': 'Rainy', 'temp': '19°C'},
+    ];
+    final w = weather[now.day % weather.length];
+    // ---
     return Scaffold(
-      backgroundColor: Colors.green.shade100,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
         actions: [
           IconButton(
-            icon: Icon(isEditing ? Icons.close : Icons.edit, color: Colors.green.shade900),
+            icon: Icon(isEditing ? Icons.close : Icons.edit, color: Colors.white),
             onPressed: () => setState(() => isEditing = !isEditing),
           ),
         ],
       ),
-      body: SingleChildScrollView(
-        child: Column(
-          children: [
-            SizedBox(height: 20),
-            Stack(
-              alignment: Alignment.bottomRight,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+          ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            child: Column(
               children: [
-                CircleAvatar(
-                  radius: 50,
-                  backgroundColor: Colors.white,
-                  backgroundImage: uploadingPhoto
-                      ? null
-                      : (photoUrl != null && photoUrl!.isNotEmpty
-                          ? NetworkImage(getFullPhotoUrl(photoUrl))
-                          : (_profileImage != null
-                              ? FileImage(_profileImage!)
-                              : null)) as ImageProvider<Object>?,
-                  child: uploadingPhoto
-                      ? CircularProgressIndicator()
-                      : ((photoUrl == null || photoUrl!.isEmpty) && _profileImage == null
-                          ? Text(
-                              user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
-                              style: TextStyle(fontSize: 48, color: Colors.green),
-                            )
-                          : null),
-                ),
-                Positioned(
-                  bottom: 0,
-                  right: 0,
-                  child: InkWell(
-                    onTap: uploadingPhoto ? null : _pickImage,
-                    child: CircleAvatar(
-                      radius: 20,
-                      backgroundColor: Colors.greenAccent,
-                      child: Icon(Icons.camera_alt, size: 22, color: Colors.white),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-            SizedBox(height: 16),
-            Text(
-              user!['name'] ?? '',
-              style: TextStyle(
-                fontSize: 28,
-                fontWeight: FontWeight.bold,
-                color: Colors.green.shade900,
-              ),
-            ),
-            SizedBox(height: 24),
-            Card(
-              margin: EdgeInsets.symmetric(horizontal: 24),
-              elevation: 4,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-              ),
-              child: Padding(
-                padding: const EdgeInsets.all(20.0),
-                child: isEditing
-                    ? Form(
-                        key: _formKey,
-                        child: Column(
-                          children: [
-                            TextFormField(
-                              controller: nameController,
-                              decoration: const InputDecoration(labelText: 'Nom'),
-                              validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
-                            ),
-                            TextFormField(
-                              controller: emailController,
-                              decoration: const InputDecoration(labelText: 'Email'),
-                              validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
-                            ),
-                            const SizedBox(height: 16),
-                            Align(
-                              alignment: Alignment.centerLeft,
-                              child: Text('Préférences', style: TextStyle(fontWeight: FontWeight.bold)),
-                            ),
-                            Wrap(
-                              spacing: 8,
-                              children: allPreferences.map<Widget>((pref) {
-                                final name = pref is Map && pref['name'] != null ? pref['name'] : pref.toString();
-                                final selected = selectedPreferences.contains(name);
-                                return FilterChip(
-                                  label: Text(name),
-                                  selected: selected,
-                                  onSelected: (val) {
-                                    setState(() {
-                                      if (val) {
-                                        selectedPreferences.add(name);
-                                      } else {
-                                        selectedPreferences.remove(name);
-                                      }
-                                    });
-                                  },
-                                );
-                              }).toList(),
-                            ),
-                            const SizedBox(height: 20),
-                            ElevatedButton(
-                              onPressed: _saveProfile,
-                              child: const Text('Enregistrer'),
-                            ),
-                          ],
-                        ),
-                      )
-                    : Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                SizedBox(height: 24),
+                // --- Header moderne ---
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
+                  child: Row(
+                    children: [
+                      Stack(
+                        alignment: Alignment.bottomRight,
                         children: [
-                          _infoRow(Icons.email, "Email", user!['email'] ?? ''),
-                          _infoRow(Icons.verified_user, "Rôle", user!['role'] ?? 'user'),
-                          _infoRow(
-                            Icons.favorite,
-                            "Préférences",
-                            (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
-                              ? (user!['preferences'] as List)
-                                  .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
-                                  .join(', ')
-                              : 'Aucune',
+                          CircleAvatar(
+                            radius: 38,
+                            backgroundColor: Colors.white,
+                            backgroundImage: photoUrl != null && photoUrl!.isNotEmpty
+                                ? NetworkImage(getFullPhotoUrl(photoUrl))
+                                : null,
+                            child: (photoUrl == null || photoUrl!.isEmpty)
+                                ? Text(
+                                    user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
+                                    style: TextStyle(fontSize: 36, color: Colors.deepPurple),
+                                  )
+                                : null,
                           ),
-                          _infoRow(
-                            Icons.access_time,
-                            "Disponibilité",
-                            (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
-                              ? (user!['availability'] as List).join(', ')
-                              : 'Aucune',
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.symmetric(vertical: 8.0),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Icon(Icons.location_on, color: Colors.green),
-                                    SizedBox(width: 8),
-                                    Text(
-                                      "Localisation",
-                                      style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                                    ),
-                                  ],
+                          Positioned(
+                            bottom: 0,
+                            right: 0,
+                            child: InkWell(
+                              onTap: uploadingPhoto ? null : _pickImage,
+                              borderRadius: BorderRadius.circular(20),
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: Colors.white.withOpacity(0.7),
+                                  borderRadius: BorderRadius.circular(20),
+                                  boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 6)],
                                 ),
-                                SizedBox(height: 8),
-                                _locationMap(user!['location']),
-                              ],
+                                padding: EdgeInsets.all(6),
+                                child: uploadingPhoto
+                                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                                    : Icon(Icons.camera_alt, size: 22, color: Colors.deepPurple),
+                              ),
                             ),
                           ),
                         ],
                       ),
-              ),
-            ),
-            SizedBox(height: 24),
-            if (user!['role'] == 'user')
-              ElevatedButton.icon(
-                onPressed: () async {
-                  await Navigator.push(
-                    context,
-                    MaterialPageRoute(
-                      builder: (context) => InterestSelectionScreen(
-                        initialSelected: selectedPreferences,
-                        onSaved: _loadProfile,
+                      const SizedBox(width: 20),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Hello', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                            Row(
+                              children: [
+                                Text(user!['name'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24)),
+                                const SizedBox(width: 6),
+                                Text('👋', style: TextStyle(fontSize: 22)),
+                              ],
+                            ),
+                            Row(
+                              children: [
+                                Icon(Icons.location_on, color: Colors.white70, size: 18),
+                                const SizedBox(width: 4),
+                                Text('Tunis', style: TextStyle(color: Colors.white70)),
+                                const SizedBox(width: 12),
+                                Icon(w['icon'] as IconData, color: Colors.yellowAccent, size: 18),
+                                const SizedBox(width: 2),
+                                Text(w['temp'] as String, style: TextStyle(color: Colors.white70)),
+                              ],
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  );
-                },
-                icon: Icon(Icons.favorite),
-                label: Text("Modifier mes centres d'intérêt"),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.green.shade700,
-                  foregroundColor: Colors.white,
-                  shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(8),
+                    ],
                   ),
-                  padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                 ),
-              ),
-            SizedBox(height: 12),
-            ElevatedButton.icon(
-              onPressed: _showChangePasswordDialog,
-              icon: Icon(Icons.lock),
-              label: Text("Changer le mot de passe"),
-              style: ElevatedButton.styleFrom(
-                backgroundColor: Colors.green,
-                foregroundColor: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(8),
+                SizedBox(height: 24),
+                // --- Carte d'infos ---
+                Card(
+                  color: Colors.white.withOpacity(0.18),
+                  elevation: 8,
+                  margin: EdgeInsets.symmetric(horizontal: 20),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                  child: Padding(
+                    padding: const EdgeInsets.all(24.0),
+                    child: isEditing
+                        ? Form(
+                            key: _formKey,
+                            child: Column(
+                              children: [
+                                TextFormField(
+                                  controller: nameController,
+                                  decoration: const InputDecoration(labelText: 'Nom'),
+                                  validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
+                                ),
+                                TextFormField(
+                                  controller: emailController,
+                                  decoration: const InputDecoration(labelText: 'Email'),
+                                  validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
+                                ),
+                                const SizedBox(height: 16),
+                                Align(
+                                  alignment: Alignment.centerLeft,
+                                  child: Text('Préférences', style: TextStyle(fontWeight: FontWeight.bold)),
+                                ),
+                                Wrap(
+                                  spacing: 8,
+                                  children: allPreferences.map<Widget>((pref) {
+                                    final name = pref is Map && pref['name'] != null ? pref['name'] : pref.toString();
+                                    final selected = selectedPreferences.contains(name);
+                                    return FilterChip(
+                                      label: Text(name),
+                                      selected: selected,
+                                      onSelected: (val) {
+                                        setState(() {
+                                          if (val) {
+                                            selectedPreferences.add(name);
+                                          } else {
+                                            selectedPreferences.remove(name);
+                                          }
+                                        });
+                                      },
+                                    );
+                                  }).toList(),
+                                ),
+                                const SizedBox(height: 20),
+                                ElevatedButton(
+                                  onPressed: _saveProfile,
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.deepPurple,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                  ),
+                                  child: const Text('Enregistrer'),
+                                ),
+                              ],
+                            ),
+                          )
+                        : Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              _infoRow(Icons.email, "Email", user!['email'] ?? ''),
+                              _infoRow(Icons.verified_user, "Rôle", user!['role'] ?? 'user'),
+                              _infoRow(
+                                Icons.favorite,
+                                "Préférences",
+                                (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
+                                  ? (user!['preferences'] as List)
+                                      .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
+                                      .join(', ')
+                                  : 'Aucune',
+                              ),
+                              _infoRow(
+                                Icons.access_time,
+                                "Disponibilité",
+                                (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
+                                  ? (user!['availability'] as List).join(', ')
+                                  : 'Aucune',
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Row(
+                                      children: [
+                                        Icon(Icons.location_on, color: Colors.deepPurple),
+                                        SizedBox(width: 8),
+                                        Text(
+                                          "Localisation",
+                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
+                                        ),
+                                      ],
+                                    ),
+                                    SizedBox(height: 8),
+                                    _locationMap(user!['location']),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                  ),
                 ),
-                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              ),
+                SizedBox(height: 24),
+                if (user!['role'] == 'user')
+                  ElevatedButton.icon(
+                    onPressed: () async {
+                      await Navigator.push(
+                        context,
+                        MaterialPageRoute(
+                          builder: (context) => InterestSelectionScreen(
+                            initialSelected: selectedPreferences,
+                            onSaved: _loadProfile,
+                          ),
+                        ),
+                      );
+                    },
+                    icon: Icon(Icons.favorite),
+                    label: Text("Modifier mes centres d'intérêt"),
+                    style: ElevatedButton.styleFrom(
+                      backgroundColor: Colors.deepPurple,
+                      foregroundColor: Colors.white,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                    ),
+                  ),
+                SizedBox(height: 12),
+                ElevatedButton.icon(
+                  onPressed: _showChangePasswordDialog,
+                  icon: Icon(Icons.lock),
+                  label: Text("Changer le mot de passe"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.deepPurple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  ),
+                ),
+                SizedBox(height: 24),
+                ElevatedButton.icon(
+                  onPressed: () async {
+                    await AuthService.logout();
+                    if (mounted) {
+                      Navigator.of(context).pushAndRemoveUntil(
+                        MaterialPageRoute(builder: (context) => LoginScreen()),
+                        (route) => false,
+                      );
+                    }
+                  },
+                  icon: Icon(Icons.logout),
+                  label: Text("Déconnexion"),
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: Colors.deepPurple,
+                    foregroundColor: Colors.white,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                  ),
+                ),
+                SizedBox(height: 32),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -463,7 +541,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.green),
+          Icon(icon, color: Colors.deepPurple),
           SizedBox(width: 12),
           Text(
             "$label : ",

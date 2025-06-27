@@ -66,18 +66,22 @@ class _UserListScreenState extends State<UserListScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       appBar: AppBar(
-        title: Text(role == 'admin' ? 'Utilisateurs' : 'Mon profil'),
+        backgroundColor: Colors.white.withOpacity(0.10),
+        elevation: 0,
+        title: Text(role == 'admin' ? 'Utilisateurs' : 'Groupes', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
         actions: [
           IconButton(
-            icon: Icon(Icons.account_circle),
+            icon: Icon(Icons.account_circle, color: Colors.white),
             onPressed: () {
               Navigator.of(context).pushNamed('/profile');
             },
           ),
           if (role == 'admin')
             IconButton(
-              icon: Icon(Icons.admin_panel_settings),
+              icon: Icon(Icons.admin_panel_settings, color: Colors.white),
               onPressed: () async {
                 final result = await showDialog(
                   context: context,
@@ -85,107 +89,133 @@ class _UserListScreenState extends State<UserListScreen> {
                 );
                 if (result == true) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text('Administrateur créé avec succès !'), backgroundColor: Colors.green),
+                    SnackBar(content: Text('Administrateur créé avec succès !'), backgroundColor: Colors.deepPurple),
                   );
                   refreshUsers();
                 }
               },
             ),
           if (role == 'admin')
-          IconButton(
-            icon: Icon(Icons.map_outlined),
-            onPressed: () {
-              Navigator.of(context).push(
-                MaterialPageRoute(builder: (context) => UsersMapScreen()),
-              );
-            },
-          ),
+            IconButton(
+              icon: Icon(Icons.map_outlined, color: Colors.white),
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => UsersMapScreen()),
+                );
+              },
+            ),
           if (role == 'admin')
+            IconButton(
+              icon: Icon(Icons.refresh, color: Colors.white),
+              onPressed: refreshUsers,
+            ),
           IconButton(
-            icon: Icon(Icons.refresh),
-            onPressed: refreshUsers,
-          ),
-          IconButton(
-            icon: Icon(Icons.logout),
+            icon: Icon(Icons.logout, color: Colors.white),
             onPressed: _logout,
           ),
         ],
       ),
-      body: role == null
-          ? Center(child: CircularProgressIndicator())
-          : role == 'admin'
-              ? FutureBuilder<List<dynamic>>(
-        future: users,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator());
-          } else if (snapshot.hasError) {
-                      return Center(child: Text('Erreur: \\${snapshot.error}'));
-          } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(child: Text('Aucun utilisateur'));
-          }
-          return ListView.builder(
-            itemCount: snapshot.data!.length,
-            itemBuilder: (context, index) {
-              final user = snapshot.data![index];
-              return ListTile(
-                title: Text(user['name'] ?? ''),
-                subtitle: Text(user['email'] ?? ''),
-                trailing: IconButton(
-                  icon: Icon(Icons.delete, color: Colors.red),
-                  onPressed: () async {
-                    await UserService.deleteUser(user['_id']);
-                    refreshUsers();
-                  },
-                ),
-                onTap: () {
-                  // Pour la modification, à compléter plus tard
-                },
-              );
-            },
-          );
-        },
-                )
-              : FutureBuilder<Map<String, dynamic>?>(
-                  future: userProfile,
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: CircularProgressIndicator());
-                    } else if (snapshot.hasError) {
-                      return Center(child: Text('Erreur: \\${snapshot.error}'));
-                    } else if (!snapshot.hasData || snapshot.data == null) {
-                      return Center(child: Text('Profil non trouvé'));
-                    }
-                    final user = snapshot.data!;
-                    return ListView(
-                      children: [
-                        ListTile(
-                          leading: Icon(Icons.person),
-                          title: Text(user['name'] ?? ''),
-                          subtitle: Text(user['email'] ?? ''),
-                        ),
-                        if (user['location'] != null)
-                          ListTile(
-                            leading: Icon(Icons.location_on),
-                            title: Text('Localisation'),
-                            subtitle: Text(user['location'].toString()),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+          ),
+        ),
+        child: role == null
+            ? Center(child: CircularProgressIndicator(color: Colors.deepPurple))
+            : role == 'admin'
+                ? FutureBuilder<List<dynamic>>(
+                    future: users,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
+                      } else if (snapshot.hasError) {
+                        return Center(child: Text('Erreur: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                      } else if (!snapshot.hasData || snapshot.data!.isEmpty) {
+                        return Center(child: Text('Aucun utilisateur', style: TextStyle(color: Colors.white70)));
+                      }
+                      final userList = snapshot.data!;
+                      return ListView(
+                        padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                        children: userList.map<Widget>((user) {
+                          return Card(
+                            color: Colors.white.withOpacity(0.18),
+                            elevation: 4,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: Colors.deepPurple,
+                                child: Icon(Icons.person, color: Colors.white),
+                              ),
+                              title: Text(user['name'] ?? '', style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold)),
+                              subtitle: Text(user['email'] ?? '', style: TextStyle(color: Colors.white70)),
+                            ),
+                          );
+                        }).toList(),
+                      );
+                    },
+                  )
+                : FutureBuilder<Map<String, dynamic>?> (
+                    future: userProfile,
+                    builder: (context, snapshot) {
+                      if (snapshot.connectionState == ConnectionState.waiting) {
+                        return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
+                      } else if (snapshot.hasError) {
+                        return Center(child: Text('Erreur: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                      } else if (!snapshot.hasData || snapshot.data == null) {
+                        return Center(child: Text('Profil non trouvé', style: TextStyle(color: Colors.white70)));
+                      }
+                      final user = snapshot.data!;
+                      return ListView(
+                        padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                        children: [
+                          Card(
+                            color: Colors.white.withOpacity(0.18),
+                            elevation: 4,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundColor: Colors.deepPurple,
+                                child: Icon(Icons.person, color: Colors.white),
+                              ),
+                              title: Text(user['name'] ?? '', style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold)),
+                              subtitle: Text(user['email'] ?? '', style: TextStyle(color: Colors.white70)),
+                            ),
                           ),
-                        // Ajoute ici d'autres infos du profil (bio, préférences, etc.)
-                      ],
-                    );
-                  },
-                ),
+                          if (user['location'] != null)
+                            Card(
+                              color: Colors.white.withOpacity(0.18),
+                              elevation: 6,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+                              child: ListTile(
+                                leading: Icon(Icons.location_on, color: Colors.deepPurple),
+                                title: Text('Localisation', style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold)),
+                                subtitle: Text(user['location'].toString(), style: TextStyle(color: Colors.white70)),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+      ),
       floatingActionButton: role == 'admin'
           ? FloatingActionButton(
-        child: Icon(Icons.add),
-        onPressed: () async {
-          final result = await Navigator.of(context).push(
-            MaterialPageRoute(builder: (context) => AddUserScreen()),
-          );
-          if (result == true) {
-            refreshUsers();
-          }
-        },
+              backgroundColor: Colors.deepPurple,
+              child: Icon(Icons.add, color: Colors.white),
+              onPressed: () async {
+                final result = await Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => AddUserScreen()),
+                );
+                if (result == true) {
+                  refreshUsers();
+                }
+              },
             )
           : null,
     );

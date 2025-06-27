@@ -19,7 +19,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
     if (_formKey.currentState!.validate()) {
       if (_selectedLocation == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Veuillez choisir une localisation sur la carte')),
+          SnackBar(content: Text('Veuillez choisir une localisation sur la carte'), backgroundColor: Colors.deepPurple),
         );
         return;
       }
@@ -41,7 +41,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
         Navigator.of(context).pop(true); // Return true to indicate success
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur: ${e.toString()}')),
+          SnackBar(content: Text('Erreur: ${e.toString()}'), backgroundColor: Colors.red),
         );
       }
     }

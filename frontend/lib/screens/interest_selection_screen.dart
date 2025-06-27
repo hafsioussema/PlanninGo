@@ -72,10 +72,10 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Choisissez vos centres d’intérêt'),
-        backgroundColor: Colors.green.shade700,
+        backgroundColor: Colors.deepPurple,
       ),
       body: isLoading
-          ? Center(child: CircularProgressIndicator())
+          ? Center(child: CircularProgressIndicator(color: Colors.deepPurple))
           : Padding(
               padding: const EdgeInsets.all(24.0),
               child: Column(
@@ -95,8 +95,8 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
                       return FilterChip(
                         label: Text(name),
                         selected: isSelected,
-                        selectedColor: Colors.green.shade200,
-                        checkmarkColor: Colors.green.shade900,
+                        selectedColor: Colors.deepPurple.shade100,
+                        checkmarkColor: Colors.deepPurple.shade700,
                         onSelected: (val) {
                           setState(() {
                             if (val) {
@@ -115,10 +115,10 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
                     child: ElevatedButton(
                       onPressed: isSaving ? null : _save,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Colors.green,
+                        backgroundColor: Colors.deepPurple,
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(8),
+                          borderRadius: BorderRadius.circular(12),
                         ),
                         padding: EdgeInsets.symmetric(vertical: 16),
                       ),

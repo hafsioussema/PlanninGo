@@ -87,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Position choisie !'),
-          backgroundColor: Colors.green,
+          backgroundColor: Colors.deepPurple,
         ),
       );
     }
@@ -96,16 +96,14 @@ class _RegisterScreenState extends State<RegisterScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.green.shade800,
-              Colors.green.shade600,
-              Colors.green.shade400,
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
           ),
         ),
         child: SafeArea(
@@ -113,9 +111,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
             child: SingleChildScrollView(
               padding: EdgeInsets.all(24.0),
               child: Card(
+                color: Colors.white.withOpacity(0.18),
                 elevation: 8,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Padding(
                   padding: EdgeInsets.all(32.0),
@@ -124,11 +123,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Logo/Title
                         Icon(
                           Icons.person_add,
                           size: 80,
-                          color: Colors.green.shade600,
+                          color: Colors.deepPurple,
                         ),
                         SizedBox(height: 16),
                         Text(
@@ -136,7 +134,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            color: Colors.green.shade600,
+                            color: Colors.deepPurple,
                           ),
                         ),
                         SizedBox(height: 8),
@@ -144,163 +142,116 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           'Rejoignez Planningo',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.grey.shade600,
+                            color: Colors.white70,
                           ),
                         ),
                         SizedBox(height: 32),
-
                         // Name Field
                         TextFormField(
                           controller: _nameController,
+                          style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
-                            labelText: 'Nom complet',
-                            prefixIcon: Icon(Icons.person, color: Colors.green.shade600),
+                            labelText: 'Nom',
+                            prefixIcon: Icon(Icons.person, color: Colors.deepPurple),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.green.shade600, width: 2),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre nom';
-                            }
-                            if (value.length < 2) {
-                              return 'Le nom doit contenir au moins 2 caractères';
-                            }
-                            return null;
-                          },
+                          validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
                         ),
                         SizedBox(height: 16),
-
                         // Email Field
                         TextFormField(
                           controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
+                          style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.email, color: Colors.green.shade600),
+                            prefixIcon: Icon(Icons.email, color: Colors.deepPurple),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.green.shade600, width: 2),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre email';
-                            }
-                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                              return 'Veuillez entrer un email valide';
-                            }
-                            return null;
-                          },
+                          validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
                         ),
                         SizedBox(height: 16),
-
                         // Password Field
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
+                          style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
                             labelText: 'Mot de passe',
-                            prefixIcon: Icon(Icons.lock, color: Colors.green.shade600),
+                            prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
                             suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                                color: Colors.grey.shade600,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              },
+                              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.green.shade600, width: 2),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer un mot de passe';
-                            }
-                            if (value.length < 6) {
-                              return 'Le mot de passe doit contenir au moins 6 caractères';
-                            }
-                            return null;
-                          },
+                          validator: (v) => v == null || v.isEmpty ? 'Mot de passe requis' : null,
                         ),
                         SizedBox(height: 16),
-
                         // Confirm Password Field
                         TextFormField(
                           controller: _confirmPasswordController,
                           obscureText: _obscureConfirmPassword,
+                          style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
                             labelText: 'Confirmer le mot de passe',
-                            prefixIcon: Icon(Icons.lock_outline, color: Colors.green.shade600),
+                            prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
                             suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscureConfirmPassword ? Icons.visibility : Icons.visibility_off,
-                                color: Colors.grey.shade600,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _obscureConfirmPassword = !_obscureConfirmPassword;
-                                });
-                              },
+                              icon: Icon(_obscureConfirmPassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
+                              onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
                             ),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.green.shade600, width: 2),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez confirmer votre mot de passe';
-                            }
-                            if (value != _passwordController.text) {
-                              return 'Les mots de passe ne correspondent pas';
-                            }
-                            return null;
-                          },
+                          validator: (v) => v == null || v.isEmpty ? 'Confirmation requise' : null,
                         ),
                         SizedBox(height: 16),
-
-                        // Location Selection
-                        ElevatedButton.icon(
-                          icon: Icon(Icons.location_on),
-                          label: Text(_selectedLocation == null ? 'Choisir ma position (optionnel)' : 'Position choisie'),
-                          onPressed: _selectLocation,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: _selectedLocation == null ? Colors.grey.shade300 : Colors.green.shade600,
-                            foregroundColor: _selectedLocation == null ? Colors.black : Colors.white,
+                        // Location Selection Button
+                        Container(
+                          width: double.infinity,
+                          child: OutlinedButton.icon(
+                            onPressed: _selectLocation,
+                            icon: Icon(Icons.location_on, color: Colors.deepPurple),
+                            label: Text(
+                              _selectedLocation != null 
+                                  ? 'Position sélectionnée (${_selectedLocation!.latitude.toStringAsFixed(4)}, ${_selectedLocation!.longitude.toStringAsFixed(4)})'
+                                  : 'Choisir ma localisation',
+                              style: TextStyle(color: Colors.deepPurple),
+                            ),
+                            style: OutlinedButton.styleFrom(
+                              side: BorderSide(color: Colors.deepPurple),
+                              shape: RoundedRectangleBorder(
+                                borderRadius: BorderRadius.circular(12),
+                              ),
+                              padding: EdgeInsets.symmetric(vertical: 16),
+                            ),
                           ),
                         ),
-                        SizedBox(height: 24),
-
-                        // Register Button
+                        SizedBox(height: 16),
                         SizedBox(
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _register,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.green.shade600,
+                              backgroundColor: Colors.deepPurple,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                               elevation: 2,
                             ),
@@ -323,14 +274,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           ),
                         ),
                         SizedBox(height: 16),
-
-                        // Login Link
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               'Déjà un compte ? ',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: TextStyle(color: Colors.white70),
                             ),
                             TextButton(
                               onPressed: () {
@@ -343,7 +292,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               child: Text(
                                 'Se connecter',
                                 style: TextStyle(
-                                  color: Colors.green.shade600,
+                                  color: Colors.deepPurple,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

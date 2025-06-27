@@ -73,16 +73,14 @@ class _LoginScreenState extends State<LoginScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Colors.blue.shade800,
-              Colors.blue.shade600,
-              Colors.blue.shade400,
-            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
           ),
         ),
         child: SafeArea(
@@ -90,9 +88,10 @@ class _LoginScreenState extends State<LoginScreen> {
             child: SingleChildScrollView(
               padding: EdgeInsets.all(24.0),
               child: Card(
+                color: Colors.white.withOpacity(0.18),
                 elevation: 8,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(24),
                 ),
                 child: Padding(
                   padding: EdgeInsets.all(32.0),
@@ -101,11 +100,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        // Logo/Title
                         Icon(
                           Icons.people,
                           size: 80,
-                          color: Colors.blue.shade600,
+                          color: Colors.deepPurple,
                         ),
                         SizedBox(height: 16),
                         Text(
@@ -113,7 +111,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            color: Colors.blue.shade600,
+                            color: Colors.deepPurple,
                           ),
                         ),
                         SizedBox(height: 8),
@@ -121,87 +119,57 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Connectez-vous à votre compte',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.grey.shade600,
+                            color: Colors.white70,
                           ),
                         ),
                         SizedBox(height: 32),
-
                         // Email Field
                         TextFormField(
                           controller: _emailController,
-                          keyboardType: TextInputType.emailAddress,
+                          style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.email, color: Colors.blue.shade600),
+                            prefixIcon: Icon(Icons.email, color: Colors.deepPurple),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blue.shade600, width: 2),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre email';
-                            }
-                            if (!RegExp(r'^[\w-\.]+@([\w-]+\.)+[\w-]{2,4}$').hasMatch(value)) {
-                              return 'Veuillez entrer un email valide';
-                            }
-                            return null;
-                          },
+                          validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
                         ),
                         SizedBox(height: 16),
-
                         // Password Field
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
+                          style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
                             labelText: 'Mot de passe',
-                            prefixIcon: Icon(Icons.lock, color: Colors.blue.shade600),
+                            prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
                             suffixIcon: IconButton(
-                              icon: Icon(
-                                _obscurePassword ? Icons.visibility : Icons.visibility_off,
-                                color: Colors.grey.shade600,
-                              ),
-                              onPressed: () {
-                                setState(() {
-                                  _obscurePassword = !_obscurePassword;
-                                });
-                              },
+                              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
+                              onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
+                            filled: true,
+                            fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(12),
-                              borderSide: BorderSide(color: Colors.blue.shade600, width: 2),
-                            ),
                           ),
-                          validator: (value) {
-                            if (value == null || value.isEmpty) {
-                              return 'Veuillez entrer votre mot de passe';
-                            }
-                            if (value.length < 6) {
-                              return 'Le mot de passe doit contenir au moins 6 caractères';
-                            }
-                            return null;
-                          },
+                          validator: (v) => v == null || v.isEmpty ? 'Mot de passe requis' : null,
                         ),
-                        SizedBox(height: 24),
-
-                        // Login Button
+                        SizedBox(height: 32),
                         SizedBox(
                           width: double.infinity,
                           height: 50,
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _login,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.blue.shade600,
+                              backgroundColor: Colors.deepPurple,
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
-                                borderRadius: BorderRadius.circular(12),
+                                borderRadius: BorderRadius.circular(16),
                               ),
                               elevation: 2,
                             ),
@@ -224,14 +192,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                         ),
                         SizedBox(height: 16),
-
-                        // Register Link
                         Row(
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
                               'Pas encore de compte ? ',
-                              style: TextStyle(color: Colors.grey.shade600),
+                              style: TextStyle(color: Colors.white70),
                             ),
                             TextButton(
                               onPressed: () {
@@ -244,7 +210,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Text(
                                 'S\'inscrire',
                                 style: TextStyle(
-                                  color: Colors.blue.shade600,
+                                  color: Colors.deepPurple,
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),

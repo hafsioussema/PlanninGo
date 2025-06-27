@@ -13,8 +13,8 @@ void main() {
 }
 
 class MyApp extends StatelessWidget {
-  final Color primaryColor = Colors.green.shade700;
-  final Color accentColor = Colors.greenAccent.shade400;
+  final Color primaryColor = Colors.deepPurple;
+  final Color accentColor = Color(0xFF6C63FF);
 
   @override
   Widget build(BuildContext context) {
@@ -82,7 +82,7 @@ class MyApp extends StatelessWidget {
           contentTextStyle: TextStyle(color: Colors.white),
         ),
         progressIndicatorTheme: ProgressIndicatorThemeData(
-          color: accentColor,
+          color: primaryColor,
         ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
@@ -201,7 +201,20 @@ class _AuthWrapperState extends State<AuthWrapper> {
     }
 
     if (_isLoggedIn) {
-      return HomeScreen();
+      // Vérifie si c'est la première connexion (pas de préférences)
+      final preferences = _user?['preferences'] ?? [];
+      if (preferences.isEmpty) {
+        // Première connexion : redirige vers la sélection des centres d'intérêt
+        return InterestSelectionScreen(
+          onSaved: () {
+            // Après sauvegarde, recharge le profil et va vers Home
+            _checkAuthStatus();
+          },
+        );
+      } else {
+        // Utilisateur existant : va directement vers Home
+        return HomeScreen();
+      }
     }
     return LoginScreen();
   }

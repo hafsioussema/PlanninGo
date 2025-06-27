@@ -105,7 +105,7 @@ class _InvitationScreenState extends State<InvitationScreen> {
                     if (_error != null)
                       Text(_error!, style: TextStyle(color: Colors.red)),
                     if (_success != null)
-                      Text(_success!, style: TextStyle(color: Colors.green)),
+                      Text(_success!, style: TextStyle(color: Colors.deepPurple)),
                     SizedBox(height: 16),
                     SizedBox(
                       width: double.infinity,
