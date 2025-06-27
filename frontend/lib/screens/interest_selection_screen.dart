@@ -56,7 +56,6 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
       await UserService.updateProfile({'preferences': selectedIds});
       setState(() => isSaving = false);
       if (widget.onSaved != null) widget.onSaved!();
-      Navigator.pop(context);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Centres d’intérêt enregistrés !')),
       );

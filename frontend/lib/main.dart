@@ -4,6 +4,7 @@ import 'screens/user_list_screen.dart';
 import 'screens/invitation_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/interest_selection_screen.dart';
+import 'screens/home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/user_service.dart';
 
@@ -199,25 +200,9 @@ class _AuthWrapperState extends State<AuthWrapper> {
       );
     }
 
-    if (_isLoggedIn && _user != null && _user!['role'] == 'user') {
-      final prefs = _user!['preferences'];
-      final isPrefsEmpty = prefs == null ||
-        (prefs is List && (prefs.isEmpty || prefs.every((p) => p == null || (p is Map && (p['name'] == null || p['name'].toString().trim().isEmpty)))));
-      if (isPrefsEmpty) {
-        print('DEBUG: Affichage de l\'écran de sélection des centres d\'intérêt');
-        return InterestSelectionScreen(
-          onSaved: () async {
-            final user = await UserService.getProfile();
-            setState(() { _user = user; });
-            Navigator.of(context).pushAndRemoveUntil(
-              MaterialPageRoute(builder: (_) => UserListScreen()),
-              (route) => false,
-            );
-          },
-        );
-      }
+    if (_isLoggedIn) {
+      return HomeScreen();
     }
-
-    return _isLoggedIn ? UserListScreen() : LoginScreen();
+    return LoginScreen();
   }
 }
