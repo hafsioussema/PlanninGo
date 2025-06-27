@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
+import '../services/user_service.dart';
+import 'dart:math';
 
 class HomeMainContent extends StatefulWidget {
   const HomeMainContent({Key? key}) : super(key: key);
@@ -10,11 +12,19 @@ class HomeMainContent extends StatefulWidget {
 
 class _HomeMainContentState extends State<HomeMainContent> {
   late Future<List<dynamic>> _activitiesFuture;
+  List<dynamic> _allActivities = [];
+  String _searchQuery = '';
 
   @override
   void initState() {
     super.initState();
     _activitiesFuture = ActivityService.getAllActivities();
+    _activitiesFuture.then((data) => setState(() => _allActivities = data));
+  }
+
+  List<dynamic> get _filteredActivities {
+    if (_searchQuery.isEmpty) return _allActivities;
+    return _allActivities.where((a) => (a['title'] ?? '').toLowerCase().contains(_searchQuery.toLowerCase())).toList();
   }
 
   @override
@@ -50,6 +60,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
             const SizedBox(height: 12),
             _buildEventsList(),
             const SizedBox(height: 32),
+            _buildPopularEvents(),
           ],
         ),
       ),
@@ -57,50 +68,101 @@ class _HomeMainContentState extends State<HomeMainContent> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
-      child: Row(
-        children: [
-          CircleAvatar(
-            radius: 28,
-            backgroundImage: NetworkImage('https://randomuser.me/api/portraits/men/32.jpg'),
-          ),
-          const SizedBox(width: 16),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    return FutureBuilder<Map<String, dynamic>>(
+      future: UserService.getProfile(),
+      builder: (context, snapshot) {
+        final now = DateTime.now();
+        String greeting;
+        if (now.hour < 12) {
+          greeting = 'Good morning';
+        } else if (now.hour < 18) {
+          greeting = 'Good afternoon';
+        } else {
+          greeting = 'Good evening';
+        }
+        final weather = [
+          {'icon': Icons.wb_sunny, 'label': 'Sunny', 'temp': '28°C'},
+          {'icon': Icons.cloud, 'label': 'Cloudy', 'temp': '22°C'},
+          {'icon': Icons.grain, 'label': 'Windy', 'temp': '25°C'},
+          {'icon': Icons.beach_access, 'label': 'Rainy', 'temp': '19°C'},
+        ];
+        final w = weather[now.day % weather.length];
+        if (!snapshot.hasData) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
+            child: Row(
               children: [
-                Text('Good morning', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                Row(
-                  children: [
-                    Text('Ousema Hafsi', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
-                    const SizedBox(width: 6),
-                    Text('👋', style: TextStyle(fontSize: 20)),
-                  ],
-                ),
-                Row(
-                  children: [
-                    Icon(Icons.location_on, color: Colors.white70, size: 18),
-                    const SizedBox(width: 4),
-                    Text('Tunis', style: TextStyle(color: Colors.white70)),
-                  ],
+                CircleAvatar(radius: 28, backgroundColor: Colors.white24),
+                const SizedBox(width: 16),
+                Expanded(child: Container(height: 32, color: Colors.white24)),
+                Container(
+                  decoration: BoxDecoration(
+                    color: Colors.white.withOpacity(0.15),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: IconButton(
+                    icon: Icon(Icons.notifications, color: Colors.white),
+                    onPressed: () {},
+                  ),
                 ),
               ],
             ),
+          );
+        }
+        final user = snapshot.data!;
+        final name = user['name'] ?? '';
+        final city = user['location'] != null && user['location']['coordinates'] != null ? 'Tunis' : '';
+        final photoUrl = user['photo'] != null && user['photo'].toString().isNotEmpty ? user['photo'] : 'https://randomuser.me/api/portraits/men/32.jpg';
+        return Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
+          child: Row(
+            children: [
+              CircleAvatar(
+                radius: 28,
+                backgroundImage: NetworkImage(photoUrl),
+              ),
+              const SizedBox(width: 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(greeting, style: TextStyle(color: Colors.white70, fontSize: 16)),
+                    Row(
+                      children: [
+                        Text(name, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+                        const SizedBox(width: 6),
+                        Text('👋', style: TextStyle(fontSize: 20)),
+                      ],
+                    ),
+                    Row(
+                      children: [
+                        Icon(Icons.location_on, color: Colors.white70, size: 18),
+                        const SizedBox(width: 4),
+                        Text(city, style: TextStyle(color: Colors.white70)),
+                        const SizedBox(width: 12),
+                        Icon(w['icon'] as IconData, color: Colors.yellowAccent, size: 18),
+                        const SizedBox(width: 2),
+                        Text(w['temp'] as String, style: TextStyle(color: Colors.white70)),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(16),
+                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                ),
+                child: IconButton(
+                  icon: Icon(Icons.notifications, color: Colors.white),
+                  onPressed: () {},
+                ),
+              ),
+            ],
           ),
-          Container(
-            decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
-            ),
-            child: IconButton(
-              icon: Icon(Icons.notifications, color: Colors.white),
-              onPressed: () {},
-            ),
-          ),
-        ],
-      ),
+        );
+      },
     );
   }
 
@@ -115,6 +177,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
         ),
         child: TextField(
           style: TextStyle(color: Colors.white),
+          onChanged: (val) => setState(() => _searchQuery = val),
           decoration: InputDecoration(
             hintText: 'Search',
             hintStyle: TextStyle(color: Colors.white70),
@@ -134,14 +197,14 @@ class _HomeMainContentState extends State<HomeMainContent> {
         future: _activitiesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator(color: Colors.white));
+            return _shimmerCarousel();
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Erreur: ${snapshot.error}', style: TextStyle(color: Colors.white)));
+            return _errorWidget('Erreur de chargement');
           }
-          final activities = snapshot.data ?? [];
+          final activities = _filteredActivities;
           if (activities.isEmpty) {
-            return Center(child: Text('Aucun événement', style: TextStyle(color: Colors.white70)));
+            return _emptyWidget('Aucun événement');
           }
           return ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -165,14 +228,14 @@ class _HomeMainContentState extends State<HomeMainContent> {
         future: _activitiesFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return Center(child: CircularProgressIndicator(color: Colors.white));
+            return _shimmerList();
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Erreur: ${snapshot.error}', style: TextStyle(color: Colors.white)));
+            return _errorWidget('Erreur de chargement');
           }
-          final activities = snapshot.data ?? [];
+          final activities = _filteredActivities;
           if (activities.isEmpty) {
-            return Center(child: Text('Aucun événement', style: TextStyle(color: Colors.white70)));
+            return _emptyWidget('Aucun événement');
           }
           return ListView.separated(
             scrollDirection: Axis.horizontal,
@@ -189,99 +252,378 @@ class _HomeMainContentState extends State<HomeMainContent> {
     );
   }
 
-  Widget _eventCard(dynamic event, {bool highlight = false}) {
-    final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
+  Widget _shimmerCarousel() {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      itemCount: 3,
+      separatorBuilder: (_, __) => const SizedBox(width: 16),
+      itemBuilder: (context, i) => _shimmerCard(highlight: true),
+    );
+  }
+
+  Widget _shimmerList() {
+    return ListView.separated(
+      scrollDirection: Axis.horizontal,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      itemCount: 4,
+      separatorBuilder: (_, __) => const SizedBox(width: 16),
+      itemBuilder: (context, i) => _shimmerCard(highlight: false),
+    );
+  }
+
+  Widget _shimmerCard({bool highlight = false}) {
     return Container(
       width: highlight ? 320 : 220,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.18),
+        color: Colors.white.withOpacity(0.13),
         borderRadius: BorderRadius.circular(24),
-        boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 6))],
-        border: Border.all(color: Colors.white.withOpacity(0.08)),
       ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(24),
-        child: Stack(
-          children: [
-            // Image de fond (placeholder stylé)
-            Container(
-              height: highlight ? 140 : 100,
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-              child: event['image'] != null
-                  ? Image.network(event['image'], fit: BoxFit.cover, width: double.infinity)
-                  : Icon(Icons.event, color: Colors.white24, size: 60),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            height: highlight ? 140 : 100,
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.18),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
             ),
-            Positioned(
-              top: 12,
-              right: 12,
-              child: Container(
-                padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(16.0),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(height: 18, width: 120, color: Colors.white24),
+                SizedBox(height: 8),
+                Container(height: 14, width: 80, color: Colors.white24),
+                SizedBox(height: 8),
+                Container(height: 14, width: 60, color: Colors.white24),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _errorWidget(String message) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.error_outline, color: Colors.white70, size: 40),
+          SizedBox(height: 8),
+          Text(message, style: TextStyle(color: Colors.white70)),
+        ],
+      ),
+    );
+  }
+
+  Widget _emptyWidget(String message) {
+    return Center(
+      child: Text(message, style: TextStyle(color: Colors.white70)),
+    );
+  }
+
+  Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false}) {
+    final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
+    final isNew = date != null && DateTime.now().difference(date).inDays < 3;
+    return GestureDetector(
+      onTap: () => _showEventDetails(event),
+      child: Container(
+        width: highlight ? 320 : 220,
+        decoration: BoxDecoration(
+          color: Colors.white.withOpacity(0.18),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 6))],
+          border: Border.all(color: Colors.white.withOpacity(0.08)),
+        ),
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Stack(
+            children: [
+              Container(
+                height: highlight ? 140 : 100,
                 decoration: BoxDecoration(
-                  color: highlight ? Colors.deepPurple : Colors.deepPurple.withOpacity(0.7),
-                  borderRadius: BorderRadius.circular(12),
+                  gradient: LinearGradient(
+                    colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                  ),
                 ),
-                child: Text(event['category'] ?? 'Event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                child: event['image'] != null
+                    ? Image.network(event['image'], fit: BoxFit.cover, width: double.infinity)
+                    : Icon(Icons.event, color: Colors.white24, size: 60),
               ),
-            ),
-            Positioned(
-              bottom: 0,
-              left: 0,
-              right: 0,
-              child: Padding(
-                padding: const EdgeInsets.all(16.0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Text(event['title'] ?? 'No title', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: highlight ? 20 : 16)),
-                    const SizedBox(height: 4),
-                    if (date != null)
-                      Row(
-                        children: [
-                          Icon(Icons.calendar_today, color: Colors.white70, size: 16),
-                          const SizedBox(width: 4),
-                          Text('${date.day}/${date.month}/${date.year}', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                        ],
-                      ),
-                    const SizedBox(height: 4),
-                    Row(
-                      children: [
-                        Icon(Icons.place, color: Colors.white70, size: 16),
-                        const SizedBox(width: 4),
-                        Text(event['location'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                      ],
+              Positioned(
+                top: 12,
+                right: 12,
+                child: Container(
+                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(
+                    color: highlight ? Colors.deepPurple : Colors.deepPurple.withOpacity(0.7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(event['category'] ?? 'Event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                ),
+              ),
+              if (isNew)
+                Positioned(
+                  top: 12,
+                  left: 12,
+                  child: Container(
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: Colors.orange,
+                      borderRadius: BorderRadius.circular(12),
                     ),
-                    const SizedBox(height: 8),
-                    Row(
-                      children: [
-                        Icon(Icons.people, color: Colors.white70, size: 16),
-                        const SizedBox(width: 4),
-                        Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                        Spacer(),
-                        ElevatedButton(
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: highlight ? Colors.deepPurple : Colors.white,
-                            foregroundColor: highlight ? Colors.white : Colors.deepPurple,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                            elevation: 0,
-                            padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                          ),
-                          onPressed: () {},
-                          child: Text('Join'),
-                        ),
-                      ],
+                    child: Text('Nouveau', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                  ),
+                ),
+              if (showPopular)
+                Positioned(
+                  top: 12,
+                  right: 12,
+                  child: Icon(Icons.star, color: Colors.yellowAccent, size: 28),
+                ),
+              Positioned(
+                top: 12,
+                right: 12 + (showPopular ? 32 : 0),
+                child: Row(
+                  children: [
+                    IconButton(
+                      icon: Icon(Icons.favorite_border, color: Colors.white),
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Ajouté aux favoris (mock)'), backgroundColor: Colors.deepPurple),
+                        );
+                      },
+                    ),
+                    IconButton(
+                      icon: Icon(Icons.share, color: Colors.white),
+                      onPressed: () {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text('Lien copié (mock)'), backgroundColor: Colors.deepPurple),
+                        );
+                      },
                     ),
                   ],
                 ),
               ),
-            ),
-          ],
+              Positioned(
+                bottom: 0,
+                left: 0,
+                right: 0,
+                child: Padding(
+                  padding: const EdgeInsets.all(16.0),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(event['title'] ?? 'No title', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: highlight ? 20 : 16)),
+                      const SizedBox(height: 4),
+                      if (date != null)
+                        Row(
+                          children: [
+                            Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                            const SizedBox(width: 4),
+                            Text('${date.day}/${date.month}/${date.year}', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          ],
+                        ),
+                      const SizedBox(height: 4),
+                      Row(
+                        children: [
+                          Icon(Icons.place, color: Colors.white70, size: 16),
+                          const SizedBox(width: 4),
+                          Text(event['location'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                        ],
+                      ),
+                      const SizedBox(height: 8),
+                      Row(
+                        children: [
+                          Icon(Icons.people, color: Colors.white70, size: 16),
+                          const SizedBox(width: 4),
+                          Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          Spacer(),
+                          ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: highlight ? Colors.deepPurple : Colors.white,
+                              foregroundColor: highlight ? Colors.white : Colors.deepPurple,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              elevation: 0,
+                              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                            ),
+                            onPressed: () {},
+                            child: Text('Join'),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _showEventDetails(dynamic event) {
+    showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Colors.transparent,
+      builder: (context) {
+        final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
+        return DraggableScrollableSheet(
+          initialChildSize: 0.7,
+          minChildSize: 0.5,
+          maxChildSize: 0.95,
+          builder: (context, scrollController) {
+            return Container(
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.vertical(top: Radius.circular(32)),
+                boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 16)],
+              ),
+              padding: EdgeInsets.all(24),
+              child: ListView(
+                controller: scrollController,
+                children: [
+                  Center(
+                    child: Container(
+                      width: 60,
+                      height: 6,
+                      decoration: BoxDecoration(
+                        color: Colors.grey[300],
+                        borderRadius: BorderRadius.circular(8),
+                      ),
+                    ),
+                  ),
+                  SizedBox(height: 16),
+                  Text(event['title'] ?? 'No title', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.deepPurple)),
+                  SizedBox(height: 8),
+                  if (date != null)
+                    Row(
+                      children: [
+                        Icon(Icons.calendar_today, color: Colors.deepPurple, size: 18),
+                        SizedBox(width: 6),
+                        Text('${date.day}/${date.month}/${date.year}', style: TextStyle(color: Colors.deepPurple)),
+                      ],
+                    ),
+                  SizedBox(height: 8),
+                  Row(
+                    children: [
+                      Icon(Icons.place, color: Colors.deepPurple, size: 18),
+                      SizedBox(width: 6),
+                      Text(event['location'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.deepPurple)),
+                    ],
+                  ),
+                  SizedBox(height: 16),
+                  if (event['description'] != null)
+                    Text(event['description'], style: TextStyle(fontSize: 16)),
+                  SizedBox(height: 16),
+                  if (event['creator'] != null && event['creator']['name'] != null)
+                    Row(
+                      children: [
+                        Icon(Icons.person, color: Colors.deepPurple, size: 18),
+                        SizedBox(width: 6),
+                        Text('Créateur: ${event['creator']['name']}', style: TextStyle(color: Colors.deepPurple)),
+                      ],
+                    ),
+                  SizedBox(height: 16),
+                  if (event['participants'] != null)
+                    Wrap(
+                      spacing: 8,
+                      children: [
+                        for (var p in event['participants'])
+                          Chip(label: Text(p['name'] ?? 'User')),
+                      ],
+                    ),
+                  SizedBox(height: 24),
+                  AnimatedButton(
+                    onPressed: () {
+                      Navigator.pop(context);
+                      ScaffoldMessenger.of(context).showSnackBar(
+                        SnackBar(content: Text('Inscription à l\'événement (mock)'), backgroundColor: Colors.deepPurple),
+                      );
+                    },
+                  ),
+                ],
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Widget _buildPopularEvents() {
+    final activities = _filteredActivities;
+    if (activities.isEmpty) return SizedBox.shrink();
+    final sorted = List.of(activities)..sort((a, b) => (b['participants']?.length ?? 0).compareTo(a['participants']?.length ?? 0));
+    final popular = sorted.take(5).toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20.0),
+          child: Text('Popular events', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+        ),
+        SizedBox(height: 12),
+        SizedBox(
+          height: 180,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            itemCount: popular.length,
+            separatorBuilder: (_, __) => const SizedBox(width: 16),
+            itemBuilder: (context, i) => _eventCard(popular[i], highlight: false, showPopular: true),
+          ),
+        ),
+        SizedBox(height: 32),
+      ],
+    );
+  }
+}
+
+class AnimatedButton extends StatefulWidget {
+  final VoidCallback onPressed;
+  const AnimatedButton({required this.onPressed, Key? key}) : super(key: key);
+  @override
+  State<AnimatedButton> createState() => _AnimatedButtonState();
+}
+
+class _AnimatedButtonState extends State<AnimatedButton> {
+  bool _pressed = false;
+  @override
+  Widget build(BuildContext context) {
+    return GestureDetector(
+      onTapDown: (_) => setState(() => _pressed = true),
+      onTapUp: (_) => setState(() => _pressed = false),
+      onTapCancel: () => setState(() => _pressed = false),
+      onTap: widget.onPressed,
+      child: AnimatedContainer(
+        duration: Duration(milliseconds: 120),
+        curve: Curves.easeInOut,
+        transform: Matrix4.identity()..scale(_pressed ? 0.96 : 1.0),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+          decoration: BoxDecoration(
+            color: Colors.deepPurple,
+            borderRadius: BorderRadius.circular(12),
+            boxShadow: [if (!_pressed) BoxShadow(color: Colors.deepPurple.withOpacity(0.2), blurRadius: 8, offset: Offset(0, 4))],
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Icon(Icons.event_available, color: Colors.white),
+              SizedBox(width: 8),
+              Text('Join this event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
+            ],
+          ),
         ),
       ),
     );
