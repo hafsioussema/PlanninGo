@@ -1,0 +1,336 @@
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:http/http.dart' as http;
+import 'create_event_screen.dart';
+import '../config.dart';
+import 'package:flutter_svg/flutter_svg.dart';
+import 'event_details_screen.dart';
+import 'dart:ui';
+
+class MyEventsScreen extends StatefulWidget {
+  final String userId; // À passer lors de la navigation
+  const MyEventsScreen({Key? key, required this.userId}) : super(key: key);
+
+  @override
+  State<MyEventsScreen> createState() => _MyEventsScreenState();
+}
+
+class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProviderStateMixin {
+  late TabController _tabController;
+  int _refreshKey = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    _tabController = TabController(length: 3, vsync: this);
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
+  }
+
+  Future<List<dynamic>> fetchMyActivities() async {
+    final response = await http.get(Uri.parse(AppConfig.eventsApiUrl));
+    if (response.statusCode == 200) {
+      final all = jsonDecode(response.body) as List;
+      print('userId: \\${widget.userId}');
+      print('all events: \\${all}');
+      // Filtrer par créateur (id ou objet)
+      final filtered = all.where((event) {
+        final creator = event['creator'];
+        final match = (creator is String && creator == widget.userId) ||
+                      (creator is Map && creator['_id']?.toString() == widget.userId.toString());
+        if (match) print('event gardé: \\${event}');
+        return match;
+      }).toList();
+      return filtered;
+    } else {
+      throw Exception('Erreur lors du chargement des événements');
+    }
+  }
+
+  void _goToCreateEvent() async {
+    final result = await Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => CreateEventScreen()),
+    );
+    if (result != null) {
+      setState(() {
+        _refreshKey++;
+      });
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+        ),
+      ),
+      child: SafeArea(
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: PreferredSize(
+            preferredSize: Size.fromHeight(140),
+            child: Container(
+              decoration: BoxDecoration(
+                color: Color(0xFF2E2B5F),
+                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black12,
+                    blurRadius: 12,
+                    offset: Offset(0, 6),
+                  ),
+                ],
+              ),
+              child: SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      Row(
+                        children: [
+                          Expanded(
+                            child: Center(
+                              child: Text(
+                                'My events',
+                                style: TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 28,
+                                  fontWeight: FontWeight.bold,
+                                  letterSpacing: 1.2,
+                                ),
+                              ),
+                            ),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: _goToCreateEvent,
+                            icon: Icon(Icons.add, color: Colors.white, size: 20),
+                            label: Text('Add new', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color(0xFF6C63FF),
+                              elevation: 4,
+                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                              shadowColor: Color(0xFF6C63FF).withOpacity(0.3),
+                            ),
+                          ),
+                        ],
+                      ),
+                      SizedBox(height: 16),
+                      Container(
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: Color(0xFF2E2B5F),
+                          borderRadius: BorderRadius.circular(16),
+                        ),
+                        child: TabBar(
+                          controller: _tabController,
+                          indicator: BoxDecoration(
+                            color: Color(0xFF6C63FF),
+                            borderRadius: BorderRadius.circular(16),
+                          ),
+                          labelColor: Colors.white,
+                          unselectedLabelColor: Colors.white70,
+                          labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
+                          tabs: [
+                            Tab(text: 'My events'),
+                            Tab(text: 'Upcoming'),
+                            Tab(text: 'Joined'),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+          body: TabBarView(
+            controller: _tabController,
+            children: [
+              FutureBuilder<List<dynamic>>(
+                key: ValueKey(_refreshKey),
+                future: fetchMyActivities(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Erreur : \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                  }
+                  final events = snapshot.data ?? [];
+                  if (events.isEmpty) {
+                    return _buildEmptyEvents();
+                  }
+                  return ListView.builder(
+                    padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    itemCount: events.length,
+                    itemBuilder: (context, index) {
+                      final event = events[index];
+                      final date = event['date'] != null
+                          ? DateTime.tryParse(event['date'])
+                          : null;
+                      final formattedDate = date != null
+                          ? "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}"
+                          : '';
+                      final isNew = date != null && DateTime.now().difference(date).inDays < 3;
+                      return GestureDetector(
+                        onTap: () async {
+                          final result = await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => EventDetailsScreen(event: {
+                                ...event,
+                                'currentUserId': widget.userId,
+                              }),
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              _refreshKey++;
+                            });
+                          }
+                        },
+                        child: Container(
+                          margin: EdgeInsets.only(bottom: 20),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.18),
+                            borderRadius: BorderRadius.circular(24),
+                            boxShadow: [
+                              BoxShadow(
+                                color: Colors.black26,
+                                blurRadius: 12,
+                                offset: Offset(0, 6),
+                              ),
+                            ],
+                            border: Border.all(color: Colors.white.withOpacity(0.08)),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              // Image + badge
+                              Stack(
+                                children: [
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+                                    child: event['thumbnail'] != null
+                                        ? Image.network(
+                                            AppConfig.uploadsUrl + (event['thumbnail'] ?? ''),
+                                            height: 120,
+                                            width: double.infinity,
+                                            fit: BoxFit.cover,
+                                          )
+                                        : Container(
+                                            height: 120,
+                                            color: Colors.white24,
+                                            child: Icon(Icons.event, color: Colors.white54, size: 60),
+                                          ),
+                                  ),
+                                  if (isNew)
+                                    Positioned(
+                                      top: 12,
+                                      left: 12,
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Colors.orange,
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text('Nouveau', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                                      ),
+                                    ),
+                                  if (event['category'] != null)
+                                    Positioned(
+                                      top: 12,
+                                      right: 12,
+                                      child: Container(
+                                        padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                                        decoration: BoxDecoration(
+                                          color: Color(0xFF6C63FF),
+                                          borderRadius: BorderRadius.circular(12),
+                                        ),
+                                        child: Text(event['category'], style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                                      ),
+                                    ),
+                                ],
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.all(16.0),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                    SizedBox(height: 6),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                        SizedBox(width: 4),
+                                        Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                        SizedBox(width: 12),
+                                        Icon(Icons.place, color: Colors.white70, size: 16),
+                                        SizedBox(width: 4),
+                                        Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                      ],
+                                    ),
+                                    SizedBox(height: 8),
+                                    Row(
+                                      children: [
+                                        Icon(Icons.people, color: Colors.white70, size: 16),
+                                        SizedBox(width: 4),
+                                        Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                      ],
+                                    ),
+                                    if (event['description'] != null && event['description'].toString().isNotEmpty)
+                                      Padding(
+                                        padding: const EdgeInsets.only(top: 8.0),
+                                        child: Text(
+                                          event['description'],
+                                          style: TextStyle(fontSize: 15, color: Colors.white70),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                        ),
+                                      ),
+                                  ],
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              Center(child: Text('Upcoming events', style: TextStyle(color: Colors.white70))),
+              Center(child: Text('Joined events', style: TextStyle(color: Colors.white70))),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyEvents() {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(Icons.event_busy, size: 120, color: Colors.white24),
+          SizedBox(height: 24),
+          Text(
+            "You haven't created any event yet!\nPlease click on Add new to create your first event.",
+            textAlign: TextAlign.center,
+            style: TextStyle(fontSize: 18, color: Colors.deepPurple),
+          ),
+        ],
+      ),
+    );
+  }
+} 

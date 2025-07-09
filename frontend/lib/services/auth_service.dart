@@ -165,6 +165,7 @@ class AuthService {
   static Future<Map<String, dynamic>?> _getUser() async {
     final prefs = await SharedPreferences.getInstance();
     final userData = prefs.getString('user_data');
+    print('DEBUG _getUser userData: ' + userData.toString());
     if (userData != null) {
       return jsonDecode(userData);
     }
@@ -175,5 +176,9 @@ class AuthService {
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove('auth_token');
     await prefs.remove('user_data');
+  }
+
+  static Future<Map<String, dynamic>?> getUser() async {
+    return await _getUser();
   }
 } 

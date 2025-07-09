@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
 import '../services/user_service.dart';
 import 'dart:math';
+import 'dart:convert';
+import 'package:http/http.dart' as http;
+import 'create_event_screen.dart';
+import 'event_details_screen.dart';
+import '../config.dart';
+import 'dart:ui';
 
 class HomeMainContent extends StatefulWidget {
   const HomeMainContent({Key? key}) : super(key: key);
@@ -25,6 +31,15 @@ class _HomeMainContentState extends State<HomeMainContent> {
   List<dynamic> get _filteredActivities {
     if (_searchQuery.isEmpty) return _allActivities;
     return _allActivities.where((a) => (a['title'] ?? '').toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+  }
+
+  Future<List<dynamic>> fetchActivities() async {
+    final response = await http.get(Uri.parse(AppConfig.eventsApiUrl));
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Erreur lors du chargement des événements');
+    }
   }
 
   @override
@@ -61,6 +76,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
             _buildEventsList(),
             const SizedBox(height: 32),
             _buildPopularEvents(),
+            const SizedBox(height: 32),
+            _buildMyEventsTab(),
           ],
         ),
       ),
@@ -112,14 +129,16 @@ class _HomeMainContentState extends State<HomeMainContent> {
         final user = snapshot.data!;
         final name = user['name'] ?? '';
         final city = user['location'] != null && user['location']['coordinates'] != null ? 'Tunis' : '';
-        final photoUrl = user['photo'] != null && user['photo'].toString().isNotEmpty ? user['photo'] : 'https://randomuser.me/api/portraits/men/32.jpg';
+        final photoUrl = user['photo'] != null && user['photo'].toString().isNotEmpty ? user['photo'] : null;
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
           child: Row(
             children: [
               CircleAvatar(
                 radius: 28,
-                backgroundImage: NetworkImage(photoUrl),
+                backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
+                backgroundColor: photoUrl == null ? Colors.white.withOpacity(0.2) : null,
+                child: photoUrl == null ? Icon(Icons.person, color: Colors.white, size: 28) : null,
               ),
               const SizedBox(width: 16),
               Expanded(
@@ -169,21 +188,43 @@ class _HomeMainContentState extends State<HomeMainContent> {
   Widget _buildSearchBar(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20.0),
-      child: Container(
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.15),
-          borderRadius: BorderRadius.circular(16),
-          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
-        ),
-        child: TextField(
-          style: TextStyle(color: Colors.white),
-          onChanged: (val) => setState(() => _searchQuery = val),
-          decoration: InputDecoration(
-            hintText: 'Search',
-            hintStyle: TextStyle(color: Colors.white70),
-            border: InputBorder.none,
-            prefixIcon: Icon(Icons.search, color: Colors.white70),
-            contentPadding: EdgeInsets.symmetric(vertical: 16),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(32),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.25),
+              borderRadius: BorderRadius.circular(32),
+              border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.4), width: 1.5),
+              boxShadow: [
+                BoxShadow(
+                  color: Colors.black12,
+                  blurRadius: 16,
+                  offset: Offset(0, 6),
+                ),
+              ],
+            ),
+            child: TextField(
+              style: TextStyle(
+                color: Colors.deepPurple[900],
+                fontWeight: FontWeight.w600,
+                letterSpacing: 0.2,
+              ),
+              cursorColor: Color(0xFF6C63FF),
+              onChanged: (val) => setState(() => _searchQuery = val),
+              decoration: InputDecoration(
+                hintText: 'Search events...',
+                hintStyle: TextStyle(
+                  color: Colors.deepPurple.withOpacity(0.5),
+                  fontWeight: FontWeight.w500,
+                  fontSize: 16,
+                ),
+                border: InputBorder.none,
+                prefixIcon: Icon(Icons.search, color: Color(0xFF6C63FF), size: 26),
+                contentPadding: EdgeInsets.symmetric(vertical: 18, horizontal: 18),
+              ),
+            ),
           ),
         ),
       ),
@@ -192,7 +233,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   Widget _buildEventsCarousel() {
     return SizedBox(
-      height: 220,
+      height: 240,
       child: FutureBuilder<List<dynamic>>(
         future: _activitiesFuture,
         builder: (context, snapshot) {
@@ -223,7 +264,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   Widget _buildEventsList() {
     return SizedBox(
-      height: 180,
+      height: 200,
       child: FutureBuilder<List<dynamic>>(
         future: _activitiesFuture,
         builder: (context, snapshot) {
@@ -352,8 +393,13 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     end: Alignment.bottomRight,
                   ),
                 ),
-                child: event['image'] != null
-                    ? Image.network(event['image'], fit: BoxFit.cover, width: double.infinity)
+                child: event['thumbnail'] != null
+                    ? Image.network(
+                        AppConfig.uploadsUrl + (event['thumbnail'] ?? ''),
+                        fit: BoxFit.cover,
+                        width: double.infinity,
+                        errorBuilder: (context, error, stackTrace) => Icon(Icons.event, color: Colors.white24, size: 60),
+                      )
                     : Icon(Icons.event, color: Colors.white24, size: 60),
               ),
               Positioned(
@@ -436,7 +482,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                         children: [
                           Icon(Icons.place, color: Colors.white70, size: 16),
                           const SizedBox(width: 4),
-                          Text(event['location'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          Text(event['city'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.white70, fontSize: 13)),
                         ],
                       ),
                       const SizedBox(height: 8),
@@ -518,7 +564,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     children: [
                       Icon(Icons.place, color: Colors.deepPurple, size: 18),
                       SizedBox(width: 6),
-                      Text(event['location'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.deepPurple)),
+                      Text(event['city'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.deepPurple)),
                     ],
                   ),
                   SizedBox(height: 16),
@@ -539,7 +585,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                       spacing: 8,
                       children: [
                         for (var p in event['participants'])
-                          Chip(label: Text(p['name'] ?? 'User')),
+                          Chip(label: Text(p is Map ? (p['name'] ?? 'User') : (p.toString()))),
                       ],
                     ),
                   SizedBox(height: 24),
@@ -574,7 +620,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
         ),
         SizedBox(height: 12),
         SizedBox(
-          height: 180,
+          height: 200,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -585,6 +631,62 @@ class _HomeMainContentState extends State<HomeMainContent> {
         ),
         SizedBox(height: 32),
       ],
+    );
+  }
+
+  Widget _buildMyEventsTab() {
+    return Container(
+      height: 400,
+      child: FutureBuilder<List<dynamic>>(
+        future: fetchActivities(),
+        builder: (context, snapshot) {
+          if (snapshot.connectionState == ConnectionState.waiting) {
+            return Center(child: CircularProgressIndicator());
+          }
+          if (snapshot.hasError) {
+            return Center(child: Text('Erreur : ${snapshot.error}'));
+          }
+          final events = snapshot.data ?? [];
+          if (events.isEmpty) {
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text('Aucun événement trouvé', style: TextStyle(color: Colors.white70)),
+                  SizedBox(height: 16),
+                  ElevatedButton.icon(
+                    onPressed: () {
+                      Navigator.of(context).push(
+                        MaterialPageRoute(builder: (_) => CreateEventScreen()),
+                      );
+                    },
+                    icon: Icon(Icons.add),
+                    label: Text('Créer un événement'),
+                  ),
+                ],
+              ),
+            );
+          }
+          return ListView.separated(
+            padding: EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+            itemCount: events.length,
+            separatorBuilder: (_, __) => SizedBox(height: 16),
+            itemBuilder: (context, index) {
+              final event = events[index];
+              return GestureDetector(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => EventDetailsScreen(event: event),
+                    ),
+                  );
+                },
+                child: _eventCard(event, highlight: true, showPopular: false),
+              );
+            },
+          );
+        },
+      ),
     );
   }
 }

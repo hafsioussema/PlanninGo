@@ -11,4 +11,7 @@ class AppConfig {
       return 'http://localhost:5050';
     }
   }
+
+  static String get eventsApiUrl => apiBaseUrl + '/api/activities';
+  static String get uploadsUrl => apiBaseUrl + '/uploads/';
 } 
