@@ -129,7 +129,18 @@ class _HomeMainContentState extends State<HomeMainContent> {
         final user = snapshot.data!;
         final name = user['name'] ?? '';
         final city = user['location'] != null && user['location']['coordinates'] != null ? 'Tunis' : '';
-        final photoUrl = user['photo'] != null && user['photo'].toString().isNotEmpty ? user['photo'] : null;
+        String? photoPath = user['photo'];
+        String? photoUrl;
+        if (photoPath != null && photoPath.isNotEmpty) {
+          if (photoPath.startsWith('http')) {
+            photoUrl = photoPath;
+          } else if (photoPath.startsWith('/uploads/')) {
+            photoUrl = AppConfig.apiBaseUrl + photoPath;
+          } else {
+            photoUrl = AppConfig.uploadsUrl + photoPath;
+          }
+        }
+        print('PHOTO DEBUG: ' + (photoPath ?? 'null'));
         return Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
           child: Row(
