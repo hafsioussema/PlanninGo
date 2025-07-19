@@ -13,7 +13,7 @@ const apiRouter = require('./routes/api.routes');
 app.use('/api', apiRouter);
 
 // Gestionnaire d'erreurs global (à placer après toutes les routes)
-const errorHandler = require('./utils/errorHandler');
+const errorHandler = require('./middleware/errorHandler');
 app.use(errorHandler);
 
 app.use('/uploads', express.static(require('path').join(__dirname, 'uploads')));
