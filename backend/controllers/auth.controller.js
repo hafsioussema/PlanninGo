@@ -1,5 +1,5 @@
 const bcrypt = require('bcryptjs');
-const catchAsync = require('../utils/catchAsync');
+const catchAsync = require('../middleware/catchAsync');
 const AppError = require('../errors/AppError');
 const { generateToken } = require('../middleware/auth');
 const authService = require('../services/auth.service');

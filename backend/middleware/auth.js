@@ -1,7 +1,8 @@
 const jwt = require('jsonwebtoken');
 const User = require('../models/User');
 const AppError = require('../errors/AppError');
-const catchAsync = require('../utils/catchAsync');
+const catchAsync = require('./catchAsync');
+const { generateToken } = require('../utils/jwt');
 
 const JWT_SECRET = process.env.JWT_SECRET || 'your-secret-key';
 
@@ -30,18 +31,18 @@ exports.protect = catchAsync(async (req, res, next) => {
   next();
 });
 
-exports.generateToken = (id) => {
-  return jwt.sign({ id }, JWT_SECRET, {
-    expiresIn: '30d',
-  });
-}; 
+// exports.generateToken = (id) => {
+//   return jwt.sign({ id }, JWT_SECRET, {
+//     expiresIn: '30d',
+//   });
+// };
 
 exports.restrictToAdmin = (req, res, next) => {
   if (!req.user || req.user.role !== 'admin') {
     return next(new AppError('Accès réservé aux administrateurs.', 403));
   }
   next();
-}; 
+};
 
 exports.restrictTo = (...roles) => {
   return (req, res, next) => {
