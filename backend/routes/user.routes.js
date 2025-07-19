@@ -39,6 +39,10 @@ router.get('/:id', userController.getUserById);
 router.put('/:id', userController.updateUser);
 router.delete('/:id', userController.deleteUser);
 
+// Routes pour les profils publics (accessibles sans authentification)
+router.get('/:userId/profile', userController.getPublicProfile);
+router.get('/:userId/stats', userController.getUserStats);
+
 router.patch('/me/password', protect, userController.changePassword);
 
 module.exports = router; 

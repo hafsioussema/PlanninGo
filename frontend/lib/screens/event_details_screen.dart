@@ -8,6 +8,8 @@ import 'package:http/http.dart' as http;
 import 'dart:ui';
 import '../services/activity_service.dart';
 import 'activity_chat_screen.dart';
+import 'user_profile_screen.dart';
+import 'join_request_screen.dart';
 
 class EventDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> event;
@@ -322,43 +324,99 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const SizedBox(height: 8),
                         ...((event['participants'] as List).map((p) {
                           final userName = p is Map && p['name'] != null ? p['name'] : 'User';
-                          return ListTile(
-                            leading: CircleAvatar(child: Text(userName[0].toUpperCase())),
-                            title: Text(userName),
+                          final userId = p is String ? p : (p is Map ? p['_id'] : null);
+                          return Card(
+                            margin: EdgeInsets.symmetric(vertical: 4),
+                            child: ListTile(
+                              leading: CircleAvatar(
+                                backgroundImage: p is Map && p['photo'] != null
+                                    ? NetworkImage('${AppConfig.apiBaseUrl}${p['photo']}')
+                                    : null,
+                                child: p is Map && p['photo'] == null
+                                    ? Text(userName[0].toUpperCase())
+                                    : null,
+                              ),
+                              title: Text(userName),
+                              subtitle: Text('Cliquez pour voir le profil'),
+                              trailing: Icon(Icons.arrow_forward_ios, size: 16),
+                              onTap: () {
+                                if (userId != null) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => UserProfileScreen(
+                                        userId: userId,
+                                        userName: userName,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
+                            ),
                           );
                         }).toList()),
                         Text('${(event['participants'] as List).length} participant(s)', style: TextStyle(color: Colors.black54)),
                       ],
                     ),
                   
-                  // Bouton Chat (seulement pour les participants)
-                  if (isParticipant || isCreator)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 24.0),
-                      child: Container(
-                        width: double.infinity,
-                        child: ElevatedButton.icon(
-                          onPressed: () {
-                            Navigator.of(context).push(
-                              MaterialPageRoute(
-                                builder: (_) => ActivityChatScreen(activity: event),
+                  // Boutons d'action
+                  Padding(
+                    padding: const EdgeInsets.only(top: 24.0),
+                    child: Column(
+                      children: [
+                        // Bouton Chat (seulement pour les participants)
+                        if (isParticipant || isCreator)
+                          Container(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => ActivityChatScreen(activity: event),
+                                  ),
+                                );
+                              },
+                              icon: Icon(Icons.chat_bubble_outline),
+                              label: Text('Discuter avec les participants'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Color(0xFF6C63FF),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                elevation: 4,
                               ),
-                            );
-                          },
-                          icon: Icon(Icons.chat_bubble_outline),
-                          label: Text('Discuter avec les participants'),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Color(0xFF6C63FF),
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
                             ),
-                            padding: EdgeInsets.symmetric(vertical: 16),
-                            elevation: 4,
                           ),
-                        ),
-                      ),
+                        
+                        // Bouton Demande de participation (pour les non-participants)
+                        if (!isParticipant && !isCreator)
+                          Container(
+                            width: double.infinity,
+                            child: ElevatedButton.icon(
+                              onPressed: () {
+                                Navigator.of(context).push(
+                                  MaterialPageRoute(
+                                    builder: (_) => JoinRequestScreen(activity: event),
+                                  ),
+                                );
+                              },
+                              icon: Icon(Icons.person_add),
+                              label: Text('Demander à participer'),
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: Color(0xFF2E2B5F),
+                                foregroundColor: Colors.white,
+                                shape: RoundedRectangleBorder(
+                                  borderRadius: BorderRadius.circular(16),
+                                ),
+                                padding: EdgeInsets.symmetric(vertical: 16),
+                                elevation: 4,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                   // Pending Requests (for creator)
                   if (isCreator)
                     Column(
@@ -375,8 +433,28 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           return Card(
                             margin: const EdgeInsets.symmetric(vertical: 4),
                             child: ListTile(
-                              leading: const Icon(Icons.person_outline, color: Colors.orange),
+                              leading: CircleAvatar(
+                                backgroundImage: p is Map && p['photo'] != null
+                                    ? NetworkImage('${AppConfig.apiBaseUrl}${p['photo']}')
+                                    : null,
+                                child: p is Map && p['photo'] == null
+                                    ? Text(userName[0].toUpperCase())
+                                    : Icon(Icons.person_outline, color: Colors.orange),
+                              ),
                               title: Text(userName),
+                              subtitle: Text('Cliquez pour voir le profil'),
+                              onTap: () {
+                                if (userId != null) {
+                                  Navigator.of(context).push(
+                                    MaterialPageRoute(
+                                      builder: (_) => UserProfileScreen(
+                                        userId: userId,
+                                        userName: userName,
+                                      ),
+                                    ),
+                                  );
+                                }
+                              },
                               trailing: Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [

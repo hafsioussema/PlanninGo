@@ -178,4 +178,36 @@ exports.changePassword = catchAsync(async (req, res, next) => {
     }
   }
   res.status(200).json({ message: 'Mot de passe changé avec succès' });
+});
+
+// Obtenir le profil public d'un utilisateur
+exports.getPublicProfile = catchAsync(async (req, res, next) => {
+  const { userId } = req.params;
+  
+  const user = await userService.getPublicProfile(userId);
+  
+  if (!user) {
+    throw new NotFoundError('Utilisateur non trouvé');
+  }
+
+  res.status(200).json({
+    message: 'Profil public récupéré avec succès',
+    user
+  });
+});
+
+// Obtenir les statistiques d'un utilisateur
+exports.getUserStats = catchAsync(async (req, res, next) => {
+  const { userId } = req.params;
+  
+  const stats = await userService.getUserStats(userId);
+  
+  if (!stats) {
+    throw new NotFoundError('Utilisateur non trouvé');
+  }
+
+  res.status(200).json({
+    message: 'Statistiques utilisateur récupérées avec succès',
+    stats
+  });
 }); 

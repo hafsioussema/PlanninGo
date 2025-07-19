@@ -146,4 +146,77 @@ async function changePassword(userId, oldPassword, newPassword) {
   return user;
 }
 
-module.exports = { createUser, getUserById, updateUser, deleteUser, createAdmin, getAllUsers, changePassword }; 
+// Obtenir le profil public d'un utilisateur (sans informations sensibles)
+async function getPublicProfile(userId) {
+  const user = await User.findById(userId)
+    .populate('preferences', 'name description')
+    .populate('availability', 'dayOfWeek startTime endTime')
+    .select('-password -invitationToken -__v');
+  
+  if (!user) {
+    return null;
+  }
+
+  return user;
+}
+
+// Obtenir les statistiques d'un utilisateur
+async function getUserStats(userId) {
+  const Activity = require('../models/Activity');
+  const Message = require('../models/Message');
+  
+  // Vérifier que l'utilisateur existe
+  const user = await User.findById(userId);
+  if (!user) {
+    return null;
+  }
+
+  // Statistiques des activités
+  const totalActivities = await Activity.countDocuments({
+    $or: [
+      { creator: userId },
+      { participants: userId }
+    ]
+  });
+
+  const createdActivities = await Activity.countDocuments({ creator: userId });
+  const participatedActivities = await Activity.countDocuments({ 
+    participants: userId,
+    creator: { $ne: userId }
+  });
+
+  // Statistiques des messages
+  const totalMessages = await Message.countDocuments({ sender: userId });
+
+  // Activités récentes (5 dernières)
+  const recentActivities = await Activity.find({
+    $or: [
+      { creator: userId },
+      { participants: userId }
+    ]
+  })
+  .sort({ createdAt: -1 })
+  .limit(5)
+  .select('title date category');
+
+  return {
+    totalActivities,
+    createdActivities,
+    participatedActivities,
+    totalMessages,
+    recentActivities,
+    memberSince: user.createdAt
+  };
+}
+
+module.exports = { 
+  createUser, 
+  getUserById, 
+  updateUser, 
+  deleteUser, 
+  createAdmin, 
+  getAllUsers, 
+  changePassword,
+  getPublicProfile,
+  getUserStats
+}; 

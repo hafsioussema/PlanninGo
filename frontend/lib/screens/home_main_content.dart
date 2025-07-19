@@ -727,50 +727,60 @@ class _HomeMainContentState extends State<HomeMainContent> {
                         ],
                       ),
                       const SizedBox(height: 8),
-                      Row(
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Icon(Icons.people, color: Colors.white70, size: 16),
-                          const SizedBox(width: 4),
-                          Text('${participants.length} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                          Spacer(),
-                          if (isCreator && pendingParticipants.isNotEmpty && showPending)
-                            IconButton(
-                              icon: Icon(Icons.group_add, color: Colors.orange),
-                              tooltip: 'View pending requests',
-                              onPressed: () => _showPendingDialog(event),
-                            ),
-                          if (!isCreator)
-                            ElevatedButton(
-                              style: ElevatedButton.styleFrom(
-                                backgroundColor: highlight ? Colors.deepPurple : Colors.white,
-                                foregroundColor: highlight ? Colors.white : Colors.deepPurple,
-                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                elevation: 0,
-                                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                              ),
-                              onPressed: (isParticipant || isPending)
-                                  ? null
-                                  : () async {
-                                      try {
-                                        await ActivityService.joinActivity(event['_id']);
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text('Demande envoyée !'), backgroundColor: Colors.orange),
-                                        );
-                                        setState(() {
-                                          pendingParticipants.add(_userId);
-                                        });
-                                      } catch (e) {
-                                        ScaffoldMessenger.of(context).showSnackBar(
-                                          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-                                        );
-                                      }
-                                    },
-                              child: Text(isParticipant
-                                  ? 'Participating'
-                                  : isPending
-                                      ? 'Pending...'
-                                      : 'Join'),
-                            ),
+                          Row(
+                            children: [
+                              Icon(Icons.people, color: Colors.white70, size: 16),
+                              const SizedBox(width: 4),
+                              Text('${participants.length} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                            ],
+                          ),
+                          SizedBox(height: 8),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                            children: [
+                              if (isCreator && pendingParticipants.isNotEmpty && showPending)
+                                IconButton(
+                                  icon: Icon(Icons.group_add, color: Colors.orange),
+                                  tooltip: 'View pending requests',
+                                  onPressed: () => _showPendingDialog(event),
+                                ),
+                              if (!isCreator)
+                                ElevatedButton(
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: highlight ? Colors.deepPurple : Colors.white,
+                                    foregroundColor: highlight ? Colors.white : Colors.deepPurple,
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                    elevation: 0,
+                                    padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                                  ),
+                                  onPressed: (isParticipant || isPending)
+                                      ? null
+                                      : () async {
+                                          try {
+                                            await ActivityService.joinActivity(event['_id']);
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(content: Text('Demande envoyée !'), backgroundColor: Colors.orange),
+                                            );
+                                            setState(() {
+                                              pendingParticipants.add(_userId);
+                                            });
+                                          } catch (e) {
+                                            ScaffoldMessenger.of(context).showSnackBar(
+                                              SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                                            );
+                                          }
+                                        },
+                                  child: Text(isParticipant
+                                      ? 'Participating'
+                                      : isPending
+                                          ? 'Pending...'
+                                          : 'Join'),
+                                ),
+                            ],
+                          ),
                         ],
                       ),
                     ],

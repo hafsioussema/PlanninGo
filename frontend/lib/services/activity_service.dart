@@ -48,15 +48,22 @@ class ActivityService {
     }
   }
 
-  static Future<void> joinActivity(String activityId) async {
+  static Future<void> joinActivity(String activityId, [String? message]) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
+    
+    final body = <String, dynamic>{};
+    if (message != null && message.isNotEmpty) {
+      body['message'] = message;
+    }
+    
     final response = await http.patch(
       Uri.parse('$baseUrl/$activityId/join'),
       headers: {
         'Content-Type': 'application/json',
         if (token != null) 'Authorization': 'Bearer $token',
       },
+      body: jsonEncode(body),
     );
     if (response.statusCode != 200) {
       final data = jsonDecode(response.body);
