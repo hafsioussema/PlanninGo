@@ -7,6 +7,7 @@ import '../screens/create_event_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:ui';
 import '../services/activity_service.dart';
+import 'activity_chat_screen.dart';
 
 class EventDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> event;
@@ -328,6 +329,35 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         }).toList()),
                         Text('${(event['participants'] as List).length} participant(s)', style: TextStyle(color: Colors.black54)),
                       ],
+                    ),
+                  
+                  // Bouton Chat (seulement pour les participants)
+                  if (isParticipant || isCreator)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 24.0),
+                      child: Container(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () {
+                            Navigator.of(context).push(
+                              MaterialPageRoute(
+                                builder: (_) => ActivityChatScreen(activity: event),
+                              ),
+                            );
+                          },
+                          icon: Icon(Icons.chat_bubble_outline),
+                          label: Text('Discuter avec les participants'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Color(0xFF6C63FF),
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(16),
+                            ),
+                            padding: EdgeInsets.symmetric(vertical: 16),
+                            elevation: 4,
+                          ),
+                        ),
+                      ),
                     ),
                   // Pending Requests (for creator)
                   if (isCreator)

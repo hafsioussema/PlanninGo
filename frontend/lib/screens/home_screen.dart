@@ -5,6 +5,7 @@ import 'home_main_content.dart';
 import 'my_events_screen.dart';
 import '../services/auth_service.dart';
 import 'requests_screen.dart';
+import 'conversations_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -47,7 +48,7 @@ class _HomeScreenState extends State<HomeScreen> {
       case 1:
         return Center(child: Text('Groupes', style: TextStyle(fontSize: 24)));
       case 3:
-        return Center(child: Text('Chat', style: TextStyle(fontSize: 24)));
+        return ConversationsScreen();
       case 4:
         return ProfileScreen();
       default:
