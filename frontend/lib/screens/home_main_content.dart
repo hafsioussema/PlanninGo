@@ -203,8 +203,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
         borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
-            decoration: BoxDecoration(
+      child: Container(
+        decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.25),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.4), width: 1.5),
@@ -215,23 +215,23 @@ class _HomeMainContentState extends State<HomeMainContent> {
                   offset: Offset(0, 6),
                 ),
               ],
-            ),
-            child: TextField(
+        ),
+        child: TextField(
               style: TextStyle(
                 color: Colors.deepPurple[900],
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.2,
               ),
               cursorColor: Color(0xFF6C63FF),
-              onChanged: (val) => setState(() => _searchQuery = val),
-              decoration: InputDecoration(
+          onChanged: (val) => setState(() => _searchQuery = val),
+          decoration: InputDecoration(
                 hintText: 'Search events...',
                 hintStyle: TextStyle(
                   color: Colors.deepPurple.withOpacity(0.5),
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
                 ),
-                border: InputBorder.none,
+            border: InputBorder.none,
                 prefixIcon: Icon(Icons.search, color: Color(0xFF6C63FF), size: 26),
                 contentPadding: EdgeInsets.symmetric(vertical: 18, horizontal: 18),
               ),
