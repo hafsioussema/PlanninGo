@@ -22,8 +22,6 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _priceController = TextEditingController();
-  final _cityController = TextEditingController();
-  final _addressController = TextEditingController();
 
   File? _thumbnail;
   List<File> _images = [];
@@ -31,9 +29,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   TimeOfDay? _eventTime;
   String? _category;
   String _eventType = 'public';
-  List<String> _repeatDays = [];
   LatLng? _selectedLocation;
-  bool _showAddress = false;
 
   @override
   void initState() {
@@ -42,12 +38,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       final e = widget.event!;
       _titleController.text = e['title'] ?? '';
       _descController.text = e['description'] ?? '';
-      _cityController.text = e['city'] ?? '';
-      _addressController.text = e['address'] ?? '';
       _priceController.text = e['price']?.toString() ?? '';
       _category = e['category'];
       _eventType = e['eventType'] ?? 'public';
-      _showAddress = e['showAddress'] ?? false;
       if (e['date'] != null) {
         final d = DateTime.tryParse(e['date']);
         if (d != null) {
@@ -57,9 +50,6 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       }
       if (e['location'] != null && e['location']['coordinates'] != null) {
         _selectedLocation = LatLng(e['location']['coordinates'][1], e['location']['coordinates'][0]);
-      }
-      if (e['repeat'] != null && e['repeat']['days'] != null) {
-        _repeatDays = List<String>.from(e['repeat']['days']);
       }
       // Pour l'édition, on ne pré-remplit pas les images locales
     }
@@ -132,11 +122,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       request.fields['category'] = _category ?? '';
       request.fields['date'] = eventDateTime.toIso8601String();
       request.fields['eventType'] = _eventType;
-      request.fields['city'] = _cityController.text;
-      request.fields['address'] = _addressController.text;
-      request.fields['showAddress'] = _showAddress.toString();
       request.fields['price'] = _priceController.text;
-      request.fields['repeat'] = '{"enabled":${_repeatDays.isNotEmpty},"days":${_repeatDays.toString()}}';
       request.fields['creator'] = creatorId;
       if (_selectedLocation != null) {
         request.fields['latitude'] = _selectedLocation!.latitude.toString();
@@ -243,8 +229,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       ),
                       style: TextStyle(color: Colors.deepPurple),
                     ),
+                    SizedBox(height: 16),
                     TextFormField(
                       controller: _descController,
+                      maxLines: 3,
                       decoration: InputDecoration(
                         labelText: 'Description',
                         labelStyle: TextStyle(color: Color(0xFF6C63FF)),
@@ -257,43 +245,12 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       ),
                       style: TextStyle(color: Colors.deepPurple),
                     ),
-                    TextFormField(
-                      controller: _cityController,
-                      decoration: InputDecoration(
-                        labelText: 'Ville',
-                        labelStyle: TextStyle(color: Color(0xFF6C63FF)),
-                        filled: true,
-                        fillColor: Colors.white.withOpacity(0.7),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        prefixIcon: Icon(Icons.location_on, color: Color(0xFF6C63FF)),
-                      ),
-                      style: TextStyle(color: Colors.deepPurple),
-                    ),
-                    TextFormField(
-                      controller: _addressController,
-                      decoration: InputDecoration(
-                        labelText: 'Adresse',
-                        labelStyle: TextStyle(color: Color(0xFF6C63FF)),
-                        filled: true,
-                        fillColor: Colors.white.withOpacity(0.7),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        prefixIcon: Icon(Icons.location_on, color: Color(0xFF6C63FF)),
-                      ),
-                      style: TextStyle(color: Colors.deepPurple),
-                    ),
-                    SwitchListTile(
-                      title: Text('Afficher l\'adresse'),
-                      value: _showAddress,
-                      onChanged: (val) => setState(() => _showAddress = val),
-                    ),
+                    SizedBox(height: 16),
                     TextFormField(
                       controller: _priceController,
+                      keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: 'Prix',
+                        labelText: 'Prix (optionnel)',
                         labelStyle: TextStyle(color: Color(0xFF6C63FF)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
@@ -301,12 +258,14 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         prefixIcon: Icon(Icons.attach_money, color: Color(0xFF6C63FF)),
+                        hintText: '0 pour gratuit',
                       ),
                       style: TextStyle(color: Colors.deepPurple),
                     ),
+                    SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       value: _category,
-                      items: ['Sport', 'Musique', 'Art', 'Autre']
+                      items: ['Sport', 'Musique', 'Art', 'Culture', 'Business', 'Éducation', 'Autre']
                           .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
                           .toList(),
                       onChanged: (v) => setState(() => _category = v),
@@ -321,69 +280,125 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         prefixIcon: Icon(Icons.category, color: Color(0xFF6C63FF)),
                       ),
                     ),
+                    SizedBox(height: 16),
                     Row(
                       children: [
                         Expanded(
-                          child: ElevatedButton(
+                          child: ElevatedButton.icon(
                             onPressed: _pickDate,
-                            child: Text(_eventDate == null
+                            icon: Icon(Icons.calendar_today),
+                            label: Text(_eventDate == null
                                 ? 'Choisir la date'
                                 : DateFormat('dd/MM/yyyy').format(_eventDate!)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color(0xFF6C63FF),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                            ),
                           ),
                         ),
-                        SizedBox(width: 10),
+                        SizedBox(width: 12),
                         Expanded(
-                          child: ElevatedButton(
+                          child: ElevatedButton.icon(
                             onPressed: _pickTime,
-                            child: Text(_eventTime == null
+                            icon: Icon(Icons.access_time),
+                            label: Text(_eventTime == null
                                 ? 'Choisir l\'heure'
                                 : _eventTime!.format(context)),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Color(0xFF6C63FF),
+                              foregroundColor: Colors.white,
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                              padding: EdgeInsets.symmetric(vertical: 12),
+                            ),
                           ),
                         ),
                       ],
                     ),
-                    Row(
-                      children: [
-                        Text('Type:'),
-                        Radio(
-                          value: 'public',
-                          groupValue: _eventType,
-                          onChanged: (v) => setState(() => _eventType = v as String),
-                        ),
-                        Text('Public'),
-                        Radio(
-                          value: 'private',
-                          groupValue: _eventType,
-                          onChanged: (v) => setState(() => _eventType = v as String),
-                        ),
-                        Text('Privé'),
-                      ],
+                    SizedBox(height: 16),
+                    Container(
+                      padding: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.3)),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Type d\'événement',
+                            style: TextStyle(
+                              color: Color(0xFF6C63FF),
+                              fontWeight: FontWeight.w600,
+                              fontSize: 16,
+                            ),
+                          ),
+                          SizedBox(height: 12),
+                          Row(
+                            children: [
+                              Expanded(
+                                child: RadioListTile<String>(
+                                  title: Text('Public', style: TextStyle(color: Colors.deepPurple)),
+                                  value: 'public',
+                                  groupValue: _eventType,
+                                  onChanged: (v) => setState(() => _eventType = v as String),
+                                  activeColor: Color(0xFF6C63FF),
+                                ),
+                              ),
+                              Expanded(
+                                child: RadioListTile<String>(
+                                  title: Text('Privé', style: TextStyle(color: Colors.deepPurple)),
+                                  value: 'private',
+                                  groupValue: _eventType,
+                                  onChanged: (v) => setState(() => _eventType = v as String),
+                                  activeColor: Color(0xFF6C63FF),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
                     ),
-                    Wrap(
-                      children: ['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day) {
-                        final selected = _repeatDays.contains(day);
-                        return ChoiceChip(
-                          label: Text(day),
-                          selected: selected,
-                          onSelected: (val) {
-                            setState(() {
-                              if (selected) {
-                                _repeatDays.remove(day);
-                              } else {
-                                _repeatDays.add(day);
-                              }
-                            });
-                          },
-                        );
-                      }).toList(),
-                    ),
-                    SizedBox(height: 10),
-                    ListTile(
-                      title: Text(_selectedLocation == null
-                          ? 'Sélectionner la localisation sur la carte'
-                          : 'Localisation: ${_selectedLocation!.latitude.toStringAsFixed(5)}, ${_selectedLocation!.longitude.toStringAsFixed(5)}'),
-                      trailing: Icon(Icons.map),
-                      onTap: _pickLocation,
+                    SizedBox(height: 20),
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.7),
+                        borderRadius: BorderRadius.circular(16),
+                        border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.3)),
+                      ),
+                      child: ListTile(
+                        leading: Icon(Icons.location_on, color: Color(0xFF6C63FF), size: 28),
+                        title: Text(
+                          _selectedLocation == null
+                              ? 'Sélectionner la localisation sur la carte'
+                              : 'Localisation sélectionnée',
+                          style: TextStyle(
+                            color: Colors.deepPurple,
+                            fontWeight: FontWeight.w600,
+                            fontSize: 16,
+                          ),
+                        ),
+                        subtitle: _selectedLocation != null
+                            ? Text(
+                                '${_selectedLocation!.latitude.toStringAsFixed(5)}, ${_selectedLocation!.longitude.toStringAsFixed(5)}',
+                                style: TextStyle(color: Colors.deepPurple.withOpacity(0.7)),
+                              )
+                            : Text(
+                                'Cliquez pour choisir l\'emplacement de votre événement',
+                                style: TextStyle(color: Colors.deepPurple.withOpacity(0.7)),
+                              ),
+                        trailing: Container(
+                          padding: EdgeInsets.all(8),
+                          decoration: BoxDecoration(
+                            color: Color(0xFF6C63FF).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(8),
+                          ),
+                          child: Icon(Icons.map, color: Color(0xFF6C63FF)),
+                        ),
+                        onTap: _pickLocation,
+                      ),
                     ),
                     SizedBox(height: 20),
                     ElevatedButton(
