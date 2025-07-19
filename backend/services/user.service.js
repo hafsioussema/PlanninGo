@@ -2,6 +2,8 @@ const User = require('../models/User');
 const Preference = require('../models/Preference');
 const Availability = require('../models/Availability');
 const DataDuplicationError = require('../errors/DataDuplicationError');
+const NotFoundError = require('../errors/NotFoundError');
+const BadRequestError = require('../errors/BadRequestError');
 const DataInvalidError = require('../errors/DataInvalidError');
 const crypto = require('crypto');
 
@@ -86,7 +88,7 @@ async function createAdmin({ name, email, location }) {
   // Vérifie si l'utilisateur existe déjà
   const existingUser = await User.findOne({ email });
   if (existingUser) {
-    throw new Error('Un utilisateur avec cet email existe déjà');
+    throw new DataDuplicationError('Un utilisateur avec cet email existe déjà');
   }
 
   // Génère un token d'invitation unique
@@ -135,9 +137,9 @@ async function getAllUsers(options = {}) {
 
 async function changePassword(userId, oldPassword, newPassword) {
   const user = await getUserById(userId, true); // include password
-  if (!user) throw new Error('User not found');
+  if (!user) throw new NotFoundError('User not found');
   const isMatch = await require('bcryptjs').compare(oldPassword, user.password);
-  if (!isMatch) throw new Error('Incorrect old password');
+  if (!isMatch) throw new BadRequestError('Incorrect old password');
   const hashed = await require('bcryptjs').hash(newPassword, 12);
   user.password = hashed;
   await user.save();

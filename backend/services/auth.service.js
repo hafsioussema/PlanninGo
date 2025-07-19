@@ -1,13 +1,17 @@
 const User = require('../models/User');
 const bcrypt = require('bcryptjs');
+const BadRequestError = require('../errors/BadRequestError');
+const DataDuplicationError = require('../errors/DataDuplicationError');
+const NotFoundError = require('../errors/NotFoundError');
+const UnauthorizedError = require('../errors/UnauthorizedError');
 
 async function register({ name, email, password, location }) {
   if (!name || !email || !password) {
-    throw new Error('Nom, email et mot de passe sont obligatoires');
+    throw new BadRequestError('Nom, email et mot de passe sont obligatoires');
   }
   const existingUser = await User.findOne({ email });
   if (existingUser) {
-    throw new Error('Un utilisateur avec cet email existe déjà');
+    throw new DataDuplicationError('Un utilisateur avec cet email existe déjà');
   }
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);
@@ -26,15 +30,15 @@ async function register({ name, email, password, location }) {
 
 async function login({ email, password }) {
   if (!email || !password) {
-    throw new Error('Email et mot de passe sont obligatoires');
+    throw new BadRequestError('Email et mot de passe sont obligatoires');
   }
   const user = await User.findOne({ email }).select('+password');
   if (!user) {
-    throw new Error('Email incorrect');
+    throw new UnauthorizedError('Email incorrect');
   }
   const isPasswordValid = await bcrypt.compare(password, user.password);
   if (!isPasswordValid) {
-    throw new Error('Mot de passe incorrect');
+    throw new BadRequestError('Mot de passe incorrect');
   }
   return user;
 }
@@ -47,11 +51,11 @@ async function getMe(userId) {
 
 async function activateInvitation({ token, password }) {
   if (!token || !password) {
-    throw new Error('Token et mot de passe sont obligatoires');
+    throw new BadRequestError('Token et mot de passe sont obligatoires');
   }
   const user = await User.findOne({ invitationToken: token });
   if (!user) {
-    throw new Error('Lien d\'invitation invalide ou expiré');
+    throw new NotFoundError('Lien d\'invitation invalide ou expiré');
   }
   const salt = await bcrypt.genSalt(10);
   const hashedPassword = await bcrypt.hash(password, salt);

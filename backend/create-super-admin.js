@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
 const User = require('./models/User');
+const BadRequestError = require('./errors/BadRequestError');
 
 async function createSuperAdmin() {
   const mongoUri = process.env.MONGODB_URI || 'mongodb://localhost:27017/planningo';
@@ -11,7 +12,7 @@ async function createSuperAdmin() {
   const name = process.env.SUPERADMIN_NAME || 'Super Admin';
 
   if (!email || !password) {
-    throw new Error('SUPERADMIN_EMAIL et SUPERADMIN_PASSWORD doivent être définis dans les variables d\'environnement');
+    throw new BadRequestError('SUPERADMIN_EMAIL et SUPERADMIN_PASSWORD doivent être définis dans les variables d\'environnement');
   }
 
   // Vérifie si le super admin existe déjà
