@@ -1,15 +1,15 @@
 const locationService = require('../services/location.service');
-const AppError = require('../errors/AppError');
+const BadRequestError = require('../errors/BadRequestError');
 
 exports.getUsersNear = async (req, res, next) => {
   try {
     const { longitude, latitude, maxDistance } = req.query;
 
     if (typeof longitude === 'undefined' || typeof latitude === 'undefined' || typeof maxDistance === 'undefined') {
-      throw new AppError('Longitude, latitude et maxDistance sont obligatoires', 400);
+      throw new BadRequestError('Longitude, latitude et maxDistance sont obligatoires');
     }
     if (isNaN(longitude) || isNaN(latitude) || isNaN(maxDistance)) {
-      throw new AppError('Longitude, latitude et maxDistance doivent être des nombres', 400);
+      throw new BadRequestError('Longitude, latitude et maxDistance doivent être des nombres');
     }
 
     const users = await locationService.getUsersNear(parseFloat(longitude), parseFloat(latitude), parseInt(maxDistance));

@@ -1,6 +1,8 @@
 const bcrypt = require('bcryptjs');
 const catchAsync = require('../middleware/catchAsync');
 const AppError = require('../errors/AppError');
+const BadRequestError = require('../errors/BadRequestError');
+const UnauthorizedError = require('../errors/UnauthorizedError');
 const { generateToken } = require('../middleware/auth');
 const authService = require('../services/auth.service');
 
@@ -11,7 +13,7 @@ exports.register = catchAsync(async (req, res, next) => {
   try {
     user = await authService.register({ name, email, password, location });
   } catch (err) {
-    throw new AppError(err.message, 400);
+    throw new BadRequestError(err.message);
   }
   const token = generateToken(user._id);
   const userResponse = {
@@ -38,7 +40,7 @@ exports.login = catchAsync(async (req, res, next) => {
   try {
     user = await authService.login({ email, password });
   } catch (err) {
-    throw new AppError(err.message, 401);
+    throw new UnauthorizedError(err.message);
   }
   const token = generateToken(user._id);
   const userResponse = {
@@ -82,7 +84,7 @@ exports.activateInvitation = catchAsync(async (req, res, next) => {
   try {
     user = await authService.activateInvitation({ token, password });
   } catch (err) {
-    throw new AppError(err.message, 400);
+    throw new BadRequestError(err.message);
   }
   res.status(200).json({ message: 'Mot de passe défini avec succès. Vous pouvez maintenant vous connecter.' });
 }); 

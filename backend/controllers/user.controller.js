@@ -7,13 +7,15 @@ const crypto = require('crypto');
 const nodemailer = require('nodemailer');
 const mailer = require('../utils/mailer');
 const bcrypt = require('bcryptjs');
+const BadRequestError = require('../errors/BadRequestError');
+const NotFoundError = require('../errors/NotFoundError');
 
 exports.createUser = catchAsync(async (req, res, next) => {
   const { name, email, password, location, preferences, availability } = req.body;
 
   // Contrôle de saisie
   if (!name || !email || !password || !location) {
-    throw new AppError('Champs obligatoires manquants', 400);
+    throw new BadRequestError('Champs obligatoires manquants');
   }
 
   // Validate location format (either latitude/longitude or GeoJSON Point)
@@ -26,7 +28,7 @@ exports.createUser = catchAsync(async (req, res, next) => {
   );
 
   if (!isValidLocation) {
-    throw new AppError('Format de location invalide. Utilisez {latitude, longitude} ou {type: "Point", coordinates: [longitude, latitude]}', 400);
+    throw new BadRequestError('Format de location invalide. Utilisez {latitude, longitude} ou {type: "Point", coordinates: [longitude, latitude]}');
   }
 
   // Appel au service
@@ -44,7 +46,7 @@ exports.getUserById = catchAsync(async (req, res, next) => {
   const user = await userService.getUserById(req.params.id);
 
   if (!user) {
-    throw new AppError('Utilisateur non trouvé', 404);
+    throw new NotFoundError('Utilisateur non trouvé');
   }
 
   res.status(200).json({ message: 'Utilisateur récupéré avec succès', user });
@@ -65,7 +67,7 @@ exports.updateUser = catchAsync(async (req, res, next) => {
     );
 
     if (!isValidLocation) {
-      throw new AppError('Format de location invalide. Utilisez {latitude, longitude} ou {type: "Point", coordinates: [longitude, latitude]}', 400);
+      throw new BadRequestError('Format de location invalide. Utilisez {latitude, longitude} ou {type: "Point", coordinates: [longitude, latitude]}');
     }
     // Add location back to updateData after validation
     updateData.location = location;
@@ -74,7 +76,7 @@ exports.updateUser = catchAsync(async (req, res, next) => {
   const updatedUser = await userService.updateUser(id, updateData);
 
   if (!updatedUser) {
-    throw new AppError('Utilisateur non trouvé', 404);
+    throw new NotFoundError('Utilisateur non trouvé');
   }
 
   res.status(200).json({ message: 'Utilisateur mis à jour avec succès', user: updatedUser });
@@ -84,7 +86,7 @@ exports.deleteUser = catchAsync(async (req, res, next) => {
   const deletedUser = await userService.deleteUser(req.params.id);
 
   if (!deletedUser) {
-    throw new AppError('Utilisateur non trouvé', 404);
+    throw new NotFoundError('Utilisateur non trouvé');
   }
 
   res.status(204).json({ message: 'Utilisateur supprimé avec succès', data: null });
@@ -94,7 +96,7 @@ exports.getMe = catchAsync(async (req, res, next) => {
   const user = await userService.getUserById(req.user._id);
 
   if (!user) {
-    throw new AppError('Utilisateur non trouvé', 404);
+    throw new NotFoundError('Utilisateur non trouvé');
   }
 
   res.status(200).json({
@@ -107,14 +109,14 @@ exports.createAdmin = catchAsync(async (req, res, next) => {
   const { name, email, location } = req.body;
 
   if (!name || !email) {
-    throw new AppError('Nom et email sont obligatoires', 400);
+    throw new BadRequestError('Nom et email sont obligatoires');
   }
 
   let user, invitationToken;
   try {
     ({ user, invitationToken } = await userService.createAdmin({ name, email, location }));
   } catch (err) {
-    throw new AppError(err.message, 400);
+    throw new BadRequestError(err.message);
   }
 
   const invitationUrl = `http://localhost:8080/#/invitation?token=${invitationToken}`;
@@ -144,16 +146,16 @@ exports.updateMe = catchAsync(async (req, res, next) => {
     }
   }
   const updatedUser = await userService.updateUser(req.user._id, updateData);
-  if (!updatedUser) throw new AppError('Utilisateur non trouvé', 404);
+  if (!updatedUser) throw new NotFoundError('Utilisateur non trouvé');
   res.status(200).json({ message: 'Profil mis à jour', user: updatedUser });
 });
 
 exports.updatePhoto = catchAsync(async (req, res, next) => {
   if (!req.file) {
-    throw new AppError('Aucun fichier envoyé', 400);
+    throw new BadRequestError('Aucun fichier envoyé');
   }
   const user = await userService.updateUser(req.user._id, { photo: `/uploads/${req.file.filename}` });
-  if (!user) throw new AppError('Utilisateur non trouvé', 404);
+  if (!user) throw new NotFoundError('Utilisateur non trouvé');
   res.status(200).json({ message: 'Photo de profil mise à jour', photo: user.photo });
 });
 
@@ -161,18 +163,18 @@ exports.changePassword = catchAsync(async (req, res, next) => {
   const userId = req.user._id;
   const { oldPassword, newPassword } = req.body;
   if (!oldPassword || !newPassword) {
-    throw new AppError('Ancien et nouveau mot de passe requis', 400);
+    throw new BadRequestError('Ancien et nouveau mot de passe requis');
   }
   let user;
   try {
     user = await userService.changePassword(userId, oldPassword, newPassword);
   } catch (err) {
     if (err.message === 'User not found') {
-      throw new AppError('Utilisateur non trouvé', 404);
+      throw new NotFoundError('Utilisateur non trouvé');
     } else if (err.message === 'Incorrect old password') {
-      throw new AppError('Ancien mot de passe incorrect', 400);
+      throw new BadRequestError('Ancien mot de passe incorrect');
     } else {
-      throw new AppError(err.message, 400);
+      throw new BadRequestError(err.message);
     }
   }
   res.status(200).json({ message: 'Mot de passe changé avec succès' });
