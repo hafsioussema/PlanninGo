@@ -3,6 +3,8 @@ import '../services/auth_service.dart';
 import 'register_screen.dart';
 import 'user_list_screen.dart';
 import '../main.dart';
+import 'admin_home_screen.dart';
+import 'home_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -31,16 +33,23 @@ class _LoginScreenState extends State<LoginScreen> {
     });
 
     try {
-      await AuthService.login(
+      final data = await AuthService.login(
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-
+      final user = data['user'];
       if (mounted) {
-        Navigator.of(context).pushAndRemoveUntil(
-          MaterialPageRoute(builder: (context) => MyApp()),
-          (route) => false,
-        );
+        if (user != null && user['role'] == 'admin') {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const AdminHomeScreen()),
+            (route) => false,
+          );
+        } else {
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const HomeScreen()),
+            (route) => false,
+          );
+        }
       }
     } catch (e) {
       if (mounted) {

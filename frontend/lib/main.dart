@@ -5,6 +5,7 @@ import 'screens/invitation_screen.dart';
 import 'screens/profile_screen.dart';
 import 'screens/interest_selection_screen.dart';
 import 'screens/home_screen.dart';
+import 'screens/admin_home_screen.dart';
 import 'services/auth_service.dart';
 import 'services/user_service.dart';
 
@@ -200,22 +201,13 @@ class _AuthWrapperState extends State<AuthWrapper> {
       );
     }
 
-    if (_isLoggedIn) {
-      // Vérifie si c'est la première connexion (pas de préférences)
-      final preferences = _user?['preferences'] ?? [];
-      if (preferences.isEmpty) {
-        // Première connexion : redirige vers la sélection des centres d'intérêt
-        return InterestSelectionScreen(
-          onSaved: () {
-            // Après sauvegarde, recharge le profil et va vers Home
-            _checkAuthStatus();
-          },
-        );
-      } else {
-        // Utilisateur existant : va directement vers Home
-        return HomeScreen();
-      }
+    if (!_isLoggedIn) {
+      return LoginScreen();
     }
-    return LoginScreen();
+    // Redirection selon le rôle
+    if (_user != null && _user!['role'] == 'admin') {
+      return AdminHomeScreen();
+    }
+    return HomeScreen();
   }
 }
