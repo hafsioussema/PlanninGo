@@ -1,6 +1,7 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class ActivityService {
   static String get baseUrl => AppConfig.apiBaseUrl + '/api/activities';
@@ -44,6 +45,56 @@ class ActivityService {
     final response = await http.delete(Uri.parse('$baseUrl/$id'));
     if (response.statusCode != 204) {
       throw Exception('Erreur lors de la suppression de l\'activité');
+    }
+  }
+
+  static Future<void> joinActivity(String activityId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final response = await http.patch(
+      Uri.parse('$baseUrl/$activityId/join'),
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      },
+    );
+    if (response.statusCode != 200) {
+      final data = jsonDecode(response.body);
+      throw Exception(data['error'] ?? 'Erreur lors de la participation à l\'événement');
+    }
+  }
+
+  static Future<void> acceptParticipant(String activityId, String userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final response = await http.patch(
+      Uri.parse('$baseUrl/$activityId/accept'),
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'userId': userId}),
+    );
+    if (response.statusCode != 200) {
+      final data = jsonDecode(response.body);
+      throw Exception(data['error'] ?? 'Erreur lors de l\'acceptation');
+    }
+  }
+
+  static Future<void> rejectParticipant(String activityId, String userId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final response = await http.patch(
+      Uri.parse('$baseUrl/$activityId/reject'),
+      headers: {
+        'Content-Type': 'application/json',
+        if (token != null) 'Authorization': 'Bearer $token',
+      },
+      body: jsonEncode({'userId': userId}),
+    );
+    if (response.statusCode != 200) {
+      final data = jsonDecode(response.body);
+      throw Exception(data['error'] ?? 'Erreur lors du refus');
     }
   }
 } 

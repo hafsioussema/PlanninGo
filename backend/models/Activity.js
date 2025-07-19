@@ -25,7 +25,13 @@ const activitySchema = new mongoose.Schema({
   images: [{ type: String }], // URLs ou chemins des images supplémentaires
   creator: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
   participants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
+  pendingParticipants: [{ type: mongoose.Schema.Types.ObjectId, ref: 'User' }],
   messages: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Message' }],
+  requests: [{
+    user: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    status: { type: String, enum: ['pending', 'accepted', 'rejected'], default: 'pending' },
+    date: { type: Date, default: Date.now }
+  }],
   status: { type: String, enum: ['active', 'cancelled', 'completed'], default: 'active' },
 }, { timestamps: true });
 

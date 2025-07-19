@@ -1,4 +1,5 @@
 const activityService = require('../services/activity.service');
+const notificationService = require('../services/notification.service');
 
 exports.createActivity = async (req, res, next) => {
   try {
@@ -161,6 +162,84 @@ exports.deleteActivity = async (req, res, next) => {
     const deleted = await activityService.deleteActivity(id);
     if (!deleted) return res.status(404).json({ error: 'Activité non trouvée' });
     res.status(204).send();
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.joinActivity = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const userId = req.user._id;
+    const activity = await require('../models/Activity').findById(activityId);
+    if (!activity) return res.status(404).json({ error: 'Activity not found' });
+    if (activity.requests.some(r => r.user.toString() === userId.toString() && r.status === 'pending')) {
+      return res.status(400).json({ error: 'Already requested' });
+    }
+    if (activity.requests.some(r => r.user.toString() === userId.toString() && r.status === 'accepted')) {
+      return res.status(400).json({ error: 'Already joined' });
+    }
+    activity.requests.push({ user: userId, status: 'pending', date: new Date() });
+    activity.pendingParticipants.push(userId);
+    await activity.save();
+    res.json({ message: 'Participation request sent', activity });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.acceptParticipant = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const participantId = req.body.userId;
+    const userId = req.user._id;
+    const activity = await require('../models/Activity').findById(activityId);
+    if (!activity) return res.status(404).json({ error: 'Activity not found' });
+    if (activity.creator.toString() !== userId.toString()) {
+      return res.status(403).json({ error: 'Not authorized' });
+    }
+    // Update request status
+    const reqObj = activity.requests.find(r => r.user.toString() === participantId && r.status === 'pending');
+    if (!reqObj) return res.status(404).json({ error: 'Request not found' });
+    reqObj.status = 'accepted';
+    // Remove from pendingParticipants, add to participants
+    const idx = activity.pendingParticipants.findIndex(id => id.toString() === participantId);
+    if (idx !== -1) activity.pendingParticipants.splice(idx, 1);
+    if (!activity.participants.includes(participantId)) {
+      activity.participants.push(participantId);
+    }
+    await activity.save();
+    // Notify the participant
+    await notificationService.createNotification({
+      content: `Votre demande de participation à l'événement "${activity.title}" a été acceptée.`,
+      sendDate: new Date(),
+      recipient: participantId
+    });
+    res.json({ message: 'Participant accepted', activity });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.rejectParticipant = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const participantId = req.body.userId;
+    const userId = req.user._id;
+    const activity = await require('../models/Activity').findById(activityId);
+    if (!activity) return res.status(404).json({ error: 'Activity not found' });
+    if (activity.creator.toString() !== userId.toString()) {
+      return res.status(403).json({ error: 'Not authorized' });
+    }
+    // Update request status
+    const reqObj = activity.requests.find(r => r.user.toString() === participantId && r.status === 'pending');
+    if (!reqObj) return res.status(404).json({ error: 'Request not found' });
+    reqObj.status = 'rejected';
+    // Remove from pendingParticipants
+    const idx = activity.pendingParticipants.findIndex(id => id.toString() === participantId);
+    if (idx !== -1) activity.pendingParticipants.splice(idx, 1);
+    await activity.save();
+    res.json({ message: 'Participant rejected', activity });
   } catch (err) {
     next(err);
   }

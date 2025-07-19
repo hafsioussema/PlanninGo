@@ -3,6 +3,7 @@ const router = express.Router();
 const activityController = require('../controllers/activity.controller');
 const multer = require('multer');
 const path = require('path');
+const auth = require('../middleware/auth');
 
 // Configuration de multer pour stocker les images dans /uploads
 const storage = multer.diskStorage({
@@ -33,5 +34,9 @@ router.patch('/:id', upload.fields([
 
 // Supprimer une activité
 router.delete('/:id', activityController.deleteActivity);
+
+router.patch('/:id/join', auth.protect, activityController.joinActivity);
+router.patch('/:id/accept', auth.protect, activityController.acceptParticipant);
+router.patch('/:id/reject', auth.protect, activityController.rejectParticipant);
 
 module.exports = router; 

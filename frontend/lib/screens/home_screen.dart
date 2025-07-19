@@ -4,6 +4,7 @@ import 'profile_screen.dart';
 import 'home_main_content.dart';
 import 'my_events_screen.dart';
 import '../services/auth_service.dart';
+import 'requests_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -35,6 +36,9 @@ class _HomeScreenState extends State<HomeScreen> {
           return MyEventsScreen(userId: snapshot.data!);
         },
       );
+    }
+    if (index == 5) {
+      return RequestsScreen();
     }
     // Autres onglets
     switch (index) {
@@ -89,6 +93,7 @@ class _HomeScreenState extends State<HomeScreen> {
             icon: Icon(Icons.person),
             label: 'Profile',
           ),
+          BottomNavigationBarItem(icon: Icon(Icons.assignment_turned_in), label: 'Demandes'),
         ],
       ),
     );

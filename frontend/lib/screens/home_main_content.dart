@@ -22,6 +22,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
   List<dynamic> _allActivities = [];
   String _searchQuery = '';
   String? _userId;
+  int _pendingRequestsCount = 0;
+  List<Map<String, dynamic>> _pendingRequests = [];
 
   @override
   void initState() {
@@ -29,6 +31,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
     _activitiesFuture = ActivityService.getAllActivities();
     _activitiesFuture.then((data) => setState(() => _allActivities = data));
     _loadUserId();
+    _loadPendingRequests();
   }
 
   Future<void> _loadUserId() async {
@@ -36,6 +39,164 @@ class _HomeMainContentState extends State<HomeMainContent> {
     setState(() {
       _userId = user?['_id']?.toString();
     });
+  }
+
+  Future<void> _loadPendingRequests() async {
+    final user = await AuthService.getUser();
+    final userId = user?['_id']?.toString();
+    if (userId == null) return;
+    final activities = await ActivityService.getAllActivities();
+    final myEvents = activities.where((a) {
+      final creatorId = a['creator'] is String
+          ? a['creator']
+          : (a['creator'] is Map && a['creator']['_id'] != null ? a['creator']['_id'] : null);
+      return creatorId == userId;
+    }).toList();
+    final pending = <Map<String, dynamic>>[];
+    for (var event in myEvents) {
+      final pendingList = event['pendingParticipants'] as List? ?? [];
+      for (var p in pendingList) {
+        final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+        pending.add({
+          'eventId': event['_id'],
+          'eventTitle': event['title'],
+          'userId': p is String ? p : (p is Map ? p['_id'] : null),
+          'userName': userName,
+        });
+      }
+    }
+    setState(() {
+      _pendingRequests = pending;
+      _pendingRequestsCount = pending.length;
+    });
+  }
+
+  void _showPendingRequestsDialog() {
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          title: const Text('Participation Requests'),
+          content: _pendingRequests.isEmpty
+              ? const Text('No pending requests.')
+              : SizedBox(
+                  width: MediaQuery.of(context).size.width * 0.85,
+                  child: ListView.separated(
+                    shrinkWrap: true,
+                    itemCount: _pendingRequests.length,
+                    separatorBuilder: (_, __) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final req = _pendingRequests[index];
+                      return Container(
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.7),
+                          borderRadius: BorderRadius.circular(16),
+                          boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                        ),
+                        padding: const EdgeInsets.all(12),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Row(
+                              children: [
+                                CircleAvatar(
+                                  backgroundColor: Colors.orange[100],
+                                  child: Icon(Icons.person_outline, color: Colors.orange),
+                                  // backgroundImage: req['userAvatar'] != null ? NetworkImage(req['userAvatar']) : null,
+                                ),
+                                const SizedBox(width: 8),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text(req['userName'] ?? 'User', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                                      if (req['userEmail'] != null)
+                                        Text(req['userEmail'], style: const TextStyle(color: Colors.black54, fontSize: 13)),
+                                    ],
+                                  ),
+                                ),
+                                // Status badge example
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  decoration: BoxDecoration(
+                                    color: Colors.orange[200],
+                                    borderRadius: BorderRadius.circular(8),
+                                  ),
+                                  child: const Text('En attente', style: TextStyle(fontSize: 12, color: Colors.black87)),
+                                ),
+                                TextButton(
+                                  child: const Text('View'),
+                                  onPressed: () {
+                                    Navigator.of(context).pop();
+                                    Navigator.of(context).push(
+                                      MaterialPageRoute(
+                                        builder: (_) => EventDetailsScreen(
+                                          event: _allActivities.firstWhere((e) => e['_id'] == req['eventId']),
+                                        ),
+                                      ),
+                                    );
+                                  },
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 4),
+                            Text('Event: ${req['eventTitle'] ?? ''}', style: const TextStyle(color: Colors.black87)),
+                            // Placeholder for request date if available
+                            // if (req['requestDate'] != null)
+                            //   Text('Demande envoyée le: ${req['requestDate']}', style: TextStyle(color: Colors.black54, fontSize: 13)),
+                            const SizedBox(height: 8),
+                            Wrap(
+                              spacing: 12,
+                              runSpacing: 8,
+                              children: [
+                                ElevatedButton.icon(
+                                  icon: const Icon(Icons.check, color: Colors.white, size: 18),
+                                  label: const Text('Accepter'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.green,
+                                    minimumSize: const Size(90, 36),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                  onPressed: () async {
+                                    await ActivityService.acceptParticipant(req['eventId'], req['userId']);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Participant accepté'), backgroundColor: Colors.green),
+                                    );
+                                    Navigator.of(context).pop();
+                                    _loadPendingRequests();
+                                  },
+                                ),
+                                ElevatedButton.icon(
+                                  icon: const Icon(Icons.close, color: Colors.white, size: 18),
+                                  label: const Text('Refuser'),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.red,
+                                    minimumSize: const Size(90, 36),
+                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                  ),
+                                  onPressed: () async {
+                                    await ActivityService.rejectParticipant(req['eventId'], req['userId']);
+                                    ScaffoldMessenger.of(context).showSnackBar(
+                                      const SnackBar(content: Text('Demande refusée'), backgroundColor: Colors.red),
+                                    );
+                                    Navigator.of(context).pop();
+                                    _loadPendingRequests();
+                                  },
+                                ),
+                              ],
+                            ),
+                          ],
+                        ),
+                      );
+                    },
+                  ),
+                ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Close')),
+          ],
+        );
+      },
+    );
   }
 
   List<dynamic> get _filteredActivities {
@@ -130,15 +291,33 @@ class _HomeMainContentState extends State<HomeMainContent> {
                 CircleAvatar(radius: 28, backgroundColor: Colors.white24),
                 const SizedBox(width: 16),
                 Expanded(child: Container(height: 32, color: Colors.white24)),
-                Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.15),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: IconButton(
-                    icon: Icon(Icons.notifications, color: Colors.white),
-                    onPressed: () {},
-                  ),
+                Stack(
+                  children: [
+                    Container(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withOpacity(0.15),
+                        borderRadius: BorderRadius.circular(16),
+                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                      ),
+                      child: IconButton(
+                        icon: Icon(Icons.notifications, color: Colors.white),
+                        onPressed: _showPendingRequestsDialog,
+                      ),
+                    ),
+                    if (_pendingRequestsCount > 0)
+                      Positioned(
+                        right: 6,
+                        top: 6,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: BoxDecoration(
+                            color: Colors.red,
+                            shape: BoxShape.circle,
+                          ),
+                          child: Text('$_pendingRequestsCount', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                        ),
+                      ),
+                  ],
                 ),
               ],
             ),
@@ -196,16 +375,33 @@ class _HomeMainContentState extends State<HomeMainContent> {
                   ],
                 ),
               ),
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.white.withOpacity(0.15),
-                  borderRadius: BorderRadius.circular(16),
-                  boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
-                ),
-                child: IconButton(
-                  icon: Icon(Icons.notifications, color: Colors.white),
-                  onPressed: () {},
-                ),
+              Stack(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.15),
+                      borderRadius: BorderRadius.circular(16),
+                      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                    ),
+                    child: IconButton(
+                      icon: Icon(Icons.notifications, color: Colors.white),
+                      onPressed: _showPendingRequestsDialog,
+                    ),
+                  ),
+                  if (_pendingRequestsCount > 0)
+                    Positioned(
+                      right: 6,
+                      top: 6,
+                      child: Container(
+                        padding: const EdgeInsets.all(4),
+                        decoration: BoxDecoration(
+                          color: Colors.red,
+                          shape: BoxShape.circle,
+                        ),
+                        child: Text('$_pendingRequestsCount', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
+                      ),
+                    ),
+                ],
               ),
             ],
           ),
@@ -396,9 +592,25 @@ class _HomeMainContentState extends State<HomeMainContent> {
     );
   }
 
-  Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false}) {
+  Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false, bool showPending = false}) {
     final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
     final isNew = date != null && DateTime.now().difference(date).inDays < 3;
+    final creatorId = event['creator'] is String
+        ? event['creator']
+        : (event['creator'] is Map && event['creator']['_id'] != null ? event['creator']['_id'] : null);
+    final isCreator = creatorId == _userId;
+    final participants = event['participants'] as List? ?? [];
+    final pendingParticipants = event['pendingParticipants'] as List? ?? [];
+    final isParticipant = participants.any((p) {
+      if (p is String) return p == _userId;
+      if (p is Map && p['_id'] != null) return p['_id'] == _userId;
+      return false;
+    });
+    final isPending = pendingParticipants.any((p) {
+      if (p is String) return p == _userId;
+      if (p is Map && p['_id'] != null) return p['_id'] == _userId;
+      return false;
+    });
     return GestureDetector(
       onTap: () => _showEventDetails(event),
       child: Container(
@@ -519,19 +731,46 @@ class _HomeMainContentState extends State<HomeMainContent> {
                         children: [
                           Icon(Icons.people, color: Colors.white70, size: 16),
                           const SizedBox(width: 4),
-                          Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                          Text('${participants.length} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
                           Spacer(),
-                          ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: highlight ? Colors.deepPurple : Colors.white,
-                              foregroundColor: highlight ? Colors.white : Colors.deepPurple,
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                              elevation: 0,
-                              padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                          if (isCreator && pendingParticipants.isNotEmpty && showPending)
+                            IconButton(
+                              icon: Icon(Icons.group_add, color: Colors.orange),
+                              tooltip: 'View pending requests',
+                              onPressed: () => _showPendingDialog(event),
                             ),
-                            onPressed: () {},
-                            child: Text('Join'),
-                          ),
+                          if (!isCreator)
+                            ElevatedButton(
+                              style: ElevatedButton.styleFrom(
+                                backgroundColor: highlight ? Colors.deepPurple : Colors.white,
+                                foregroundColor: highlight ? Colors.white : Colors.deepPurple,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                elevation: 0,
+                                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
+                              ),
+                              onPressed: (isParticipant || isPending)
+                                  ? null
+                                  : () async {
+                                      try {
+                                        await ActivityService.joinActivity(event['_id']);
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text('Demande envoyée !'), backgroundColor: Colors.orange),
+                                        );
+                                        setState(() {
+                                          pendingParticipants.add(_userId);
+                                        });
+                                      } catch (e) {
+                                        ScaffoldMessenger.of(context).showSnackBar(
+                                          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                                        );
+                                      }
+                                    },
+                              child: Text(isParticipant
+                                  ? 'Participating'
+                                  : isPending
+                                      ? 'Pending...'
+                                      : 'Join'),
+                            ),
                         ],
                       ),
                     ],
@@ -663,6 +902,53 @@ class _HomeMainContentState extends State<HomeMainContent> {
     );
   }
 
+  void _showPendingDialog(dynamic event) {
+    showDialog(
+      context: context,
+      builder: (context) {
+        final pending = event['pendingParticipants'] as List? ?? [];
+        return AlertDialog(
+          title: Text('Pending Requests'),
+          content: pending.isEmpty
+              ? Text('No pending requests.')
+              : Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: pending.map((p) {
+                    final userId = p is String ? p : (p is Map ? p['_id'] : null);
+                    final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+                    return Row(
+                      children: [
+                        Expanded(child: Text(userName)),
+                        IconButton(
+                          icon: Icon(Icons.check, color: Colors.green),
+                          tooltip: 'Accept',
+                          onPressed: () async {
+                            await ActivityService.acceptParticipant(event['_id'], userId);
+                            Navigator.of(context).pop();
+                            setState(() {});
+                          },
+                        ),
+                        IconButton(
+                          icon: Icon(Icons.close, color: Colors.red),
+                          tooltip: 'Reject',
+                          onPressed: () async {
+                            await ActivityService.rejectParticipant(event['_id'], userId);
+                            Navigator.of(context).pop();
+                            setState(() {});
+                          },
+                        ),
+                      ],
+                    );
+                  }).toList(),
+                ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(context), child: Text('Close')),
+          ],
+        );
+      },
+    );
+  }
+
   Widget _buildMyEventsTab() {
     return Container(
       height: 400,
@@ -702,6 +988,10 @@ class _HomeMainContentState extends State<HomeMainContent> {
             separatorBuilder: (_, __) => SizedBox(height: 16),
             itemBuilder: (context, index) {
               final event = events[index];
+              final creatorId = event['creator'] is String
+                  ? event['creator']
+                  : (event['creator'] is Map && event['creator']['_id'] != null ? event['creator']['_id'] : null);
+              final isCreator = creatorId == _userId;
               return GestureDetector(
                 onTap: () {
                   Navigator.of(context).push(
@@ -710,7 +1000,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     ),
                   );
                 },
-                child: _eventCard(event, highlight: true, showPopular: false),
+                child: _eventCard(event, highlight: true, showPopular: false, showPending: isCreator),
               );
             },
           );

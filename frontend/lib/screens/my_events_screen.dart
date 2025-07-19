@@ -51,6 +51,24 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
     }
   }
 
+  Future<List<dynamic>> fetchJoinedActivities() async {
+    final response = await http.get(Uri.parse(AppConfig.eventsApiUrl));
+    if (response.statusCode == 200) {
+      final all = jsonDecode(response.body) as List;
+      final joined = all.where((event) {
+        final participants = event['participants'] as List? ?? [];
+        return participants.any((p) {
+          if (p is String) return p == widget.userId;
+          if (p is Map && p['_id'] != null) return p['_id'].toString() == widget.userId.toString();
+          return false;
+        });
+      }).toList();
+      return joined;
+    } else {
+      throw Exception('Erreur lors du chargement des événements');
+    }
+  }
+
   void _goToCreateEvent() async {
     final result = await Navigator.of(context).push(
       MaterialPageRoute(builder: (_) => CreateEventScreen()),
@@ -309,7 +327,96 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                 },
               ),
               Center(child: Text('Upcoming events', style: TextStyle(color: Colors.white70))),
-              Center(child: Text('Joined events', style: TextStyle(color: Colors.white70))),
+              FutureBuilder<List<dynamic>>(
+                key: ValueKey(_refreshKey),
+                future: fetchJoinedActivities(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Erreur : \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                  }
+                  final events = snapshot.data ?? [];
+                  if (events.isEmpty) {
+                    return Center(child: Text('Joined events', style: TextStyle(color: Colors.white70)));
+                  }
+                  return ListView.builder(
+                    padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    itemCount: events.length,
+                    itemBuilder: (context, index) {
+                      final event = events[index];
+                      final date = event['date'] != null
+                          ? DateTime.tryParse(event['date'])
+                          : null;
+                      final formattedDate = date != null
+                          ? "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}"
+                          : '';
+                      final isNew = date != null && DateTime.now().difference(date).inDays < 3;
+                      return GestureDetector(
+                        onTap: () async {
+                          final result = await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => EventDetailsScreen(event: {
+                                ...event,
+                                'currentUserId': widget.userId,
+                              }),
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              _refreshKey++;
+                            });
+                          }
+                        },
+                        child: Card(
+                          color: Colors.white.withOpacity(0.12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    SizedBox(width: 12),
+                                    Icon(Icons.place, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ],
+                                ),
+                                SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Icon(Icons.people, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ],
+                                ),
+                                if (event['description'] != null && event['description'].toString().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      event['description'],
+                                      style: TextStyle(fontSize: 15, color: Colors.white70),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
             ],
           ),
         ),

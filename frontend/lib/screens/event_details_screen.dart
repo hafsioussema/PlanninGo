@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../screens/create_event_screen.dart';
 import 'package:http/http.dart' as http;
 import 'dart:ui';
+import '../services/activity_service.dart';
 
 class EventDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> event;
@@ -310,33 +311,68 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ],
                     ),
                   SizedBox(height: 24),
-                  if (participants.isNotEmpty)
+                  // Participants
+                  if (event['participants'] != null && (event['participants'] as List).isNotEmpty)
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text('Participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF2E2B5F))),
-                        SizedBox(height: 8),
-                        SizedBox(
-                          height: 48,
-                          child: ListView.separated(
-                            scrollDirection: Axis.horizontal,
-                            itemCount: participants.length,
-                            separatorBuilder: (_, __) => SizedBox(width: 8),
-                            itemBuilder: (context, i) {
-                              final p = participants[i];
-                              final name = p is Map ? (p['name'] ?? '') : '';
-                              return CircleAvatar(
-                                backgroundColor: Color(0xFF6C63FF).withOpacity(0.2),
-                                child: Text(
-                                  name.isNotEmpty ? name[0].toUpperCase() : '?',
-                                  style: TextStyle(color: Color(0xFF6C63FF), fontWeight: FontWeight.bold),
-                                ),
-                              );
-                            },
-                          ),
-                        ),
-                        SizedBox(height: 8),
-                        Text('${participants.length} participant(s)', style: TextStyle(color: Colors.black54)),
+                        const SizedBox(height: 24),
+                        const Text('Participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2E2B5F))),
+                        const SizedBox(height: 8),
+                        ...((event['participants'] as List).map((p) {
+                          final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+                          return ListTile(
+                            leading: CircleAvatar(child: Text(userName[0].toUpperCase())),
+                            title: Text(userName),
+                          );
+                        }).toList()),
+                        Text('${(event['participants'] as List).length} participant(s)', style: TextStyle(color: Colors.black54)),
+                      ],
+                    ),
+                  // Pending Requests (for creator)
+                  if (isCreator)
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 24),
+                        const Text('Pending Requests', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.deepPurple)),
+                        const SizedBox(height: 8),
+                        if ((event['pendingParticipants'] as List?)?.isEmpty != false)
+                          const Text('Aucune demande en attente.', style: TextStyle(color: Colors.black54)),
+                        ...((event['pendingParticipants'] as List? ?? []).map((p) {
+                          final userId = p is String ? p : (p is Map ? p['_id'] : null);
+                          final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+                          return Card(
+                            margin: const EdgeInsets.symmetric(vertical: 4),
+                            child: ListTile(
+                              leading: const Icon(Icons.person_outline, color: Colors.orange),
+                              title: Text(userName),
+                              trailing: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  IconButton(
+                                    icon: const Icon(Icons.check, color: Colors.green),
+                                    tooltip: 'Accept',
+                                    onPressed: () async {
+                                      await ActivityService.acceptParticipant(event['_id'], userId);
+                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Participant accepté'), backgroundColor: Colors.green));
+                                      setState(() {});
+                                    },
+                                  ),
+                                  IconButton(
+                                    icon: const Icon(Icons.close, color: Colors.red),
+                                    tooltip: 'Reject',
+                                    onPressed: () async {
+                                      await ActivityService.rejectParticipant(event['_id'], userId);
+                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Demande refusée'), backgroundColor: Colors.red));
+                                      setState(() {});
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ),
+                          );
+                        }).toList()),
                       ],
                     ),
                   SizedBox(height: 24),
