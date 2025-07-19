@@ -6,6 +6,7 @@ import 'screens/profile_screen.dart';
 import 'screens/interest_selection_screen.dart';
 import 'screens/home_screen.dart';
 import 'screens/admin_home_screen.dart';
+import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'services/user_service.dart';
 
@@ -117,6 +118,7 @@ class AuthWrapper extends StatefulWidget {
 class _AuthWrapperState extends State<AuthWrapper> {
   bool _isLoading = true;
   bool _isLoggedIn = false;
+  bool _onboardingCompleted = false;
   Map<String, dynamic>? _user;
 
   @override
@@ -135,16 +137,22 @@ class _AuthWrapperState extends State<AuthWrapper> {
         if (user['preferences'] == null) {
           user['preferences'] = [];
         }
+        
+        // Vérifier si l'onboarding est terminé
+        final onboardingCompleted = await UserService.isOnboardingCompleted();
+        
         setState(() {
           _isLoggedIn = true;
           _isLoading = false;
           _user = user;
+          _onboardingCompleted = onboardingCompleted;
         });
       } else {
         setState(() {
           _isLoggedIn = false;
           _isLoading = false;
           _user = null;
+          _onboardingCompleted = false;
         });
       }
     } catch (e) {
@@ -152,6 +160,7 @@ class _AuthWrapperState extends State<AuthWrapper> {
         _isLoggedIn = false;
         _isLoading = false;
         _user = null;
+        _onboardingCompleted = false;
       });
     }
   }
@@ -204,10 +213,17 @@ class _AuthWrapperState extends State<AuthWrapper> {
     if (!_isLoggedIn) {
       return LoginScreen();
     }
+    
     // Redirection selon le rôle
     if (_user != null && _user!['role'] == 'admin') {
       return AdminHomeScreen();
     }
+    
+    // Vérifier si l'onboarding est nécessaire
+    if (!_onboardingCompleted) {
+      return OnboardingScreen();
+    }
+    
     return HomeScreen();
   }
 }

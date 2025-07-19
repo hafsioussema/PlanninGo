@@ -39,4 +39,7 @@ router.patch('/:id/join', auth.protect, activityController.joinActivity);
 router.patch('/:id/accept', auth.protect, activityController.acceptParticipant);
 router.patch('/:id/reject', auth.protect, activityController.rejectParticipant);
 
+// Suggestions d'activités personnalisées
+router.get('/suggestions', auth.protect, activityController.getSuggestedActivities);
+
 module.exports = router; 

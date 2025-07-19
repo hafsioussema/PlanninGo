@@ -12,5 +12,6 @@ router.use('/statistics', require('./statistic.routes'));
 router.use('/preferences', require('./preference.routes'));
 router.use('/availability', require('./availability.routes'));
 router.use('/location', require('./location.routes'));
+router.use('/categories', require('./category.routes'));
 
 module.exports = router; 

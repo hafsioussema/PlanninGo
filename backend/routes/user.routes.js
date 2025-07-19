@@ -45,4 +45,8 @@ router.get('/:userId/stats', userController.getUserStats);
 
 router.patch('/me/password', protect, userController.changePassword);
 
+// Routes pour l'onboarding et les préférences
+router.patch('/me/preferences', protect, userController.updatePreferences);
+router.patch('/me/onboarding', protect, userController.markOnboardingComplete);
+
 module.exports = router; 

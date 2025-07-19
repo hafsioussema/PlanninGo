@@ -243,4 +243,14 @@ exports.rejectParticipant = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
+};
+
+exports.getSuggestedActivities = async (req, res, next) => {
+  try {
+    const userId = req.user._id;
+    const suggestions = await activityService.getSuggestedActivities(userId);
+    res.json(suggestions);
+  } catch (err) {
+    next(err);
+  }
 }; 

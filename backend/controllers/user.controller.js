@@ -210,4 +210,40 @@ exports.getUserStats = catchAsync(async (req, res, next) => {
     message: 'Statistiques utilisateur récupérées avec succès',
     stats
   });
+});
+
+// Mettre à jour les préférences de l'utilisateur
+exports.updatePreferences = catchAsync(async (req, res, next) => {
+  const { preferences } = req.body;
+  
+  if (!preferences || !Array.isArray(preferences)) {
+    throw new BadRequestError('Préférences invalides');
+  }
+
+  const updatedUser = await userService.updateUser(req.user._id, { preferences });
+  
+  if (!updatedUser) {
+    throw new NotFoundError('Utilisateur non trouvé');
+  }
+
+  res.status(200).json({
+    message: 'Préférences mises à jour avec succès',
+    user: updatedUser
+  });
+});
+
+// Marquer l'onboarding comme terminé
+exports.markOnboardingComplete = catchAsync(async (req, res, next) => {
+  const { onboardingCompleted } = req.body;
+  
+  const updatedUser = await userService.updateUser(req.user._id, { onboardingCompleted });
+  
+  if (!updatedUser) {
+    throw new NotFoundError('Utilisateur non trouvé');
+  }
+
+  res.status(200).json({
+    message: 'Onboarding marqué comme terminé',
+    user: updatedUser
+  });
 }); 

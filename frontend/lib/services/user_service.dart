@@ -220,4 +220,86 @@ class UserService {
       throw Exception('Erreur de connexion: $e');
     }
   }
+
+  // Mettre à jour les préférences de l'utilisateur
+  static Future<void> updatePreferences(List<String> preferenceIds) async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      if (token == null) {
+        throw Exception('Token d\'authentification manquant');
+      }
+
+      final response = await http.patch(
+        Uri.parse('$baseUrl/me/preferences'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'preferences': preferenceIds,
+        }),
+      );
+
+      if (response.statusCode != 200) {
+        String errorMessage = 'Erreur lors de la mise à jour des préférences';
+        try {
+          final data = jsonDecode(response.body);
+          errorMessage = data['message'] ?? errorMessage;
+        } catch (e) {
+          errorMessage = 'Erreur serveur: ${response.statusCode}';
+        }
+        throw Exception(errorMessage);
+      }
+    } catch (e) {
+      if (e is Exception) {
+        rethrow;
+      }
+      throw Exception('Erreur lors de la mise à jour des préférences: $e');
+    }
+  }
+
+  // Marquer l'onboarding comme terminé
+  static Future<void> markOnboardingComplete() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final token = prefs.getString('auth_token');
+
+      if (token == null) {
+        throw Exception('Token d\'authentification manquant');
+      }
+
+      final response = await http.patch(
+        Uri.parse('$baseUrl/me/onboarding'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: jsonEncode({
+          'onboardingCompleted': true,
+        }),
+      );
+
+      if (response.statusCode != 200) {
+        final data = jsonDecode(response.body);
+        throw Exception(data['message'] ?? 'Erreur lors de la mise à jour de l\'onboarding');
+      }
+
+      // Sauvegarder localement que l'onboarding est terminé
+      await prefs.setBool('onboarding_completed', true);
+    } catch (e) {
+      throw Exception('Erreur lors de la mise à jour de l\'onboarding: $e');
+    }
+  }
+
+  // Vérifier si l'onboarding est terminé
+  static Future<bool> isOnboardingCompleted() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      return prefs.getBool('onboarding_completed') ?? false;
+    } catch (e) {
+      return false;
+    }
+  }
 }
