@@ -163,12 +163,17 @@ exports.changePassword = catchAsync(async (req, res, next) => {
   if (!oldPassword || !newPassword) {
     throw new AppError('Ancien et nouveau mot de passe requis', 400);
   }
-  const user = await userService.getUserById(userId, true); // true pour inclure le mot de passe
-  if (!user) throw new AppError('Utilisateur non trouvé', 404);
-  const isMatch = await bcrypt.compare(oldPassword, user.password);
-  if (!isMatch) throw new AppError('Ancien mot de passe incorrect', 400);
-  const hashed = await bcrypt.hash(newPassword, 12);
-  user.password = hashed;
-  await user.save();
+  let user;
+  try {
+    user = await userService.changePassword(userId, oldPassword, newPassword);
+  } catch (err) {
+    if (err.message === 'User not found') {
+      throw new AppError('Utilisateur non trouvé', 404);
+    } else if (err.message === 'Incorrect old password') {
+      throw new AppError('Ancien mot de passe incorrect', 400);
+    } else {
+      throw new AppError(err.message, 400);
+    }
+  }
   res.status(200).json({ message: 'Mot de passe changé avec succès' });
 }); 

@@ -133,4 +133,15 @@ async function getAllUsers(options = {}) {
   };
 }
 
-module.exports = { createUser, getUserById, updateUser, deleteUser, createAdmin, getAllUsers }; 
+async function changePassword(userId, oldPassword, newPassword) {
+  const user = await getUserById(userId, true); // include password
+  if (!user) throw new Error('User not found');
+  const isMatch = await require('bcryptjs').compare(oldPassword, user.password);
+  if (!isMatch) throw new Error('Incorrect old password');
+  const hashed = await require('bcryptjs').hash(newPassword, 12);
+  user.password = hashed;
+  await user.save();
+  return user;
+}
+
+module.exports = { createUser, getUserById, updateUser, deleteUser, createAdmin, getAllUsers, changePassword }; 
