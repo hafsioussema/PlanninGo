@@ -6,6 +6,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'create_event_screen.dart';
 import 'event_details_screen.dart';
+import 'user_profile_screen.dart';
 import '../config.dart';
 import 'dart:ui';
 import '../services/auth_service.dart';
@@ -56,12 +57,24 @@ class _HomeMainContentState extends State<HomeMainContent> {
     for (var event in myEvents) {
       final pendingList = event['pendingParticipants'] as List? ?? [];
       for (var p in pendingList) {
-        final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+        String userName = 'Utilisateur';
+        String? userEmail;
+        
+        if (p is Map) {
+          userName = p['name'] ?? p['firstName'] ?? p['lastName'] ?? 'Utilisateur';
+          userEmail = p['email'];
+        } else if (p is String) {
+          // Si c'est juste un ID, on pourrait récupérer les infos utilisateur
+          // Pour l'instant, on garde 'Utilisateur' comme fallback
+          userName = 'Utilisateur';
+        }
+        
         pending.add({
           'eventId': event['_id'],
           'eventTitle': event['title'],
           'userId': p is String ? p : (p is Map ? p['_id'] : null),
           'userName': userName,
+          'userEmail': userEmail,
         });
       }
     }
@@ -89,99 +102,126 @@ class _HomeMainContentState extends State<HomeMainContent> {
                       final req = _pendingRequests[index];
                       return Container(
                         decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.7),
+                          color: Colors.white,
                           borderRadius: BorderRadius.circular(16),
                           boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
                         ),
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(16),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Row(
                               children: [
                                 CircleAvatar(
+                                  radius: 20,
                                   backgroundColor: Colors.orange[100],
-                                  child: Icon(Icons.person_outline, color: Colors.orange),
-                                  // backgroundImage: req['userAvatar'] != null ? NetworkImage(req['userAvatar']) : null,
+                                  child: Icon(Icons.person_outline, color: Colors.orange, size: 20),
                                 ),
-                                const SizedBox(width: 8),
+                                const SizedBox(width: 12),
                                 Expanded(
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
-                                      Text(req['userName'] ?? 'User', style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                      if (req['userEmail'] != null)
-                                        Text(req['userEmail'], style: const TextStyle(color: Colors.black54, fontSize: 13)),
+                                      Text(
+                                        req['userName'] ?? 'Utilisateur', 
+                                        style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.black87)
+                                      ),
+                                      const SizedBox(height: 2),
+                                      Text(
+                                        'Event: ${req['eventTitle'] ?? ''}', 
+                                        style: const TextStyle(color: Colors.black54, fontSize: 14)
+                                      ),
                                     ],
                                   ),
                                 ),
-                                // Status badge example
+                                const SizedBox(width: 8),
                                 Container(
-                                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                                   decoration: BoxDecoration(
-                                    color: Colors.orange[200],
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: Colors.orange[100],
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: Colors.orange[300] ?? Colors.orange, width: 1),
                                   ),
-                                  child: const Text('En attente', style: TextStyle(fontSize: 12, color: Colors.black87)),
-                                ),
-                                TextButton(
-                                  child: const Text('View'),
-                                  onPressed: () {
-                                    Navigator.of(context).pop();
-                                    Navigator.of(context).push(
-                                      MaterialPageRoute(
-                                        builder: (_) => EventDetailsScreen(
-                                          event: _allActivities.firstWhere((e) => e['_id'] == req['eventId']),
-                                        ),
-                                      ),
-                                    );
-                                  },
+                                  child: Text(
+                                    'En attente', 
+                                    style: TextStyle(fontSize: 12, color: Colors.orange[700], fontWeight: FontWeight.w500)
+                                  ),
                                 ),
                               ],
                             ),
-                            const SizedBox(height: 4),
-                            Text('Event: ${req['eventTitle'] ?? ''}', style: const TextStyle(color: Colors.black87)),
-                            // Placeholder for request date if available
-                            // if (req['requestDate'] != null)
-                            //   Text('Demande envoyée le: ${req['requestDate']}', style: TextStyle(color: Colors.black54, fontSize: 13)),
-                            const SizedBox(height: 8),
-                            Wrap(
-                              spacing: 12,
-                              runSpacing: 8,
+                            const SizedBox(height: 12),
+                            Row(
                               children: [
-                                ElevatedButton.icon(
-                                  icon: const Icon(Icons.check, color: Colors.white, size: 18),
-                                  label: const Text('Accepter'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.green,
-                                    minimumSize: const Size(90, 36),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    icon: const Icon(Icons.visibility, color: Colors.white, size: 18),
+                                    label: const Text('Voir profil'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Color(0xFF6C63FF),
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                    ),
+                                    onPressed: () {
+                                      Navigator.of(context).pop();
+                                      Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => UserProfileScreen(
+                                            userId: req['userId'],
+                                            userName: req['userName'] ?? 'Utilisateur',
+                                          ),
+                                        ),
+                                      );
+                                    },
                                   ),
-                                  onPressed: () async {
-                                    await ActivityService.acceptParticipant(req['eventId'], req['userId']);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Participant accepté'), backgroundColor: Colors.green),
-                                    );
-                                    Navigator.of(context).pop();
-                                    _loadPendingRequests();
-                                  },
                                 ),
-                                ElevatedButton.icon(
-                                  icon: const Icon(Icons.close, color: Colors.white, size: 18),
-                                  label: const Text('Refuser'),
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.red,
-                                    minimumSize: const Size(90, 36),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+                            Row(
+                              children: [
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    icon: const Icon(Icons.check, color: Colors.white, size: 18),
+                                    label: const Text('Accepter'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.green[600],
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      elevation: 2,
+                                    ),
+                                    onPressed: () async {
+                                      await ActivityService.acceptParticipant(req['eventId'], req['userId']);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Participant accepté'), backgroundColor: Colors.green),
+                                      );
+                                      Navigator.of(context).pop();
+                                      _loadPendingRequests();
+                                    },
                                   ),
-                                  onPressed: () async {
-                                    await ActivityService.rejectParticipant(req['eventId'], req['userId']);
-                                    ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(content: Text('Demande refusée'), backgroundColor: Colors.red),
-                                    );
-                                    Navigator.of(context).pop();
-                                    _loadPendingRequests();
-                                  },
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: ElevatedButton.icon(
+                                    icon: const Icon(Icons.close, color: Colors.white, size: 18),
+                                    label: const Text('Refuser'),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.red[600],
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      padding: const EdgeInsets.symmetric(vertical: 12),
+                                      elevation: 2,
+                                    ),
+                                    onPressed: () async {
+                                      await ActivityService.rejectParticipant(req['eventId'], req['userId']);
+                                      ScaffoldMessenger.of(context).showSnackBar(
+                                        const SnackBar(content: Text('Demande refusée'), backgroundColor: Colors.red),
+                                      );
+                                      Navigator.of(context).pop();
+                                      _loadPendingRequests();
+                                    },
+                                  ),
                                 ),
                               ],
                             ),
@@ -863,7 +903,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                       spacing: 8,
                       children: [
                         for (var p in event['participants'])
-                          Chip(label: Text(p is Map ? (p['name'] ?? 'User') : (p.toString()))),
+                          Chip(label: Text(p is Map ? (p['name'] ?? 'Utilisateur') : (p.toString()))),
                       ],
                     ),
                   SizedBox(height: 24),
@@ -925,7 +965,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                   mainAxisSize: MainAxisSize.min,
                   children: pending.map((p) {
                     final userId = p is String ? p : (p is Map ? p['_id'] : null);
-                    final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+                    final userName = p is Map && p['name'] != null ? p['name'] : 'Utilisateur';
                     return Row(
                       children: [
                         Expanded(child: Text(userName)),

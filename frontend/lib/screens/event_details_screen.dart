@@ -323,7 +323,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const Text('Participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2E2B5F))),
                         const SizedBox(height: 8),
                         ...((event['participants'] as List).map((p) {
-                          final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+                          final userName = p is Map && p['name'] != null ? p['name'] : 'Utilisateur';
                           final userId = p is String ? p : (p is Map ? p['_id'] : null);
                           return Card(
                             margin: EdgeInsets.symmetric(vertical: 4),
@@ -429,7 +429,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           const Text('Aucune demande en attente.', style: TextStyle(color: Colors.black54)),
                         ...((event['pendingParticipants'] as List? ?? []).map((p) {
                           final userId = p is String ? p : (p is Map ? p['_id'] : null);
-                          final userName = p is Map && p['name'] != null ? p['name'] : 'User';
+                          final userName = p is Map && p['name'] != null ? p['name'] : 'Utilisateur';
                           return Card(
                             margin: const EdgeInsets.symmetric(vertical: 4),
                             child: ListTile(

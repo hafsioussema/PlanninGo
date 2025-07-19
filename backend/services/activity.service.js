@@ -12,6 +12,7 @@ async function getAllActivities() {
   return Activity.find()
     .populate('creator')
     .populate('participants')
+    .populate('pendingParticipants')
     .populate('messages')
     .populate('requests.user');
 }
@@ -20,6 +21,7 @@ async function updateActivity(id, data) {
   return Activity.findByIdAndUpdate(id, data, { new: true })
     .populate('creator')
     .populate('participants')
+    .populate('pendingParticipants')
     .populate('messages');
 }
 
