@@ -3,7 +3,8 @@ import 'dart:io';
 class AppConfig {
   static String get apiBaseUrl {
     if (Platform.isAndroid) {
-      return 'http://10.0.2.2:5050';
+      // Utiliser l'IP locale de votre machine pour les appareils physiques
+      return 'http://192.168.56.80:5050';
     } else if (Platform.isIOS) {
       // Remplacez par l'IP locale de votre machine si besoin
       return 'http://localhost:5050';
