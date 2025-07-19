@@ -8,6 +8,7 @@ import 'create_event_screen.dart';
 import 'event_details_screen.dart';
 import '../config.dart';
 import 'dart:ui';
+import '../services/auth_service.dart';
 
 class HomeMainContent extends StatefulWidget {
   const HomeMainContent({Key? key}) : super(key: key);
@@ -20,17 +21,34 @@ class _HomeMainContentState extends State<HomeMainContent> {
   late Future<List<dynamic>> _activitiesFuture;
   List<dynamic> _allActivities = [];
   String _searchQuery = '';
+  String? _userId;
 
   @override
   void initState() {
     super.initState();
     _activitiesFuture = ActivityService.getAllActivities();
     _activitiesFuture.then((data) => setState(() => _allActivities = data));
+    _loadUserId();
+  }
+
+  Future<void> _loadUserId() async {
+    final user = await AuthService.getUser();
+    setState(() {
+      _userId = user?['_id']?.toString();
+    });
   }
 
   List<dynamic> get _filteredActivities {
-    if (_searchQuery.isEmpty) return _allActivities;
-    return _allActivities.where((a) => (a['title'] ?? '').toLowerCase().contains(_searchQuery.toLowerCase())).toList();
+    if (_userId == null) return [];
+    return _allActivities.where((a) {
+      final creatorId = a['creator'] is String
+          ? a['creator']
+          : (a['creator'] is Map && a['creator']['_id'] != null ? a['creator']['_id'] : null);
+      if (creatorId == null) return true;
+      if (creatorId == _userId) return false;
+      if (_searchQuery.isEmpty) return true;
+      return (a['title'] ?? '').toLowerCase().contains(_searchQuery.toLowerCase());
+    }).toList();
   }
 
   Future<List<dynamic>> fetchActivities() async {

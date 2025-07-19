@@ -3,7 +3,7 @@ const catchAsync = require('../middleware/catchAsync');
 const AppError = require('../errors/AppError');
 const BadRequestError = require('../errors/BadRequestError');
 const UnauthorizedError = require('../errors/UnauthorizedError');
-const { generateToken } = require('../middleware/auth');
+const { generateToken } = require('../utils/jwt');
 const authService = require('../services/auth.service');
 
 // Register user
