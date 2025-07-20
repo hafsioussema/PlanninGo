@@ -1,5 +1,9 @@
 const express = require('express');
 const router = express.Router();
+const programController = require('../controllers/program.controller');
+const { protect } = require('../middleware/auth');
+
+console.log('programController.generateProgram:', typeof programController.generateProgram);
 
 router.use('/auth', require('./auth.routes'));
 router.use('/users', require('./user.routes'));
@@ -13,5 +17,8 @@ router.use('/preferences', require('./preference.routes'));
 router.use('/availability', require('./availability.routes'));
 router.use('/location', require('./location.routes'));
 router.use('/categories', require('./category.routes'));
+
+// Génération de programme personnalisé
+router.post('/program/generate', protect, programController.generateProgram);
 
 module.exports = router; 

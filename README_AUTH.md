@@ -208,3 +208,24 @@ flutter run
 - L'état d'authentification est persistant
 - Les routes protégées nécessitent le header `Authorization: Bearer <token>`
 - La localisation est optionnelle lors de l'inscription 
+
+## Génération automatique de programme week-end/jours off
+
+### Backend
+- Endpoint : `POST /api/program/generate` (authentification requise)
+- Retourne : un planning personnalisé d'activités selon les préférences, disponibilités et localisation de l'utilisateur.
+- Exemple de réponse :
+```json
+{
+  "planning": [
+    { "title": "Marche en forêt", "date": "2024-07-20T10:00:00Z", "category": "Marche" },
+    { "title": "Brunch collectif", "date": "2024-07-20T12:30:00Z", "category": "Brunch" },
+    { "title": "Atelier photo", "date": "2024-07-20T15:00:00Z", "category": "Atelier" }
+  ]
+}
+```
+
+### Frontend Flutter
+- Un bouton "Générer mon programme week-end" est disponible sur l'écran principal.
+- Le planning généré s'affiche dans une boîte de dialogue avec la liste des activités personnalisées.
+- Nécessite d'être connecté (token stocké dans FlutterSecureStorage). 

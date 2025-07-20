@@ -10,6 +10,8 @@ import 'user_profile_screen.dart';
 import '../config.dart';
 import 'dart:ui';
 import '../services/auth_service.dart';
+import 'package:intl/intl.dart';
+import 'day_program_screen.dart';
 
 class HomeMainContent extends StatefulWidget {
   const HomeMainContent({Key? key}) : super(key: key);
@@ -25,6 +27,9 @@ class _HomeMainContentState extends State<HomeMainContent> {
   String? _userId;
   int _pendingRequestsCount = 0;
   List<Map<String, dynamic>> _pendingRequests = [];
+  final ActivityService _activityService = ActivityService();
+  List<dynamic> _planning = [];
+  bool _loadingPlanning = false;
 
   @override
   void initState() {
@@ -261,6 +266,46 @@ class _HomeMainContentState extends State<HomeMainContent> {
     }
   }
 
+  Future<void> _showDateSelectorAndGenerateProgram() async {
+    final now = DateTime.now();
+    final picked = await showDateRangePicker(
+      context: context,
+      firstDate: now,
+      lastDate: DateTime(now.year + 2),
+      initialDateRange: DateTimeRange(start: now, end: now.add(Duration(days: 1))),
+    );
+    if (picked != null) {
+      // Génère la liste des dates entre start et end (inclus)
+      final dates = <String>[];
+      DateTime current = picked.start;
+      while (!current.isAfter(picked.end)) {
+        dates.add(DateFormat('yyyy-MM-dd').format(current));
+        current = current.add(Duration(days: 1));
+      }
+      await _generateProgram(selectedDates: dates);
+    }
+  }
+
+  Future<void> _generateProgram({List<String>? selectedDates}) async {
+    setState(() { _loadingPlanning = true; });
+    try {
+      final planning = await _activityService.generateProgram(dates: selectedDates);
+      setState(() { _planning = planning; });
+      if (!mounted) return;
+      Navigator.of(context).push(
+        MaterialPageRoute(
+          builder: (ctx) => DayProgramScreen(planning: planning),
+        ),
+      );
+    } catch (e) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Erreur lors de la génération du programme')),
+      );
+    } finally {
+      setState(() { _loadingPlanning = false; });
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
@@ -297,6 +342,14 @@ class _HomeMainContentState extends State<HomeMainContent> {
             _buildPopularEvents(),
             const SizedBox(height: 32),
             _buildMyEventsTab(),
+            Padding(
+              padding: const EdgeInsets.all(8.0),
+              child: ElevatedButton.icon(
+                onPressed: _loadingPlanning ? null : _showDateSelectorAndGenerateProgram,
+                icon: Icon(Icons.auto_awesome),
+                label: Text(_loadingPlanning ? 'Chargement...' : 'Générer mon programme week-end'),
+              ),
+            ),
           ],
         ),
       ),
