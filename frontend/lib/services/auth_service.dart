@@ -3,10 +3,12 @@ import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import '../../config.dart';
 
 class AuthService {
   static String get baseUrl => AppConfig.apiBaseUrl + '/api/auth';
+  static const FlutterSecureStorage _secureStorage = FlutterSecureStorage();
   
   // Register user
   static Future<Map<String, dynamic>> register({
@@ -34,6 +36,7 @@ class AuthService {
       if (response.statusCode == 201) {
         // Sauvegarder le token
         await _saveToken(data['token']);
+        await _secureStorage.write(key: 'token', value: data['token']);
         await _saveUser(data['user']);
         return data;
       } else {
@@ -71,6 +74,7 @@ class AuthService {
       if (response.statusCode == 200) {
         // Succès : on ne teste pas data['success'] mais le code HTTP
         await _saveToken(data['token']);
+        await _secureStorage.write(key: 'token', value: data['token']);
         await _saveUser(data['user']);
         return data;
       } else {

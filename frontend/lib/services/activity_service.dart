@@ -2,6 +2,7 @@ import 'dart:convert';
 import 'package:http/http.dart' as http;
 import '../../config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class ActivityService {
   static String get baseUrl => AppConfig.apiBaseUrl + '/api/activities';
@@ -102,6 +103,27 @@ class ActivityService {
     if (response.statusCode != 200) {
       final data = jsonDecode(response.body);
       throw Exception(data['error'] ?? 'Erreur lors du refus');
+    }
+  }
+
+  /// Génère un programme personnalisé pour l'utilisateur connecté
+  Future<List<dynamic>> generateProgram({List<String>? dates}) async {
+    const storage = FlutterSecureStorage();
+    final token = await storage.read(key: 'token');
+    print('TOKEN envoyé: $token');
+    final response = await http.post(
+      Uri.parse('http://192.168.100.136:5050/api/program/generate'),
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer $token',
+      },
+      body: dates != null ? json.encode({'dates': dates}) : null,
+    );
+    if (response.statusCode == 200) {
+      final data = json.decode(response.body);
+      return data['planning'] ?? [];
+    } else {
+      throw Exception('Erreur lors de la génération du programme');
     }
   }
 } 
