@@ -23,12 +23,13 @@ class ChatProgramScreen extends StatefulWidget {
 class _ChatProgramScreenState extends State<ChatProgramScreen> {
   final List<Map<String, String>> messages = [];
   final TextEditingController controller = TextEditingController();
-  late List<dynamic> currentPlanning;
+  late List<Map<String, dynamic>> currentPlanning;
 
   @override
   void initState() {
     super.initState();
-    currentPlanning = List.from(widget.planning);
+    // Deep copy du planning pour permettre la modification
+    currentPlanning = widget.planning.map((e) => Map<String, dynamic>.from(e)).toList();
   }
 
   void _sendMessage() {
