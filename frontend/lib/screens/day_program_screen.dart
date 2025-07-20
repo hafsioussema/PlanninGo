@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'chat_program_screen.dart';
 
 class DayProgramScreen extends StatefulWidget {
   final List<dynamic> planning;
@@ -167,6 +168,20 @@ class _DayProgramScreenState extends State<DayProgramScreen> with SingleTickerPr
             );
           }).toList(),
         ),
+      ),
+      floatingActionButton: FloatingActionButton.extended(
+        onPressed: () {
+          final date = dates[_tabController.index];
+          final planning = byDate[date]!;
+          Navigator.of(context).push(
+            MaterialPageRoute(
+              builder: (ctx) => ChatProgramScreen(date: date, planning: planning),
+            ),
+          );
+        },
+        icon: Icon(Icons.chat),
+        label: Text('Discuter/Modifier mon programme'),
+        backgroundColor: Colors.deepPurple,
       ),
     );
   }
