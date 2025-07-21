@@ -38,8 +38,11 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       );
     }
-    if (index == 5) {
+    if (index == 4) {
       return RequestsScreen();
+    }
+    if (index == 5) {
+      return ProfileScreen();
     }
     // Autres onglets
     switch (index) {
@@ -49,8 +52,6 @@ class _HomeScreenState extends State<HomeScreen> {
         return Center(child: Text('Groupes', style: TextStyle(fontSize: 24)));
       case 3:
         return ConversationsScreen();
-      case 4:
-        return ProfileScreen();
       default:
         return HomeMainContent();
     }
@@ -91,10 +92,13 @@ class _HomeScreenState extends State<HomeScreen> {
             label: 'Chat',
           ),
           BottomNavigationBarItem(
+            icon: Icon(Icons.assignment_turned_in),
+            label: 'Demandes',
+          ),
+          BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
           ),
-          BottomNavigationBarItem(icon: Icon(Icons.assignment_turned_in), label: 'Demandes'),
         ],
       ),
     );
