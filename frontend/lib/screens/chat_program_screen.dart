@@ -67,8 +67,15 @@ class _ChatProgramScreenState extends State<ChatProgramScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Discussion sur le programme'),
-        backgroundColor: Colors.deepPurple,
+        title: Text('Chat sur le programme'),
+        actions: [
+          TextButton(
+            onPressed: () {
+              Navigator.of(context).pop(currentPlanning);
+            },
+            child: Text('Valider les modifications', style: TextStyle(color: Colors.white)),
+          ),
+        ],
       ),
       body: Column(
         children: [

@@ -170,14 +170,19 @@ class _DayProgramScreenState extends State<DayProgramScreen> with SingleTickerPr
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
+        onPressed: () async {
           final date = dates[_tabController.index];
           final planning = byDate[date]!;
-          Navigator.of(context).push(
+          final updatedPlanning = await Navigator.of(context).push(
             MaterialPageRoute(
               builder: (ctx) => ChatProgramScreen(date: date, planning: planning),
             ),
           );
+          if (updatedPlanning != null) {
+            setState(() {
+              byDate[date] = List<Map<String, dynamic>>.from(updatedPlanning);
+            });
+          }
         },
         icon: Icon(Icons.chat),
         label: Text('Discuter/Modifier mon programme'),
