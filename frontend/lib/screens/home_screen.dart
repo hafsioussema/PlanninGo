@@ -6,6 +6,7 @@ import 'my_events_screen.dart';
 import '../services/auth_service.dart';
 import 'requests_screen.dart';
 import 'conversations_screen.dart';
+import 'friendship_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -44,12 +45,15 @@ class _HomeScreenState extends State<HomeScreen> {
     if (index == 5) {
       return ProfileScreen();
     }
+    if (index == 6) {
+      return FriendshipScreen();
+    }
     // Autres onglets
     switch (index) {
       case 0:
         return HomeMainContent();
       case 1:
-        return Center(child: Text('Groupes', style: TextStyle(fontSize: 24)));
+        return UserListScreen();
       case 3:
         return ConversationsScreen();
       default:
@@ -98,6 +102,10 @@ class _HomeScreenState extends State<HomeScreen> {
           BottomNavigationBarItem(
             icon: Icon(Icons.person),
             label: 'Profile',
+          ),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.people),
+            label: 'Amis',
           ),
         ],
       ),

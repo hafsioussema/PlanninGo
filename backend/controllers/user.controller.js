@@ -247,3 +247,19 @@ exports.markOnboardingComplete = catchAsync(async (req, res, next) => {
     user: updatedUser
   });
 }); 
+
+exports.searchUsers = catchAsync(async (req, res, next) => {
+  const { query } = req.query;
+  const userId = req.user._id;
+  if (!query || query.trim() === '') {
+    return res.json([]);
+  }
+  const users = await userService.searchUsers(query, userId);
+  res.json(users);
+});
+
+exports.suggestUsers = catchAsync(async (req, res, next) => {
+  const userId = req.user._id;
+  const users = await userService.suggestUsers(userId);
+  res.json(users);
+}); 

@@ -120,6 +120,7 @@ async function getAllUsers(options = {}) {
   const users = await User.find(filter)
     .populate('preferences')
     .populate('availability')
+    .select('name email photo preferences role')
     .sort(sort)
     .skip(skip)
     .limit(Number(limit));
@@ -209,6 +210,32 @@ async function getUserStats(userId) {
   };
 }
 
+async function searchUsers(query, excludeUserId) {
+  // Recherche par nom ou email, insensible à la casse, hors soi-même
+  return User.find({
+    $and: [
+      { _id: { $ne: excludeUserId } },
+      {
+        $or: [
+          { name: { $regex: query, $options: 'i' } },
+          { email: { $regex: query, $options: 'i' } }
+        ]
+      }
+    ]
+  }).select('name email photo preferences role');
+}
+
+async function suggestUsers(userId) {
+  // Récupérer les préférences de l'utilisateur courant
+  const me = await User.findById(userId).select('preferences');
+  if (!me || !me.preferences || me.preferences.length === 0) return [];
+  // Suggérer les utilisateurs ayant au moins une préférence en commun, hors soi-même
+  return User.find({
+    _id: { $ne: userId },
+    preferences: { $in: me.preferences }
+  }).select('name email photo preferences role');
+}
+
 module.exports = { 
   createUser, 
   getUserById, 
@@ -218,5 +245,7 @@ module.exports = {
   getAllUsers, 
   changePassword,
   getPublicProfile,
-  getUserStats
+  getUserStats,
+  searchUsers,
+  suggestUsers,
 }; 

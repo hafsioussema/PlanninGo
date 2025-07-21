@@ -302,4 +302,30 @@ class UserService {
       return false;
     }
   }
+
+  static Future<List<dynamic>> getSuggestions(String? token) async {
+    final headers = <String, String>{};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.get(Uri.parse('$baseUrl/suggestions'), headers: headers);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as List<dynamic>;
+    } else {
+      throw Exception('Erreur lors de la récupération des suggestions');
+    }
+  }
+
+  static Future<List<dynamic>> searchUsers(String query, String? token) async {
+    final headers = <String, String>{};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.get(Uri.parse('$baseUrl/search?query=$query'), headers: headers);
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body) as List<dynamic>;
+    } else {
+      throw Exception('Erreur lors de la recherche d\'utilisateurs');
+    }
+  }
 }

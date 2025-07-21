@@ -9,8 +9,8 @@ const { protect, restrictToAdmin } = require('../middleware/auth');
 const multer = require('multer');
 const path = require('path');
 
-// Route protégée : seuls les admins peuvent voir tous les utilisateurs
-router.get('/', protect, restrictToAdmin, userController.getAllUsers);
+// Route protégée : tous les utilisateurs authentifiés peuvent voir tous les utilisateurs
+router.get('/', protect, userController.getAllUsers);
 
 // Route pour créer un admin avec invitation
 router.post('/admins', protect, restrictToAdmin, userController.createAdmin);
@@ -33,6 +33,11 @@ const storage = multer.diskStorage({
 const upload = multer({ storage });
 
 router.patch('/me/photo', protect, upload.single('photo'), userController.updatePhoto);
+
+// Recherche d'utilisateurs par nom ou email (hors soi-même)
+router.get('/search', protect, userController.searchUsers);
+// Suggestions d'utilisateurs avec centres d'intérêt communs
+router.get('/suggestions', protect, userController.suggestUsers);
 
 // Routes for specific user by ID
 router.get('/:id', userController.getUserById);

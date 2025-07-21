@@ -17,6 +17,7 @@ router.use('/preferences', require('./preference.routes'));
 router.use('/availability', require('./availability.routes'));
 router.use('/location', require('./location.routes'));
 router.use('/categories', require('./category.routes'));
+router.use('/friendships', require('./friendship.routes'));
 
 // Génération de programme personnalisé
 router.post('/program/generate', protect, programController.generateProgram);

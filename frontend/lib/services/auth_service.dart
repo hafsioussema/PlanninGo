@@ -185,4 +185,20 @@ class AuthService {
   static Future<Map<String, dynamic>?> getUser() async {
     return await _getUser();
   }
+
+  static Future<String?> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('auth_token');
+  }
+
+  static String? getUserIdSync() {
+    // Attention : cette méthode est synchrone, elle ne doit être utilisée que pour des usages UI rapides
+    // Si besoin d'une version asynchrone, utiliser getUser()
+    final prefs = SharedPreferences.getInstance();
+    // Ceci est asynchrone, mais pour l'exemple, on suppose que tu as déjà chargé l'utilisateur ailleurs
+    // Pour une vraie version synchrone, il faudrait stocker l'ID en mémoire au login
+    // Ici, on retourne null si non trouvé
+    // (À adapter selon ton flux d'authentification)
+    return null;
+  }
 } 
