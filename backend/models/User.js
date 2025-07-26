@@ -20,7 +20,8 @@ const userSchema = new mongoose.Schema({
   role: { type: String, enum: ['user', 'admin', 'superadmin'], default: 'user' },
   invitationToken: { type: String, default: null },
   photo: { type: String, default: null },
-  onboardingCompleted: { type: Boolean, default: false }
+  onboardingCompleted: { type: Boolean, default: false },
+  favorites: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Activity' }],
 });
 
 // Create a 2dsphere index for geospatial queries

@@ -70,45 +70,121 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(child: _getPage(_selectedIndex)),
-      bottomNavigationBar: BottomNavigationBar(
-        type: BottomNavigationBarType.fixed,
-        currentIndex: _selectedIndex,
-        onTap: _onItemTapped,
-        selectedItemColor: Colors.deepPurple,
-        unselectedItemColor: Colors.grey,
-        showUnselectedLabels: true,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home),
-            label: 'Home',
+      appBar: PreferredSize(
+        preferredSize: Size.fromHeight(56),
+        child: Container(
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+            ),
+            borderRadius: BorderRadius.vertical(
+              bottom: Radius.circular(24),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black12,
+                blurRadius: 8,
+                offset: Offset(0, 4),
+              ),
+            ],
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.groups),
-            label: 'Groups',
+          child: AppBar(
+            backgroundColor: Colors.transparent,
+            elevation: 0,
+            title: Text(
+              'Planningo',
+              style: TextStyle(
+                color: Colors.white,
+                fontWeight: FontWeight.bold,
+                fontSize: 22,
+              ),
+            ),
+            iconTheme: IconThemeData(color: Colors.white),
+            centerTitle: false,
+            automaticallyImplyLeading: true,
+            flexibleSpace: Container(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+            ),
           ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.event),
-            label: 'My events',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.chat),
-            label: 'Chat',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.assignment_turned_in),
-            label: 'Demandes',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.person),
-            label: 'Profile',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.people),
-            label: 'Amis',
-          ),
-        ],
+        ),
       ),
+      drawer: Drawer(
+        child: ListView(
+          padding: EdgeInsets.zero,
+          children: [
+            DrawerHeader(
+              decoration: BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Icon(Icons.account_circle, size: 48, color: Colors.white),
+                  SizedBox(height: 8),
+                  Text('Planningo', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)),
+                  SizedBox(height: 4),
+                  Text('Menu principal', style: TextStyle(color: Colors.white70)),
+                ],
+              ),
+            ),
+            ListTile(
+              leading: Icon(Icons.home),
+              title: Text('Accueil'),
+              selected: _selectedIndex == 0,
+              onTap: () { setState(() { _selectedIndex = 0; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.groups),
+              title: Text('Groupes'),
+              selected: _selectedIndex == 1,
+              onTap: () { setState(() { _selectedIndex = 1; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.event),
+              title: Text('Mes événements'),
+              selected: _selectedIndex == 2,
+              onTap: () { setState(() { _selectedIndex = 2; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.chat),
+              title: Text('Chat'),
+              selected: _selectedIndex == 3,
+              onTap: () { setState(() { _selectedIndex = 3; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.assignment_turned_in),
+              title: Text('Demandes'),
+              selected: _selectedIndex == 4,
+              onTap: () { setState(() { _selectedIndex = 4; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.person),
+              title: Text('Profil'),
+              selected: _selectedIndex == 5,
+              onTap: () { setState(() { _selectedIndex = 5; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.people),
+              title: Text('Amis'),
+              selected: _selectedIndex == 6,
+              onTap: () { setState(() { _selectedIndex = 6; }); Navigator.pop(context); },
+            ),
+          ],
+        ),
+      ),
+      body: SafeArea(child: _getPage(_selectedIndex)),
     );
   }
 } 

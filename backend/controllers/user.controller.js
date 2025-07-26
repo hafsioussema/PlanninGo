@@ -9,6 +9,7 @@ const mailer = require('../utils/mailer');
 const bcrypt = require('bcryptjs');
 const BadRequestError = require('../errors/BadRequestError');
 const NotFoundError = require('../errors/NotFoundError');
+const mongoose = require('mongoose');
 
 exports.createUser = catchAsync(async (req, res, next) => {
   const { name, email, password, location, preferences, availability } = req.body;
@@ -273,4 +274,30 @@ exports.suggestUsers = catchAsync(async (req, res, next) => {
   // fallback : suggestions classiques
   const users = await userService.suggestUsers(userId);
   res.json(users);
+}); 
+
+exports.addFavorite = catchAsync(async (req, res, next) => {
+  const userId = req.user._id;
+  const { activityId } = req.body;
+  if (!mongoose.Types.ObjectId.isValid(activityId)) {
+    throw new BadRequestError('ID activité invalide');
+  }
+  const favorites = await userService.addFavorite(userId, activityId);
+  res.status(200).json({ message: 'Ajouté aux favoris', favorites });
+});
+
+exports.removeFavorite = catchAsync(async (req, res, next) => {
+  const userId = req.user._id;
+  const { activityId } = req.body;
+  if (!mongoose.Types.ObjectId.isValid(activityId)) {
+    throw new BadRequestError('ID activité invalide');
+  }
+  const favorites = await userService.removeFavorite(userId, activityId);
+  res.status(200).json({ message: 'Retiré des favoris', favorites });
+});
+
+exports.getFavorites = catchAsync(async (req, res, next) => {
+  const userId = req.user._id;
+  const favorites = await userService.getFavorites(userId);
+  res.status(200).json({ favorites });
 }); 

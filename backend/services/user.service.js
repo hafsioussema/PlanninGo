@@ -269,6 +269,31 @@ async function suggestUsersByDistance(userId, longitude, latitude, maxDistance) 
   return nearby;
 }
 
+async function addFavorite(userId, activityId) {
+  const user = await User.findById(userId);
+  if (!user) throw new NotFoundError('Utilisateur non trouvé');
+  if (!user.favorites) user.favorites = [];
+  if (!user.favorites.includes(activityId)) {
+    user.favorites.push(activityId);
+    await user.save();
+  }
+  return user.favorites;
+}
+
+async function removeFavorite(userId, activityId) {
+  const user = await User.findById(userId);
+  if (!user) throw new NotFoundError('Utilisateur non trouvé');
+  user.favorites = (user.favorites || []).filter(fav => fav.toString() !== activityId.toString());
+  await user.save();
+  return user.favorites;
+}
+
+async function getFavorites(userId) {
+  const user = await User.findById(userId).populate('favorites');
+  if (!user) throw new NotFoundError('Utilisateur non trouvé');
+  return user.favorites || [];
+}
+
 module.exports = { 
   createUser, 
   getUserById, 
@@ -282,4 +307,7 @@ module.exports = {
   searchUsers,
   suggestUsers,
   suggestUsersByDistance,
+  addFavorite,
+  removeFavorite,
+  getFavorites,
 }; 

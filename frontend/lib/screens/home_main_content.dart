@@ -30,6 +30,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
   final ActivityService _activityService = ActivityService();
   List<dynamic> _planning = [];
   bool _loadingPlanning = false;
+  List<String> _favorites = [];
 
   @override
   void initState() {
@@ -38,6 +39,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
     _activitiesFuture.then((data) => setState(() => _allActivities = data));
     _loadUserId();
     _loadPendingRequests();
+    _loadFavorites();
   }
 
   Future<void> _loadUserId() async {
@@ -87,6 +89,26 @@ class _HomeMainContentState extends State<HomeMainContent> {
       _pendingRequests = pending;
       _pendingRequestsCount = pending.length;
     });
+  }
+
+  Future<void> _loadFavorites() async {
+    try {
+      final favs = await UserService.getFavorites();
+      setState(() {
+        _favorites = favs.map((f) => f['_id']?.toString() ?? '').where((id) => id.isNotEmpty).toList();
+      });
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  Future<void> _toggleFavorite(String activityId) async {
+    if (_favorites.contains(activityId)) {
+      await UserService.removeFavorite(activityId);
+    } else {
+      await UserService.addFavorite(activityId);
+    }
+    await _loadFavorites();
   }
 
   void _showPendingRequestsDialog() {
@@ -342,6 +364,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
             _buildPopularEvents(),
             const SizedBox(height: 32),
             _buildMyEventsTab(),
+            const SizedBox(height: 32),
+            _buildFavoritesSection(),
             Padding(
               padding: const EdgeInsets.all(8.0),
               child: ElevatedButton.icon(
@@ -704,6 +728,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
       if (p is Map && p['_id'] != null) return p['_id'] == _userId;
       return false;
     });
+    final activityId = event['_id']?.toString() ?? '';
+    final isFavorite = _favorites.contains(activityId);
     return GestureDetector(
       onTap: () => _showEventDetails(event),
       child: Container(
@@ -773,10 +799,14 @@ class _HomeMainContentState extends State<HomeMainContent> {
                 child: Row(
                   children: [
                     IconButton(
-                      icon: Icon(Icons.favorite_border, color: Colors.white),
-                      onPressed: () {
+                      icon: Icon(
+                        isFavorite ? Icons.favorite : Icons.favorite_border,
+                        color: isFavorite ? Colors.red : Colors.white,
+                      ),
+                      onPressed: () async {
+                        await _toggleFavorite(activityId);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Ajouté aux favoris (mock)'), backgroundColor: Colors.deepPurple),
+                          SnackBar(content: Text(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris'), backgroundColor: Colors.deepPurple),
                         );
                       },
                     ),
@@ -1109,6 +1139,45 @@ class _HomeMainContentState extends State<HomeMainContent> {
           );
         },
       ),
+    );
+  }
+
+  Widget _buildFavoritesSection() {
+    return FutureBuilder<List<dynamic>>(
+      future: UserService.getFavorites(),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator());
+        }
+        if (snapshot.hasError) {
+          return Center(child: Text('Erreur lors du chargement des favoris', style: TextStyle(color: Colors.white70)));
+        }
+        final favorites = snapshot.data ?? [];
+        if (favorites.isEmpty) {
+          return Center(child: Text('Aucun favori pour le moment', style: TextStyle(color: Colors.white70)));
+        }
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20.0),
+              child: Text('Mes favoris', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+            ),
+            SizedBox(height: 12),
+            SizedBox(
+              height: 220,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                itemCount: favorites.length,
+                separatorBuilder: (_, __) => const SizedBox(width: 16),
+                itemBuilder: (context, i) => _eventCard(favorites[i], highlight: false),
+              ),
+            ),
+            SizedBox(height: 32),
+          ],
+        );
+      },
     );
   }
 }

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/friendship_service.dart';
 import '../screens/user_profile_screen.dart'; // Added import for UserProfileScreen
+import '../widgets/planningo_app_bar.dart';
 
 class FriendshipScreen extends StatefulWidget {
   const FriendshipScreen({Key? key}) : super(key: key);
@@ -77,6 +78,7 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
           ),
         ),
         child: Scaffold(
+          appBar: const PlanningoAppBar(title: 'Amis'),
           backgroundColor: Colors.transparent,
           body: Column(
             children: [

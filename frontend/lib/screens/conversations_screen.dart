@@ -6,6 +6,7 @@ import '../services/auth_service.dart';
 import '../config.dart';
 import 'activity_chat_screen.dart';
 import 'dart:ui';
+import '../widgets/planningo_app_bar.dart';
 
 class ConversationsScreen extends StatefulWidget {
   const ConversationsScreen({Key? key}) : super(key: key);
@@ -165,28 +166,8 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: const PlanningoAppBar(title: 'Chat'),
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF6C63FF)),
-          onPressed: () => Navigator.of(context).pop(),
-        ),
-        title: Text(
-          'Conversations',
-          style: TextStyle(
-            color: Color(0xFF6C63FF),
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.refresh, color: Color(0xFF6C63FF)),
-            onPressed: _loadConversations,
-          ),
-        ],
-      ),
       body: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(

@@ -6,6 +6,7 @@ import '../config.dart';
 import 'interest_selection_screen.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
+import '../widgets/planningo_app_bar.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -260,18 +261,9 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final w = weather[now.day % weather.length];
     // ---
     return Scaffold(
+      appBar: const PlanningoAppBar(title: 'Profil'),
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        actions: [
-          IconButton(
-            icon: Icon(isEditing ? Icons.close : Icons.edit, color: Colors.white),
-            onPressed: () => setState(() => isEditing = !isEditing),
-          ),
-        ],
-      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

@@ -54,4 +54,9 @@ router.patch('/me/password', protect, userController.changePassword);
 router.patch('/me/preferences', protect, userController.updatePreferences);
 router.patch('/me/onboarding', protect, userController.markOnboardingComplete);
 
+// Favoris : ajouter, retirer, lister
+router.post('/me/favorites/add', protect, userController.addFavorite);
+router.post('/me/favorites/remove', protect, userController.removeFavorite);
+router.get('/me/favorites', protect, userController.getFavorites);
+
 module.exports = router; 

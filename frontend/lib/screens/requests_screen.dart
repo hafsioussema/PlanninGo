@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
 import '../services/auth_service.dart';
+import '../widgets/planningo_app_bar.dart';
 
 class RequestsScreen extends StatefulWidget {
   const RequestsScreen({Key? key}) : super(key: key);
@@ -46,7 +47,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Mes demandes de participation')),
+      appBar: const PlanningoAppBar(title: 'Demandes'),
       body: FutureBuilder<List<Map<String, dynamic>>>(
         future: _requestsFuture,
         builder: (context, snapshot) {

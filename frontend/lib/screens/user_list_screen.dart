@@ -10,6 +10,7 @@ import '../services/admin_service.dart';
 import '../services/friendship_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:ui';
+import '../widgets/planningo_app_bar.dart';
 
 class UserListScreen extends StatefulWidget {
   @override
@@ -190,24 +191,7 @@ class _UserListScreenState extends State<UserListScreen> {
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: AppBar(
-        backgroundColor: Colors.white.withOpacity(0.10),
-        elevation: 0,
-        title: Text('Découvrir', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
-        actions: [
-          IconButton(
-            icon: Icon(Icons.refresh, color: Colors.white),
-            onPressed: refreshUsers,
-          ),
-          IconButton(
-            icon: Icon(Icons.logout, color: Colors.white),
-            onPressed: () async {
-              await AuthService.logout();
-              if (mounted) Navigator.of(context).pushReplacementNamed('/login');
-            },
-          ),
-        ],
-      ),
+      appBar: const PlanningoAppBar(title: 'Découvrir'),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(

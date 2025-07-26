@@ -340,4 +340,66 @@ class UserService {
       throw Exception('Erreur lors de la récupération des suggestions par distance');
     }
   }
+
+  // Ajouter une activité aux favoris
+  static Future<List<dynamic>> addFavorite(String activityId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.post(
+      Uri.parse('$baseUrl/me/favorites/add'),
+      headers: headers,
+      body: jsonEncode({'activityId': activityId}),
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['favorites'] ?? [];
+    } else {
+      throw Exception('Erreur lors de l\'ajout aux favoris');
+    }
+  }
+
+  // Retirer une activité des favoris
+  static Future<List<dynamic>> removeFavorite(String activityId) async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{'Content-Type': 'application/json'};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.post(
+      Uri.parse('$baseUrl/me/favorites/remove'),
+      headers: headers,
+      body: jsonEncode({'activityId': activityId}),
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['favorites'] ?? [];
+    } else {
+      throw Exception('Erreur lors du retrait des favoris');
+    }
+  }
+
+  // Récupérer la liste des favoris
+  static Future<List<dynamic>> getFavorites() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.get(
+      Uri.parse('$baseUrl/me/favorites'),
+      headers: headers,
+    );
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      return data['favorites'] ?? [];
+    } else {
+      throw Exception('Erreur lors de la récupération des favoris');
+    }
+  }
 }

@@ -6,6 +6,7 @@ import '../config.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'event_details_screen.dart';
 import 'dart:ui';
+import '../widgets/planningo_app_bar.dart';
 
 class MyEventsScreen extends StatefulWidget {
   final String userId; // À passer lors de la navigation
@@ -114,85 +115,8 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
       ),
       child: SafeArea(
         child: Scaffold(
+          appBar: const PlanningoAppBar(title: 'Mes événements'),
           backgroundColor: Colors.transparent,
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(140),
-            child: Container(
-              decoration: BoxDecoration(
-                color: Color(0xFF2E2B5F),
-                borderRadius: BorderRadius.vertical(bottom: Radius.circular(24)),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black12,
-                    blurRadius: 12,
-                    offset: Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Center(
-                              child: Text(
-                                'My events',
-                                style: TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 28,
-                                  fontWeight: FontWeight.bold,
-                                  letterSpacing: 1.2,
-                                ),
-                              ),
-                            ),
-                          ),
-                          ElevatedButton.icon(
-                            onPressed: _goToCreateEvent,
-                            icon: Icon(Icons.add, color: Colors.white, size: 20),
-                            label: Text('Add new', style: TextStyle(color: Colors.white, fontWeight: FontWeight.w600)),
-                            style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF6C63FF),
-                              elevation: 4,
-                              padding: EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                              shadowColor: Color(0xFF6C63FF).withOpacity(0.3),
-                            ),
-                          ),
-                        ],
-                      ),
-                      SizedBox(height: 16),
-                      Container(
-                        height: 44,
-                        decoration: BoxDecoration(
-                          color: Color(0xFF2E2B5F),
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                        child: TabBar(
-                          controller: _tabController,
-                          indicator: BoxDecoration(
-                            color: Color(0xFF6C63FF),
-                            borderRadius: BorderRadius.circular(16),
-                          ),
-                          labelColor: Colors.white,
-                          unselectedLabelColor: Colors.white70,
-                          labelStyle: TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                          tabs: [
-                            Tab(text: 'My events'),
-                            Tab(text: 'Upcoming'),
-                            Tab(text: 'Joined'),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ),
           body: TabBarView(
             controller: _tabController,
             children: [
