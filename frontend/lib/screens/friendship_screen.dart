@@ -66,58 +66,99 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text('Amis & Invitations')),
-      body: loading
-          ? Center(child: CircularProgressIndicator())
-          : error != null
-              ? Center(child: Text(error!))
-              : RefreshIndicator(
-                  onRefresh: _loadData,
-                  child: ListView(
-                    padding: EdgeInsets.all(16),
-                    children: [
-                      Text('Mes amis', style: TextStyle(fontWeight: FontWeight.bold)),
-                      ...friends.map((f) => GestureDetector(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => UserProfileScreen(
-                                userId: f['_id'],
-                                userName: f['name'] ?? 'Utilisateur',
-                              ),
-                            ),
-                          );
-                        },
-                        child: UserCard(user: f, commonPrefs: f['preferences']?.length ?? 0, state: 'friend'),
-                      )),
-                      SizedBox(height: 24),
-                      Text('Invitations reçues', style: TextStyle(fontWeight: FontWeight.bold)),
-                      ...received.map((r) => UserCard(
-                        user: r['from'],
-                        commonPrefs: r['from']['preferences']?.length ?? 0,
-                        state: 'received',
-                        onAccept: () => _respond(r['_id'], 'accepted'),
-                        onReject: () => _respond(r['_id'], 'rejected'),
-                      )),
-                      SizedBox(height: 24),
-                      Text('Invitations envoyées', style: TextStyle(fontWeight: FontWeight.bold)),
-                      ...sent.map((s) => GestureDetector(
-                        onTap: () {
-                          Navigator.of(context).push(
-                            MaterialPageRoute(
-                              builder: (_) => UserProfileScreen(
-                                userId: s['to']['_id'],
-                                userName: s['to']['name'] ?? 'Utilisateur',
-                              ),
-                            ),
-                          );
-                        },
-                        child: UserCard(user: s['to'], commonPrefs: s['to']['preferences']?.length ?? 0, state: 'sent'),
-                      )),
-                    ],
+    return DefaultTabController(
+      length: 3,
+      child: Container(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            colors: [Color(0xFF6C63FF), Color(0xFF8F94FB)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+        ),
+        child: Scaffold(
+          backgroundColor: Colors.transparent,
+          body: Column(
+            children: [
+              // Header arrondi avec TabBar
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.deepPurple.shade700,
+                  borderRadius: BorderRadius.only(
+                    bottomLeft: Radius.circular(32),
+                    bottomRight: Radius.circular(32),
                   ),
                 ),
+                padding: EdgeInsets.fromLTRB(24, 48, 24, 0),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Text('Amis & Invitations', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white)),
+                        Icon(Icons.group, color: Colors.white, size: 32),
+                      ],
+                    ),
+                    SizedBox(height: 16),
+                    TabBar(
+                      indicator: BoxDecoration(
+                        color: Colors.deepPurple,
+                        borderRadius: BorderRadius.circular(16),
+                      ),
+                      labelColor: Colors.white,
+                      unselectedLabelColor: Colors.white70,
+                      tabs: [
+                        Tab(text: 'Mes amis'),
+                        Tab(text: 'Reçues'),
+                        Tab(text: 'Envoyées'),
+                      ],
+                    ),
+                  ],
+                ),
+              ),
+              Expanded(
+                child: TabBarView(
+                  children: [
+                    // Onglet Mes amis
+                    ListView.builder(
+                      padding: EdgeInsets.all(16),
+                      itemCount: friends.length,
+                      itemBuilder: (context, i) => UserCard(
+                        user: friends[i],
+                        commonPrefs: friends[i]['preferences']?.length ?? 0,
+                        state: 'friend',
+                      ),
+                    ),
+                    // Onglet Invitations reçues
+                    ListView.builder(
+                      padding: EdgeInsets.all(16),
+                      itemCount: received.length,
+                      itemBuilder: (context, i) => UserCard(
+                        user: received[i]['from'],
+                        commonPrefs: received[i]['from']['preferences']?.length ?? 0,
+                        state: 'received',
+                        onAccept: () => _respond(received[i]['_id'], 'accepted'),
+                        onReject: () => _respond(received[i]['_id'], 'rejected'),
+                      ),
+                    ),
+                    // Onglet Invitations envoyées
+                    ListView.builder(
+                      padding: EdgeInsets.all(16),
+                      itemCount: sent.length,
+                      itemBuilder: (context, i) => UserCard(
+                        user: sent[i]['to'],
+                        commonPrefs: sent[i]['to']['preferences']?.length ?? 0,
+                        state: 'sent',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
     );
   }
 }
