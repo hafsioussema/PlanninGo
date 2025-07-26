@@ -8,6 +8,8 @@ import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/admin_service.dart';
 import '../services/friendship_service.dart';
+import 'package:geolocator/geolocator.dart';
+import 'dart:ui';
 
 class UserListScreen extends StatefulWidget {
   @override
@@ -22,6 +24,7 @@ class _UserListScreenState extends State<UserListScreen> {
   List<dynamic> searchResults = [];
   bool searching = false;
   TextEditingController searchController = TextEditingController();
+  double _distanceKm = 10; // distance par défaut en km
 
   @override
   void initState() {
@@ -43,7 +46,27 @@ class _UserListScreenState extends State<UserListScreen> {
   Future<List<dynamic>> _fetchSuggestions() async {
     try {
       final token = await AuthService.getToken();
-      return await UserService.getSuggestions(token);
+      if (token == null) return [];
+      // Essayer d'obtenir la position actuelle
+      Position? position;
+      try {
+        bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+        LocationPermission permission = await Geolocator.checkPermission();
+        if (permission == LocationPermission.denied) {
+          permission = await Geolocator.requestPermission();
+        }
+        if (serviceEnabled &&
+            (permission == LocationPermission.always || permission == LocationPermission.whileInUse)) {
+          position = await Geolocator.getCurrentPosition();
+        }
+      } catch (_) {}
+      if (position != null) {
+        // Utilise la distance choisie par l'utilisateur
+        return await UserService.getSuggestionsByDistance(token, position.longitude, position.latitude, (_distanceKm * 1000).round());
+      } else {
+        // fallback classique
+        return await UserService.getSuggestions(token);
+      }
     } catch (e) {
       return [];
     }
@@ -227,6 +250,30 @@ class _UserListScreenState extends State<UserListScreen> {
             else ...[
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: Row(
+                  children: [
+                    Text('Distance :', style: TextStyle(color: Colors.white)),
+                    Expanded(
+                      child: Slider(
+                        value: _distanceKm,
+                        min: 1,
+                        max: 50,
+                        divisions: 49,
+                        label: ' ${_distanceKm.round()} km',
+                        onChanged: (value) {
+                          setState(() {
+                            _distanceKm = value;
+                            suggestions = _fetchSuggestions();
+                          });
+                        },
+                      ),
+                    ),
+                    Text('${_distanceKm.round()} km', style: TextStyle(color: Colors.white)),
+                  ],
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Align(
                   alignment: Alignment.centerLeft,
                   child: Text('Suggestions pour vous', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
@@ -252,7 +299,7 @@ class _UserListScreenState extends State<UserListScreen> {
                     final sent = friendshipData['sent'];
                     final received = friendshipData['received'];
                     return SizedBox(
-                      height: 120,
+                      height: 160, // augmenté pour éviter l'overflow
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: users.where((user) => _shouldShowUser(user, myId, friends, sent, received)).map<Widget>((user) {
@@ -279,6 +326,7 @@ class _UserListScreenState extends State<UserListScreen> {
                                   );
                                 }
                               },
+                              distance: user['distance'],
                             ),
                           );
                         }).toList(),
@@ -425,72 +473,93 @@ class _CreateAdminDialogState extends State<CreateAdminDialog> {
 class UserCard extends StatelessWidget {
   final dynamic user;
   final int commonPrefs;
-  final String state; // 'add', 'friend', 'sent', 'received'
+  final String state;
   final VoidCallback? onAdd;
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
-  const UserCard({required this.user, required this.commonPrefs, required this.state, this.onAdd, this.onAccept, this.onReject, Key? key}) : super(key: key);
+  final num? distance;
+  const UserCard({required this.user, required this.commonPrefs, required this.state, this.onAdd, this.onAccept, this.onReject, this.distance, Key? key}) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      color: Colors.white.withOpacity(0.18),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
-        child: Row(
-          children: [
-            user['photo'] != null && user['photo'].toString().isNotEmpty
-                ? CircleAvatar(backgroundImage: NetworkImage(user['photo']), radius: 28)
-                : CircleAvatar(backgroundColor: Colors.deepPurple, child: Icon(Icons.person, color: Colors.white), radius: 28),
-            SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(user['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple, fontSize: 16)),
-                  Text(user['email'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                  if (commonPrefs > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4.0),
-                      child: Wrap(
-                        spacing: 4,
+      elevation: 6,
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
+      margin: EdgeInsets.symmetric(vertical: 8, horizontal: 8),
+      color: Colors.white.withOpacity(0.85), // Opacité augmentée pour plus de contraste
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(18),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            height: 80,
+            padding: EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                CircleAvatar(
+                  radius: 26,
+                  backgroundColor: Colors.grey.shade200,
+                  backgroundImage: user['photo'] != null && user['photo'].toString().isNotEmpty
+                      ? NetworkImage(user['photo'])
+                      : null,
+                  child: user['photo'] == null || user['photo'].toString().isEmpty
+                      ? Icon(Icons.person, color: Colors.deepPurple, size: 26)
+                      : null,
+                ),
+                SizedBox(width: 14),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      Text(
+                        user['name'] ?? '',
+                        style: TextStyle(fontWeight: FontWeight.bold, color: Colors.black87, fontSize: 15),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      Row(
                         children: [
-                          Chip(
-                            label: Text('$commonPrefs centre(s) d\'intérêt commun(s)', style: TextStyle(fontSize: 11)),
-                            backgroundColor: Colors.deepPurple.shade50,
-                            labelStyle: TextStyle(color: Colors.deepPurple),
-                          ),
+                          if (distance != null)
+                            Text(
+                              '${(distance! / 1000).toStringAsFixed(1)} km',
+                              style: TextStyle(fontSize: 12, color: Colors.black87),
+                            ),
+                          if (distance != null && commonPrefs > 0)
+                            Text(' • ', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
+                          if (commonPrefs > 0)
+                            Text(
+                              '$commonPrefs centre(s) d\'intérêt',
+                              style: TextStyle(fontSize: 12, color: Colors.blue[700]),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
                         ],
                       ),
-                    ),
-                ],
-              ),
-            ),
-            if (state == 'add')
-              ElevatedButton.icon(
-                icon: Icon(Icons.person_add, size: 18),
-                label: Text('Ajouter', style: TextStyle(fontSize: 13)),
-                style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepPurple,
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+                    ],
+                  ),
                 ),
-                onPressed: onAdd,
-              ),
-            if (state == 'friend')
-              Chip(label: Text('Déjà ami'), backgroundColor: Colors.green.shade100, labelStyle: TextStyle(color: Colors.green.shade800)),
-            if (state == 'sent')
-              Chip(label: Text('Invitation envoyée'), backgroundColor: Colors.orange.shade100, labelStyle: TextStyle(color: Colors.orange.shade800)),
-            if (state == 'received')
-              Row(
-                children: [
-                  IconButton(icon: Icon(Icons.check, color: Colors.green), onPressed: onAccept),
-                  IconButton(icon: Icon(Icons.close, color: Colors.red), onPressed: onReject),
-                ],
-              ),
-          ],
+                if (state == 'add')
+                  IconButton(
+                    icon: Icon(Icons.person_add, color: Colors.deepPurple, size: 28),
+                    onPressed: onAdd,
+                    tooltip: 'Ajouter',
+                    splashRadius: 24,
+                  ),
+                if (state == 'friend')
+                  Chip(label: Text('Ami'), backgroundColor: Colors.green.shade50, labelStyle: TextStyle(color: Colors.green.shade800)),
+                if (state == 'sent')
+                  Chip(label: Text('Invitation envoyée'), backgroundColor: Colors.orange.shade50, labelStyle: TextStyle(color: Colors.orange.shade800)),
+                if (state == 'received')
+                  Row(
+                    children: [
+                      IconButton(icon: Icon(Icons.check, color: Colors.green), onPressed: onAccept),
+                      IconButton(icon: Icon(Icons.close, color: Colors.red), onPressed: onReject),
+                    ],
+                  ),
+              ],
+            ),
+          ),
         ),
       ),
     );

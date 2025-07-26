@@ -6,6 +6,7 @@ const NotFoundError = require('../errors/NotFoundError');
 const BadRequestError = require('../errors/BadRequestError');
 const DataInvalidError = require('../errors/DataInvalidError');
 const crypto = require('crypto');
+const { getUsersNear } = require('./location.service');
 
 async function createUser({ name, email, password, location, preferences, availability }) {
   // Vérifie le format de l'email
@@ -236,6 +237,38 @@ async function suggestUsers(userId) {
   }).select('name email photo preferences role');
 }
 
+async function suggestUsersByDistance(userId, longitude, latitude, maxDistance) {
+  const me = await User.findById(userId).select('preferences');
+  if (!me || !me.preferences || me.preferences.length === 0) return [];
+  // Utilisateurs proches avec distance
+  const nearby = await User.aggregate([
+    {
+      $geoNear: {
+        near: { type: 'Point', coordinates: [longitude, latitude] },
+        distanceField: 'distance',
+        maxDistance: maxDistance,
+        spherical: true,
+        query: {
+          _id: { $ne: userId },
+          preferences: { $in: me.preferences }
+        }
+      }
+    },
+    {
+      $project: {
+        _id: 1,
+        name: 1,
+        email: 1,
+        photo: 1,
+        preferences: 1,
+        role: 1,
+        distance: 1
+      }
+    }
+  ]);
+  return nearby;
+}
+
 module.exports = { 
   createUser, 
   getUserById, 
@@ -248,4 +281,5 @@ module.exports = {
   getUserStats,
   searchUsers,
   suggestUsers,
+  suggestUsersByDistance,
 }; 

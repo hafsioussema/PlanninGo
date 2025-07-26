@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/friendship_service.dart';
+import '../screens/user_profile_screen.dart'; // Added import for UserProfileScreen
 
 class FriendshipScreen extends StatefulWidget {
   const FriendshipScreen({Key? key}) : super(key: key);
@@ -77,7 +78,19 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
                     padding: EdgeInsets.all(16),
                     children: [
                       Text('Mes amis', style: TextStyle(fontWeight: FontWeight.bold)),
-                      ...friends.map((f) => UserCard(user: f, commonPrefs: f['preferences']?.length ?? 0, state: 'friend')),
+                      ...friends.map((f) => GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => UserProfileScreen(
+                                userId: f['_id'],
+                                userName: f['name'] ?? 'Utilisateur',
+                              ),
+                            ),
+                          );
+                        },
+                        child: UserCard(user: f, commonPrefs: f['preferences']?.length ?? 0, state: 'friend'),
+                      )),
                       SizedBox(height: 24),
                       Text('Invitations reçues', style: TextStyle(fontWeight: FontWeight.bold)),
                       ...received.map((r) => UserCard(
@@ -89,7 +102,19 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
                       )),
                       SizedBox(height: 24),
                       Text('Invitations envoyées', style: TextStyle(fontWeight: FontWeight.bold)),
-                      ...sent.map((s) => UserCard(user: s['to'], commonPrefs: s['to']['preferences']?.length ?? 0, state: 'sent')),
+                      ...sent.map((s) => GestureDetector(
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => UserProfileScreen(
+                                userId: s['to']['_id'],
+                                userName: s['to']['name'] ?? 'Utilisateur',
+                              ),
+                            ),
+                          );
+                        },
+                        child: UserCard(user: s['to'], commonPrefs: s['to']['preferences']?.length ?? 0, state: 'sent'),
+                      )),
                     ],
                   ),
                 ),

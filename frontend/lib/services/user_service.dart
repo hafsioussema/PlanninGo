@@ -328,4 +328,16 @@ class UserService {
       throw Exception('Erreur lors de la recherche d\'utilisateurs');
     }
   }
+
+  static Future<List<dynamic>> getSuggestionsByDistance(String token, double longitude, double latitude, int maxDistance) async {
+    final response = await http.get(
+      Uri.parse('$baseUrl/suggestions?longitude=$longitude&latitude=$latitude&maxDistance=$maxDistance'),
+      headers: {'Authorization': 'Bearer $token'},
+    );
+    if (response.statusCode == 200) {
+      return jsonDecode(response.body);
+    } else {
+      throw Exception('Erreur lors de la récupération des suggestions par distance');
+    }
+  }
 }

@@ -260,6 +260,17 @@ exports.searchUsers = catchAsync(async (req, res, next) => {
 
 exports.suggestUsers = catchAsync(async (req, res, next) => {
   const userId = req.user._id;
+  const { longitude, latitude, maxDistance } = req.query;
+  if (longitude && latitude && maxDistance) {
+    const users = await userService.suggestUsersByDistance(
+      userId,
+      parseFloat(longitude),
+      parseFloat(latitude),
+      parseInt(maxDistance)
+    );
+    return res.json(users);
+  }
+  // fallback : suggestions classiques
   const users = await userService.suggestUsers(userId);
   res.json(users);
 }); 
