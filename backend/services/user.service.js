@@ -121,7 +121,7 @@ async function getAllUsers(options = {}) {
   const users = await User.find(filter)
     .populate('preferences')
     .populate('availability')
-    .select('name email photo preferences role')
+    .select('name email photo preferences role location')
     .sort(sort)
     .skip(skip)
     .limit(Number(limit));

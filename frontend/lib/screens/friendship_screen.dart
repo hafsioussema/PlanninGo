@@ -70,102 +70,241 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
     return DefaultTabController(
       length: 3,
       child: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF6C63FF), Color(0xFF8F94FB)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
+            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
           ),
         ),
         child: Scaffold(
-          appBar: const PlanningoAppBar(title: 'Amis'),
+          appBar: const PlanningoAppBar(title: 'Amis & Invitations'),
           backgroundColor: Colors.transparent,
-          body: Column(
-            children: [
-              // Header arrondi avec TabBar
-              Container(
-                decoration: BoxDecoration(
-                  color: Colors.deepPurple.shade700,
-                  borderRadius: BorderRadius.only(
-                    bottomLeft: Radius.circular(32),
-                    bottomRight: Radius.circular(32),
+          body: loading
+              ? Center(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      CircularProgressIndicator(
+                        valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                        strokeWidth: 3,
+                      ),
+                      SizedBox(height: 16),
+                      Text(
+                        'Chargement de vos amis...',
+                        style: TextStyle(color: Colors.white70, fontSize: 16),
+                      ),
+                    ],
                   ),
-                ),
-                padding: EdgeInsets.fromLTRB(24, 48, 24, 0),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                )
+              : error != null
+                  ? Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.error_outline, size: 64, color: Colors.white70),
+                          SizedBox(height: 16),
+                          Text(
+                            'Erreur de chargement',
+                            style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold),
+                          ),
+                          SizedBox(height: 8),
+                          Text(
+                            error!,
+                            style: TextStyle(color: Colors.white70, fontSize: 14),
+                            textAlign: TextAlign.center,
+                          ),
+                          SizedBox(height: 16),
+                          ElevatedButton.icon(
+                            onPressed: _loadData,
+                            icon: Icon(Icons.refresh),
+                            label: Text('Réessayer'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: Colors.white,
+                              foregroundColor: Color(0xFF6C63FF),
+                            ),
+                          ),
+                        ],
+                      ),
+                    )
+                  : Column(
                       children: [
-                        Text('Amis & Invitations', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white)),
-                        Icon(Icons.group, color: Colors.white, size: 32),
+                        // Header avec statistiques
+                        Container(
+                          margin: EdgeInsets.all(16),
+                          padding: EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.15),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(
+                              color: Colors.white.withOpacity(0.2),
+                              width: 1,
+                            ),
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.spaceAround,
+                            children: [
+                              _buildStatCard('Amis', friends.length, Icons.people, Colors.green),
+                              Container(width: 1, height: 40, color: Colors.white.withOpacity(0.3)),
+                              _buildStatCard('Reçues', received.length, Icons.inbox, Colors.blue),
+                              Container(width: 1, height: 40, color: Colors.white.withOpacity(0.3)),
+                              _buildStatCard('Envoyées', sent.length, Icons.send, Colors.orange),
+                            ],
+                          ),
+                        ),
+                        // TabBar moderne
+                        Container(
+                          margin: EdgeInsets.symmetric(horizontal: 16),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          child: TabBar(
+                            indicator: BoxDecoration(
+                              color: Colors.white.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            labelColor: Colors.white,
+                            unselectedLabelColor: Colors.white70,
+                            labelStyle: TextStyle(fontWeight: FontWeight.bold),
+                            unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
+                            tabs: [
+                              Tab(text: 'Mes amis (${friends.length})'),
+                              Tab(text: 'Reçues (${received.length})'),
+                              Tab(text: 'Envoyées (${sent.length})'),
+                            ],
+                          ),
+                        ),
+                        SizedBox(height: 16),
+                        Expanded(
+                          child: TabBarView(
+                            children: [
+                              // Onglet Mes amis
+                              friends.isEmpty
+                                  ? _buildEmptyState(
+                                      'Aucun ami pour le moment',
+                                      'Commencez à explorer et à envoyer des invitations pour vous faire de nouveaux amis !',
+                                      Icons.people_outline,
+                                    )
+                                  : ListView.builder(
+                                      padding: EdgeInsets.all(16),
+                                      itemCount: friends.length,
+                                      itemBuilder: (context, i) => UserCard(
+                                        user: friends[i],
+                                        commonPrefs: _commonPrefs(friends[i]),
+                                        state: 'friend',
+                                      ),
+                                    ),
+                              // Onglet Invitations reçues
+                              received.isEmpty
+                                  ? _buildEmptyState(
+                                      'Aucune invitation reçue',
+                                      'Vous n\'avez pas encore reçu d\'invitations d\'amitié.',
+                                      Icons.inbox_outlined,
+                                    )
+                                  : ListView.builder(
+                                      padding: EdgeInsets.all(16),
+                                      itemCount: received.length,
+                                      itemBuilder: (context, i) => UserCard(
+                                        user: received[i]['from'],
+                                        commonPrefs: received[i]['from']['preferences']?.length ?? 0,
+                                        state: 'received',
+                                        onAccept: () => _respond(received[i]['_id'], 'accepted'),
+                                        onReject: () => _respond(received[i]['_id'], 'rejected'),
+                                      ),
+                                    ),
+                              // Onglet Invitations envoyées
+                              sent.isEmpty
+                                  ? _buildEmptyState(
+                                      'Aucune invitation envoyée',
+                                      'Explorez la section Découvrir pour trouver de nouveaux amis et envoyer des invitations.',
+                                      Icons.send_outlined,
+                                    )
+                                  : ListView.builder(
+                                      padding: EdgeInsets.all(16),
+                                      itemCount: sent.length,
+                                      itemBuilder: (context, i) => UserCard(
+                                        user: sent[i]['to'],
+                                        commonPrefs: sent[i]['to']['preferences']?.length ?? 0,
+                                        state: 'sent',
+                                      ),
+                                    ),
+                            ],
+                          ),
+                        ),
                       ],
                     ),
-                    SizedBox(height: 16),
-                    TabBar(
-                      indicator: BoxDecoration(
-                        color: Colors.deepPurple,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      labelColor: Colors.white,
-                      unselectedLabelColor: Colors.white70,
-                      tabs: [
-                        Tab(text: 'Mes amis'),
-                        Tab(text: 'Reçues'),
-                        Tab(text: 'Envoyées'),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-              Expanded(
-                child: TabBarView(
-                  children: [
-                    // Onglet Mes amis
-                    ListView.builder(
-                      padding: EdgeInsets.all(16),
-                      itemCount: friends.length,
-                      itemBuilder: (context, i) => UserCard(
-                        user: friends[i],
-                        commonPrefs: friends[i]['preferences']?.length ?? 0,
-                        state: 'friend',
-                      ),
-                    ),
-                    // Onglet Invitations reçues
-                    ListView.builder(
-                      padding: EdgeInsets.all(16),
-                      itemCount: received.length,
-                      itemBuilder: (context, i) => UserCard(
-                        user: received[i]['from'],
-                        commonPrefs: received[i]['from']['preferences']?.length ?? 0,
-                        state: 'received',
-                        onAccept: () => _respond(received[i]['_id'], 'accepted'),
-                        onReject: () => _respond(received[i]['_id'], 'rejected'),
-                      ),
-                    ),
-                    // Onglet Invitations envoyées
-                    ListView.builder(
-                      padding: EdgeInsets.all(16),
-                      itemCount: sent.length,
-                      itemBuilder: (context, i) => UserCard(
-                        user: sent[i]['to'],
-                        commonPrefs: sent[i]['to']['preferences']?.length ?? 0,
-                        state: 'sent',
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildStatCard(String label, int count, IconData icon, Color color) {
+    return Column(
+      children: [
+        Container(
+          padding: EdgeInsets.all(8),
+          decoration: BoxDecoration(
+            color: color.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(12),
           ),
+          child: Icon(icon, color: color, size: 24),
+        ),
+        SizedBox(height: 8),
+        Text(
+          count.toString(),
+          style: TextStyle(
+            color: Colors.white,
+            fontSize: 20,
+            fontWeight: FontWeight.bold,
+          ),
+        ),
+        Text(
+          label,
+          style: TextStyle(
+            color: Colors.white70,
+            fontSize: 12,
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildEmptyState(String title, String subtitle, IconData icon) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(32),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Icon(icon, size: 80, color: Colors.white24),
+            SizedBox(height: 24),
+            Text(
+              title,
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 20,
+                fontWeight: FontWeight.bold,
+              ),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 12),
+            Text(
+              subtitle,
+              style: TextStyle(
+                color: Colors.white70,
+                fontSize: 16,
+              ),
+              textAlign: TextAlign.center,
+            ),
+          ],
         ),
       ),
     );
   }
 }
 
-// Widget UserCard moderne (à placer après la classe _FriendshipScreenState)
+// Widget UserCard moderne
 class UserCard extends StatelessWidget {
   final dynamic user;
   final int commonPrefs;
@@ -176,55 +315,232 @@ class UserCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Card(
-      color: Colors.white.withOpacity(0.18),
-      elevation: 4,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      decoration: BoxDecoration(
+        color: Colors.white.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(
+          color: Colors.white.withOpacity(0.2),
+          width: 1,
+        ),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withOpacity(0.1),
+            blurRadius: 8,
+            offset: const Offset(0, 4),
+          ),
+        ],
+      ),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 12),
+        padding: const EdgeInsets.all(16),
         child: Row(
           children: [
-            user['photo'] != null && user['photo'].toString().isNotEmpty
-                ? CircleAvatar(backgroundImage: NetworkImage(user['photo']), radius: 28)
-                : CircleAvatar(backgroundColor: Colors.deepPurple, child: Icon(Icons.person, color: Colors.white), radius: 28),
-            SizedBox(width: 16),
+            // Avatar avec indicateur en ligne
+            Stack(
+              children: [
+                Container(
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(30),
+                    border: Border.all(
+                      color: _getStateColor().withOpacity(0.5),
+                      width: 2,
+                    ),
+                  ),
+                  child: user['photo'] != null && user['photo'].toString().isNotEmpty
+                      ? CircleAvatar(
+                          backgroundImage: NetworkImage(user['photo']),
+                          radius: 28,
+                          backgroundColor: Colors.grey[300],
+                        )
+                      : CircleAvatar(
+                          backgroundColor: Color(0xFF6C63FF),
+                          radius: 28,
+                          child: Text(
+                            (user['name'] ?? 'U').substring(0, 1).toUpperCase(),
+                            style: TextStyle(
+                              color: Colors.white,
+                              fontSize: 20,
+                              fontWeight: FontWeight.bold,
+                            ),
+                          ),
+                        ),
+                ),
+                if (state == 'friend')
+                  Positioned(
+                    bottom: 0,
+                    right: 0,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: BoxDecoration(
+                        color: Colors.green,
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(color: Colors.white, width: 2),
+                      ),
+                      child: Icon(Icons.check, color: Colors.white, size: 10),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(width: 16),
+            // Informations utilisateur
             Expanded(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(user['name'] ?? '', style: TextStyle(fontWeight: FontWeight.bold, color: Colors.deepPurple, fontSize: 16)),
-                  Text(user['email'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                  Text(
+                    user['name'] ?? 'Utilisateur sans nom',
+                    style: const TextStyle(
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      fontSize: 16,
+                    ),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(
+                    user['email'] ?? '',
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 13,
+                    ),
+                  ),
                   if (commonPrefs > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 4.0),
-                      child: Wrap(
-                        spacing: 4,
-                        children: [
-                          Chip(
-                            label: Text('$commonPrefs centre(s) d\'intérêt commun(s)', style: TextStyle(fontSize: 11)),
-                            backgroundColor: Colors.deepPurple.shade50,
-                            labelStyle: TextStyle(color: Colors.deepPurple),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 8),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          decoration: BoxDecoration(
+                            color: Colors.blue.withOpacity(0.2),
+                            borderRadius: BorderRadius.circular(12),
                           ),
-                        ],
-                      ),
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.favorite, color: Colors.blue, size: 14),
+                              const SizedBox(width: 4),
+                              Text(
+                                '$commonPrefs intérêt${commonPrefs > 1 ? 's' : ''} commun${commonPrefs > 1 ? 's' : ''}',
+                                style: const TextStyle(
+                                  color: Colors.blue,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.bold,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
                     ),
                 ],
               ),
             ),
-            if (state == 'friend')
-              Chip(label: Text('Ami'), backgroundColor: Colors.green.shade100, labelStyle: TextStyle(color: Colors.green.shade800)),
-            if (state == 'sent')
-              Chip(label: Text('Invitation envoyée'), backgroundColor: Colors.orange.shade100, labelStyle: TextStyle(color: Colors.orange.shade800)),
-            if (state == 'received')
-              Row(
-                children: [
-                  IconButton(icon: Icon(Icons.check, color: Colors.green), onPressed: onAccept),
-                  IconButton(icon: Icon(Icons.close, color: Colors.red), onPressed: onReject),
-                ],
-              ),
+            // Actions selon l'état
+            _buildActionWidget(),
           ],
         ),
       ),
     );
+  }
+
+  Color _getStateColor() {
+    switch (state) {
+      case 'friend':
+        return Colors.green;
+      case 'received':
+        return Colors.blue;
+      case 'sent':
+        return Colors.orange;
+      default:
+        return Colors.grey;
+    }
+  }
+
+  Widget _buildActionWidget() {
+    switch (state) {
+      case 'friend':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.green.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.people, color: Colors.green, size: 16),
+              const SizedBox(width: 4),
+              Text(
+                'Ami',
+                style: TextStyle(
+                  color: Colors.green,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        );
+      case 'sent':
+        return Container(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          decoration: BoxDecoration(
+            color: Colors.orange.withOpacity(0.2),
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.schedule, color: Colors.orange, size: 16),
+              const SizedBox(width: 4),
+              Text(
+                'Envoyée',
+                style: TextStyle(
+                  color: Colors.orange,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ],
+          ),
+        );
+      case 'received':
+        return Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.green.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: IconButton(
+                icon: Icon(Icons.check, color: Colors.green, size: 20),
+                onPressed: onAccept,
+                tooltip: 'Accepter',
+                padding: EdgeInsets.all(8),
+                constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Container(
+              decoration: BoxDecoration(
+                color: Colors.red.withOpacity(0.2),
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: IconButton(
+                icon: Icon(Icons.close, color: Colors.red, size: 20),
+                onPressed: onReject,
+                tooltip: 'Refuser',
+                padding: EdgeInsets.all(8),
+                constraints: BoxConstraints(minWidth: 36, minHeight: 36),
+              ),
+            ),
+          ],
+        );
+      default:
+        return const SizedBox.shrink();
+    }
   }
 } 

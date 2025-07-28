@@ -1,4 +1,5 @@
 import 'dart:convert';
+import '../models/user.dart';
 import 'dart:io';
 import 'package:http/http.dart' as http;
 import 'package:flutter/foundation.dart';
@@ -9,21 +10,22 @@ final String baseUrl = AppConfig.apiBaseUrl + '/api/users';
 
 class UserService {
   // GET all users
-  static Future<List<dynamic>> getUsers() async {
-    final prefs = await SharedPreferences.getInstance();
-    final token = prefs.getString('auth_token');
-    final headers = <String, String>{};
-    if (token != null) {
-      headers['Authorization'] = 'Bearer $token';
-    }
-    final response = await http.get(Uri.parse(baseUrl), headers: headers);
-    if (response.statusCode == 200) {
-      final data = jsonDecode(response.body);
-      return data['users'] ?? [];
-    } else {
-      throw Exception('Erreur lors de la récupération des utilisateurs');
-    }
+  static Future<List<User>> getUsers() async {
+  final prefs = await SharedPreferences.getInstance();
+  final token = prefs.getString('auth_token');
+  final headers = <String, String>{};
+  if (token != null) {
+    headers['Authorization'] = 'Bearer $token';
   }
+  final response = await http.get(Uri.parse(baseUrl), headers: headers);
+  if (response.statusCode == 200) {
+    final data = jsonDecode(response.body);
+    final List usersRaw = data['users'] ?? [];
+    return usersRaw.map((u) => User.fromJson(u)).toList();
+  } else {
+    throw Exception('Erreur lors de la récupération des utilisateurs');
+  }
+}
 
   // POST create user
   static Future<dynamic> createUser(Map<String, dynamic> user) async {

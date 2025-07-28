@@ -17,6 +17,8 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
+  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
+  Offset _menuButtonPosition = Offset(20, 20); // Position initiale du bouton menu
 
   Future<String?> getUserId() async {
     final user = await AuthService.getUser();
@@ -70,52 +72,7 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: PreferredSize(
-        preferredSize: Size.fromHeight(56),
-        child: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-            ),
-            borderRadius: BorderRadius.vertical(
-              bottom: Radius.circular(24),
-            ),
-            boxShadow: [
-              BoxShadow(
-                color: Colors.black12,
-                blurRadius: 8,
-                offset: Offset(0, 4),
-              ),
-            ],
-          ),
-          child: AppBar(
-            backgroundColor: Colors.transparent,
-            elevation: 0,
-            title: Text(
-              'Planningo',
-              style: TextStyle(
-                color: Colors.white,
-                fontWeight: FontWeight.bold,
-                fontSize: 22,
-              ),
-            ),
-            iconTheme: IconThemeData(color: Colors.white),
-            centerTitle: false,
-            automaticallyImplyLeading: true,
-            flexibleSpace: Container(
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
+      key: _scaffoldKey,
       drawer: Drawer(
         child: ListView(
           padding: EdgeInsets.zero,
@@ -146,8 +103,8 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () { setState(() { _selectedIndex = 0; }); Navigator.pop(context); },
             ),
             ListTile(
-              leading: Icon(Icons.groups),
-              title: Text('Groupes'),
+              leading: Icon(Icons.explore),
+              title: Text('Découvrir'),
               selected: _selectedIndex == 1,
               onTap: () { setState(() { _selectedIndex = 1; }); Navigator.pop(context); },
             ),
@@ -181,10 +138,150 @@ class _HomeScreenState extends State<HomeScreen> {
               selected: _selectedIndex == 6,
               onTap: () { setState(() { _selectedIndex = 6; }); Navigator.pop(context); },
             ),
+            Divider(),
+            ListTile(
+              leading: Icon(Icons.logout, color: Colors.red),
+              title: Text('Déconnexion', style: TextStyle(color: Colors.red)),
+              onTap: () async {
+                await AuthService.logout();
+                if (mounted) {
+                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                }
+              },
+            ),
           ],
         ),
       ),
-      body: SafeArea(child: _getPage(_selectedIndex)),
+      body: SafeArea(
+        child: Stack(
+          children: [
+            _getPage(_selectedIndex),
+            // Menu button draggable avec position personnalisable
+            Positioned(
+              top: _menuButtonPosition.dy,
+              left: _menuButtonPosition.dx,
+              child: Draggable(
+                feedback: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF6C63FF).withOpacity(0.7),
+                        Color(0xFFB993FF).withOpacity(0.6),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF6C63FF).withOpacity(0.4),
+                        blurRadius: 16,
+                        offset: Offset(0, 6),
+                      ),
+                    ],
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: Icon(
+                      Icons.menu_rounded,
+                      color: Colors.white,
+                      size: 22,
+                    ),
+                  ),
+                ),
+                childWhenDragging: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF6C63FF).withOpacity(0.3),
+                        Color(0xFFB993FF).withOpacity(0.2),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(14),
+                    child: Icon(
+                      Icons.menu_rounded,
+                      color: Colors.white.withOpacity(0.5),
+                      size: 22,
+                    ),
+                  ),
+                ),
+                onDragEnd: (details) {
+                  setState(() {
+                    // Contraindre la position dans les limites de l'écran
+                    final screenSize = MediaQuery.of(context).size;
+                    final buttonSize = 50.0; // Taille approximative du bouton
+                    
+                    double newX = details.offset.dx;
+                    double newY = details.offset.dy;
+                    
+                    // Limites horizontales
+                    if (newX < 0) newX = 0;
+                    if (newX > screenSize.width - buttonSize) newX = screenSize.width - buttonSize;
+                    
+                    // Limites verticales (en tenant compte de la SafeArea)
+                    if (newY < 0) newY = 0;
+                    if (newY > screenSize.height - buttonSize - 100) newY = screenSize.height - buttonSize - 100;
+                    
+                    _menuButtonPosition = Offset(newX, newY);
+                  });
+                },
+                child: Container(
+                  decoration: BoxDecoration(
+                    gradient: LinearGradient(
+                      colors: [
+                        Color(0xFF6C63FF).withOpacity(0.9),
+                        Color(0xFFB993FF).withOpacity(0.8),
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(16),
+                    boxShadow: [
+                      BoxShadow(
+                        color: Color(0xFF6C63FF).withOpacity(0.3),
+                        blurRadius: 12,
+                        offset: Offset(0, 4),
+                      ),
+                    ],
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    child: InkWell(
+                      borderRadius: BorderRadius.circular(16),
+                      onTap: () {
+                        _scaffoldKey.currentState?.openDrawer();
+                      },
+                      onLongPress: () {
+                        // Feedback haptique pour indiquer que le bouton peut être déplacé
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text('Maintenez et glissez pour déplacer le bouton menu'),
+                            duration: Duration(seconds: 2),
+                            backgroundColor: Color(0xFF6C63FF),
+                          ),
+                        );
+                      },
+                      child: Padding(
+                        padding: EdgeInsets.all(14),
+                        child: Icon(
+                          Icons.menu_rounded,
+                          color: Colors.white,
+                          size: 22,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 } 

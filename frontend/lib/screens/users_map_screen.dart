@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../models/user.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_marker_cluster/flutter_map_marker_cluster.dart';
 import 'package:latlong2/latlong.dart';
@@ -21,12 +22,18 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
 
   Future<List<Marker>> _loadUsersAndBuildMarkers() async {
     final users = await UserService.getUsers();
-    return users.where((user) {
-      return user['location'] != null &&
-          user['location']['coordinates'] != null &&
-          user['location']['coordinates'].length == 2;
-    }).map((user) {
-      final coords = user['location']['coordinates'];
+    debugPrint('[UsersMapScreen] Utilisateurs récupérés (${users.length}):');
+    for (final user in users) {
+      debugPrint(' - ${user.name} (${user.email}), location: ${user.location}');
+    }
+    final filtered = users.where((user) {
+      return user.location != null &&
+          user.coordinates != null &&
+          user.coordinates!.length == 2;
+    }).toList();
+    debugPrint('[UsersMapScreen] Utilisateurs avec coordonnées valides: ${filtered.length}');
+    return filtered.map((user) {
+      final coords = user.coordinates!;
       final lat = coords[1].toDouble();
       final lng = coords[0].toDouble();
       return Marker(
@@ -36,14 +43,14 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
         child: GestureDetector(
           onTap: () => _showUserDetailsBottomSheet(context, user),
           child: CircleAvatar(
-            child: Text(user['name']?[0] ?? 'U'),
+            child: Text(user.name.isNotEmpty ? user.name[0] : 'U'),
           ),
         ),
       );
     }).toList();
   }
 
-  void _showUserDetailsBottomSheet(BuildContext context, dynamic user) {
+  void _showUserDetailsBottomSheet(BuildContext context, User user) {
     showModalBottomSheet(
       context: context,
       builder: (context) {
@@ -53,9 +60,9 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(user['name'] ?? 'Utilisateur', style: Theme.of(context).textTheme.headlineSmall),
+              Text(user.name, style: Theme.of(context).textTheme.headlineSmall),
               SizedBox(height: 8),
-              Text(user['email'] ?? 'Pas d\'email'),
+              Text(user.email.isNotEmpty ? user.email : 'Pas d\'email'),
             ],
           ),
         );
@@ -75,9 +82,7 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(
-        title: Text('Carte des utilisateurs'),
-      ),
+      // AppBar removed for UI consistency with admin screens.
       body: FutureBuilder<List<Marker>>(
         future: _markersFuture,
         builder: (context, snapshot) {
@@ -85,14 +90,39 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
             return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
           }
           if (snapshot.hasError) {
-            return Center(child: Text('Erreur: ${snapshot.error}'));
+            debugPrint('[UsersMapScreen] Error loading users: ${snapshot.error}');
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.error_outline, color: Colors.red, size: 40),
+                  SizedBox(height: 12),
+                  Text('Erreur: ${snapshot.error}', style: TextStyle(color: Colors.red)),
+                  SizedBox(height: 8),
+                  Text('Impossible de charger les utilisateurs. Vérifiez la connexion réseau ou l\'API.',
+                      style: TextStyle(color: Colors.grey)),
+                ],
+              ),
+            );
           }
           if (!snapshot.hasData || snapshot.data!.isEmpty) {
-            return Center(child: Text('Aucun utilisateur à afficher'));
+            debugPrint('[UsersMapScreen] No users with location found.');
+            return Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(Icons.person_off, color: Colors.grey, size: 40),
+                  SizedBox(height: 12),
+                  Text('Aucun utilisateur à afficher'),
+                  SizedBox(height: 8),
+                  Text('Aucune donnée de localisation trouvée pour les utilisateurs.', style: TextStyle(color: Colors.grey)),
+                ],
+              ),
+            );
           }
 
           final markers = snapshot.data!;
-          
+          debugPrint('[UsersMapScreen] Loaded markers: ${markers.length}');
           // Fit bounds after the first frame is built
           WidgetsBinding.instance.addPostFrameCallback((_) {
             _fitBounds(markers);
@@ -132,25 +162,45 @@ class _UsersMapScreenState extends State<UsersMapScreen> {
           );
         },
       ),
-      floatingActionButton: Column(
-        mainAxisAlignment: MainAxisAlignment.end,
-        children: [
-          FloatingActionButton(
-            heroTag: "zoomIn",
-            onPressed: () {
-              _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1);
-            },
-            child: Icon(Icons.add),
-          ),
-          SizedBox(height: 8),
-          FloatingActionButton(
-            heroTag: "zoomOut",
-            onPressed: () {
-              _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1);
-            },
-            child: Icon(Icons.remove),
-          ),
-        ],
+      floatingActionButton: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 16.0, vertical: 16.0),
+        child: Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          crossAxisAlignment: CrossAxisAlignment.end,
+          children: [
+            // Quitter bouton en bas à gauche
+            FloatingActionButton(
+              heroTag: "quitMap",
+              backgroundColor: Colors.redAccent,
+              onPressed: () {
+                Navigator.of(context).pop();
+              },
+              child: Icon(Icons.close),
+              tooltip: 'Quitter la carte',
+            ),
+            // Zoom boutons en bas à droite
+            Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FloatingActionButton(
+                  heroTag: "zoomIn",
+                  onPressed: () {
+                    _mapController.move(_mapController.camera.center, _mapController.camera.zoom + 1);
+                  },
+                  child: Icon(Icons.add),
+                ),
+                SizedBox(height: 8),
+                FloatingActionButton(
+                  heroTag: "zoomOut",
+                  onPressed: () {
+                    _mapController.move(_mapController.camera.center, _mapController.camera.zoom - 1);
+                  },
+                  child: Icon(Icons.remove),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
     );
   }

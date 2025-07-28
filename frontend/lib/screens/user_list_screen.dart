@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/user_service.dart';
+import '../models/user.dart';
 import '../services/auth_service.dart';
 import 'package:frontend/screens/add_user_screen.dart';
 import 'users_map_screen.dart';
@@ -18,6 +19,11 @@ class UserListScreen extends StatefulWidget {
 }
 
 class _UserListScreenState extends State<UserListScreen> {
+  // Helpers pour accès User/Map
+  String? getUserId(dynamic user) => user is Map ? user['_id'] : (user is User ? user.id : null);
+  String getUserName(dynamic user) => user is Map ? user['name'] : (user is User ? user.name : '');
+  String? getUserPhoto(dynamic user) => user is Map ? user['photo'] : null;
+
   late Future<List<dynamic>> users;
   late Future<List<dynamic>> suggestions;
   String? role;
@@ -46,29 +52,65 @@ class _UserListScreenState extends State<UserListScreen> {
 
   Future<List<dynamic>> _fetchSuggestions() async {
     try {
+      print('🔍 Fetching suggestions...');
       final token = await AuthService.getToken();
-      if (token == null) return [];
+      if (token == null) {
+        print('❌ No token found');
+        return [];
+      }
+      
       // Essayer d'obtenir la position actuelle
       Position? position;
       try {
         bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
         LocationPermission permission = await Geolocator.checkPermission();
+        print('📍 Location service enabled: $serviceEnabled, permission: $permission');
+        
         if (permission == LocationPermission.denied) {
           permission = await Geolocator.requestPermission();
+          print('📍 Permission after request: $permission');
         }
+        
         if (serviceEnabled &&
             (permission == LocationPermission.always || permission == LocationPermission.whileInUse)) {
           position = await Geolocator.getCurrentPosition();
+          print('📍 Position obtained: ${position.latitude}, ${position.longitude}');
         }
-      } catch (_) {}
+      } catch (e) {
+        print('❌ Location error: $e');
+      }
+      
+      List<dynamic> result;
       if (position != null) {
         // Utilise la distance choisie par l'utilisateur
-        return await UserService.getSuggestionsByDistance(token, position.longitude, position.latitude, (_distanceKm * 1000).round());
+        print('🌍 Using distance-based suggestions: ${_distanceKm}km');
+        result = await UserService.getSuggestionsByDistance(
+          token, 
+          position.longitude, 
+          position.latitude, 
+          (_distanceKm * 1000).round()
+        );
       } else {
         // fallback classique
-        return await UserService.getSuggestions(token);
+        print('🔄 Using fallback suggestions');
+        result = await UserService.getSuggestions(token);
       }
+      
+      print('✅ Suggestions fetched: ${result.length} users');
+      return result;
     } catch (e) {
+      print('❌ Error fetching suggestions: $e');
+      // Essayer le fallback en cas d'erreur
+      try {
+        final token = await AuthService.getToken();
+        if (token != null) {
+          final fallbackResult = await UserService.getSuggestions(token);
+          print('🔄 Fallback suggestions: ${fallbackResult.length} users');
+          return fallbackResult;
+        }
+      } catch (fallbackError) {
+        print('❌ Fallback also failed: $fallbackError');
+      }
       return [];
     }
   }
@@ -153,10 +195,16 @@ class _UserListScreenState extends State<UserListScreen> {
     );
   }
 
-  int _commonPrefs(dynamic user, List<dynamic> myPrefs) {
-    if (user['preferences'] == null || myPrefs == null) return 0;
-    return user['preferences'].where((p) => myPrefs.contains(p)).length;
-  }
+  List<dynamic> getUserPreferences(dynamic user) {
+  if (user is Map) return user['preferences'] ?? [];
+  return [];
+}
+
+int _commonPrefs(dynamic user, List<dynamic> myPrefs) {
+  final prefs = getUserPreferences(user);
+  if (prefs == null || myPrefs == null) return 0;
+  return prefs.where((p) => myPrefs.contains(p)).length;
+}
 
   Future<List<dynamic>> _getMyPrefs() async {
     final user = await AuthService.getUser();
@@ -175,15 +223,16 @@ class _UserListScreenState extends State<UserListScreen> {
   }
 
   bool _shouldShowUser(dynamic user, String myId, List<dynamic> friends, List<dynamic> sent, List<dynamic> received) {
-    if (user['_id'] == myId) return false;
-    final email = (user['email'] ?? '').toString().toLowerCase();
-    if (email == 'superadmin@planningo.com') return false;
-    final role = (user['role'] ?? '').toString().replaceAll(' ', '').toLowerCase();
-    if (role.contains('superadmin')) return false;
-    if (friends.any((f) => f['_id'] == user['_id'])) return false;
-    if (sent.any((s) => s['to']['_id'] == user['_id'])) return false;
-    if (received.any((r) => r['from']['_id'] == user['_id'])) return false;
-    return true;
+    final userId = getUserId(user);
+if (userId == myId) return false;
+final email = user is Map ? (user['email'] ?? '').toString().toLowerCase() : (user is User ? user.email.toLowerCase() : '');
+if (email == 'superadmin@planningo.com') return false;
+final role = user is Map ? (user['role'] ?? '').toString().replaceAll(' ', '').toLowerCase() : '';
+if (role.contains('superadmin')) return false;
+if (friends.any((f) => getUserId(f) == userId)) return false;
+if (sent.any((s) => getUserId(s['to']) == userId)) return false;
+if (received.any((r) => getUserId(r['from']) == userId)) return false;
+return true;
   }
 
   @override
@@ -267,11 +316,64 @@ class _UserListScreenState extends State<UserListScreen> {
                 future: Future.wait([suggestions, _getMyPrefs(), _getFriendshipData(), AuthService.getUser()]),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
-                  } else if (snapshot.hasError || !snapshot.hasData || snapshot.data![0].isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          CircularProgressIndicator(color: Colors.deepPurple),
+                          SizedBox(height: 8),
+                          Text('Recherche de suggestions...', style: TextStyle(color: Colors.white70)),
+                        ],
+                      ),
+                    );
+                  } else if (snapshot.hasError) {
+                    print('❌ FutureBuilder error: ${snapshot.error}');
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: Text('Aucune suggestion pour le moment.', style: TextStyle(color: Colors.white70))),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.error, color: Colors.red, size: 32),
+                            SizedBox(height: 8),
+                            Text('Erreur lors du chargement des suggestions', style: TextStyle(color: Colors.white70)),
+                            SizedBox(height: 4),
+                            Text('${snapshot.error}', style: TextStyle(color: Colors.red, fontSize: 12)),
+                            SizedBox(height: 8),
+                            ElevatedButton(
+                              onPressed: () {
+                                setState(() {
+                                  suggestions = _fetchSuggestions();
+                                });
+                              },
+                              child: Text('Réessayer'),
+                            ),
+                          ],
+                        ),
+                      ),
+                    );
+                  } else if (!snapshot.hasData) {
+                    print('❌ No data in snapshot');
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Center(child: Text('Aucune donnée disponible.', style: TextStyle(color: Colors.white70))),
+                    );
+                  } else if (snapshot.data![0].isEmpty) {
+                    print('ℹ️ Empty suggestions list');
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 16),
+                      child: Center(
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(Icons.people_outline, color: Colors.white70, size: 32),
+                            SizedBox(height: 8),
+                            Text('Aucune suggestion pour le moment.', style: TextStyle(color: Colors.white70)),
+                            SizedBox(height: 4),
+                            Text('Essayez d\'ajuster la distance ou vos centres d\'intérêt.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                          ],
+                        ),
+                      ),
                     );
                   } else {
                     final users = snapshot.data![0];
@@ -282,11 +384,40 @@ class _UserListScreenState extends State<UserListScreen> {
                     final friends = friendshipData['friends'];
                     final sent = friendshipData['sent'];
                     final received = friendshipData['received'];
+                    
+                    print('📊 Suggestions data:');
+                    print('  - Total users: ${users.length}');
+                    print('  - My preferences: ${myPrefs.length}');
+                    print('  - Friends: ${friends.length}');
+                    print('  - Sent invitations: ${sent.length}');
+                    print('  - Received invitations: ${received.length}');
+                    
+                    final filteredUsers = users.where((user) => _shouldShowUser(user, myId, friends, sent, received)).toList();
+                    print('  - Filtered users to show: ${filteredUsers.length}');
+                    
+                    if (filteredUsers.isEmpty) {
+                      return Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                        child: Center(
+                          child: Column(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              Icon(Icons.filter_list_off, color: Colors.white70, size: 32),
+                              SizedBox(height: 8),
+                              Text('Toutes les suggestions sont déjà vos amis !', style: TextStyle(color: Colors.white70)),
+                              SizedBox(height: 4),
+                              Text('Essayez d\'ajuster la distance pour trouver de nouveaux utilisateurs.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                            ],
+                          ),
+                        ),
+                      );
+                    }
+                    
                     return SizedBox(
                       height: 160, // augmenté pour éviter l'overflow
                       child: ListView(
                         scrollDirection: Axis.horizontal,
-                        children: users.where((user) => _shouldShowUser(user, myId, friends, sent, received)).map<Widget>((user) {
+                        children: filteredUsers.map<Widget>((user) {
                           String state = 'add';
                           if (friends.any((f) => f['_id'] == user['_id'])) state = 'friend';
                           if (sent.any((s) => s['to']['_id'] == user['_id'])) state = 'sent';
@@ -336,6 +467,8 @@ class _UserListScreenState extends State<UserListScreen> {
                       return Center(child: Text('Aucun utilisateur trouvé.', style: TextStyle(color: Colors.white70)));
                     } else {
                       final usersList = snapshot.data![0];
+
+
                       final myPrefs = snapshot.data![1];
                       final friendshipData = snapshot.data![2];
                       final myUser = snapshot.data![3];
@@ -345,28 +478,36 @@ class _UserListScreenState extends State<UserListScreen> {
                       final received = friendshipData['received'];
                       return ListView(
                         children: usersList.where((user) => _shouldShowUser(user, myId, friends, sent, received)).map<Widget>((user) {
-                          String state = 'add';
-                          if (friends.any((f) => f['_id'] == user['_id'])) state = 'friend';
-                          if (sent.any((s) => s['to']['_id'] == user['_id'])) state = 'sent';
-                          if (received.any((r) => r['from']['_id'] == user['_id'])) state = 'received';
-                          return UserCard(
-                            user: user,
-                            commonPrefs: _commonPrefs(user, myPrefs),
-                            state: state,
-                            onAdd: () async {
-                              try {
-                                await FriendshipService.sendInvitation(user['_id']);
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text('Invitation envoyée à \'${user['name']}\''), backgroundColor: Colors.green),
-                                );
-                              } catch (e) {
-                                ScaffoldMessenger.of(context).showSnackBar(
-                                  SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-                                );
-                              }
-                            },
-                          );
-                        }).toList(),
+  String state = 'add';
+  final userId = getUserId(user);
+  if (friends.any((f) => getUserId(f) == userId)) state = 'friend';
+  if (sent.any((s) => getUserId(s['to']) == userId)) state = 'sent';
+  if (received.any((r) => getUserId(r['from']) == userId)) state = 'received';
+  return UserCard(
+    user: user is Map ? user : {
+      '_id': userId,
+      'name': getUserName(user),
+      'photo': getUserPhoto(user),
+      // Ajoute d'autres champs si besoin pour UserCard
+    },
+    commonPrefs: _commonPrefs(user, myPrefs),
+    state: state,
+    onAdd: () async {
+      try {
+        if (userId != null) {
+  await FriendshipService.sendInvitation(userId);
+}
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Invitation envoyée à \'' + getUserName(user) + '\''), backgroundColor: Colors.green),
+        );
+      } catch (e) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+        );
+      }
+    },
+  );
+}).toList(),
                       );
                     }
                   },

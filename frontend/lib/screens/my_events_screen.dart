@@ -117,9 +117,45 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
         child: Scaffold(
           appBar: const PlanningoAppBar(title: 'Mes événements'),
           backgroundColor: Colors.transparent,
-          body: TabBarView(
-            controller: _tabController,
+          floatingActionButton: FloatingActionButton(
+            onPressed: _goToCreateEvent,
+            backgroundColor: Colors.white,
+            foregroundColor: Color(0xFF6C63FF),
+            child: Icon(Icons.add, size: 28),
+            elevation: 8,
+            tooltip: 'Créer un événement',
+          ),
+          body: Column(
             children: [
+              // TabBar pour les filtres
+              Container(
+                margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.1),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: TabBar(
+                  controller: _tabController,
+                  indicator: BoxDecoration(
+                    color: Colors.white.withOpacity(0.2),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  labelColor: Colors.white,
+                  unselectedLabelColor: Colors.white70,
+                  labelStyle: TextStyle(fontWeight: FontWeight.bold),
+                  unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
+                  tabs: [
+                    Tab(text: 'Mes événements'),
+                    Tab(text: 'Participations'),
+                    Tab(text: 'À venir'),
+                  ],
+                ),
+              ),
+              // TabBarView pour le contenu
+              Expanded(
+                child: TabBarView(
+                  controller: _tabController,
+                  children: [
               FutureBuilder<List<dynamic>>(
                 key: ValueKey(_refreshKey),
                 future: fetchMyActivities(),
@@ -549,6 +585,207 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                     },
                   );
                 },
+              ),
+              // Deuxième onglet : Participations
+              FutureBuilder<List<dynamic>>(
+                key: ValueKey(_refreshKey),
+                future: fetchJoinedActivities(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Erreur : ${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                  }
+                  final events = snapshot.data ?? [];
+                  if (events.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.event_busy, size: 120, color: Colors.white24),
+                          SizedBox(height: 24),
+                          Text(
+                            "Vous ne participez à aucun événement pour le moment.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 18, color: Colors.white70),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    itemCount: events.length,
+                    itemBuilder: (context, index) {
+                      final event = events[index];
+                      final eventDate = event['date'] != null ? DateTime.tryParse(event['date']) : null;
+                      final formattedDate = eventDate != null ? '${eventDate.day}/${eventDate.month}/${eventDate.year}' : 'Date non définie';
+                      return GestureDetector(
+                        onTap: () async {
+                          final result = await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => EventDetailsScreen(event: {
+                                ...event,
+                                'currentUserId': widget.userId,
+                              }),
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              _refreshKey++;
+                            });
+                          }
+                        },
+                        child: Card(
+                          color: Colors.white.withOpacity(0.12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    SizedBox(width: 12),
+                                    Icon(Icons.place, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ],
+                                ),
+                                SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Icon(Icons.people, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ],
+                                ),
+                                if (event['description'] != null && event['description'].toString().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      event['description'],
+                                      style: TextStyle(fontSize: 15, color: Colors.white70),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+              // Troisième onglet : À venir
+              FutureBuilder<List<dynamic>>(
+                key: ValueKey(_refreshKey),
+                future: fetchUpcomingActivities(),
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return Center(child: CircularProgressIndicator());
+                  }
+                  if (snapshot.hasError) {
+                    return Center(child: Text('Erreur : ${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                  }
+                  final events = snapshot.data ?? [];
+                  if (events.isEmpty) {
+                    return Center(
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          Icon(Icons.event_busy, size: 120, color: Colors.white24),
+                          SizedBox(height: 24),
+                          Text(
+                            "Aucun événement à venir pour le moment.",
+                            textAlign: TextAlign.center,
+                            style: TextStyle(fontSize: 18, color: Colors.white70),
+                          ),
+                        ],
+                      ),
+                    );
+                  }
+                  return ListView.builder(
+                    padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
+                    itemCount: events.length,
+                    itemBuilder: (context, index) {
+                      final event = events[index];
+                      final eventDate = event['date'] != null ? DateTime.tryParse(event['date']) : null;
+                      final formattedDate = eventDate != null ? '${eventDate.day}/${eventDate.month}/${eventDate.year}' : 'Date non définie';
+                      return GestureDetector(
+                        onTap: () async {
+                          final result = await Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => EventDetailsScreen(event: {
+                                ...event,
+                                'currentUserId': widget.userId,
+                              }),
+                            ),
+                          );
+                          if (result != null) {
+                            setState(() {
+                              _refreshKey++;
+                            });
+                          }
+                        },
+                        child: Card(
+                          color: Colors.white.withOpacity(0.12),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                          child: Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                SizedBox(height: 6),
+                                Row(
+                                  children: [
+                                    Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    SizedBox(width: 12),
+                                    Icon(Icons.place, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ],
+                                ),
+                                SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    Icon(Icons.people, color: Colors.white70, size: 16),
+                                    SizedBox(width: 4),
+                                    Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                  ],
+                                ),
+                                if (event['description'] != null && event['description'].toString().isNotEmpty)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 8.0),
+                                    child: Text(
+                                      event['description'],
+                                      style: TextStyle(fontSize: 15, color: Colors.white70),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      );
+                    },
+                  );
+                },
+              ),
+            ],
+                ),
               ),
             ],
           ),
