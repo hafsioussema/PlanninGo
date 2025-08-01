@@ -92,7 +92,7 @@ class MyApp extends StatelessWidget {
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
       onGenerateRoute: (settings) {
-        // Gestion de la route /invitation?token=...
+        // Handle /invitation?token=... route
         if (settings.name != null && settings.name!.startsWith('/invitation')) {
           final uri = Uri.parse(settings.name!);
           final token = uri.queryParameters['token'] ?? '';
@@ -101,11 +101,11 @@ class MyApp extends StatelessWidget {
             settings: settings,
           );
         }
-        // Route vers le profil
+        // Route to profile
         if (settings.name == '/profile') {
           return MaterialPageRoute(builder: (context) => const ProfileScreen());
         }
-        // Route par défaut
+        // Default route
         return MaterialPageRoute(builder: (context) => AuthWrapper());
       },
       home: AuthWrapper(),
@@ -134,14 +134,14 @@ class _AuthWrapperState extends State<AuthWrapper> {
     try {
       final isLoggedIn = await AuthService.isLoggedIn();
       if (isLoggedIn) {
-        // Récupère le profil utilisateur à jour
+        // Get updated user profile
         final user = await UserService.getProfile();
-        // S'assure que le champ preferences existe et est un tableau
+        // Ensure the preferences field exists and is an array
         if (user['preferences'] == null) {
           user['preferences'] = [];
         }
         
-        // Vérifier si l'onboarding est terminé
+        // Check if onboarding is completed
         final onboardingCompleted = await UserService.isOnboardingCompleted();
         
         setState(() {
@@ -217,12 +217,12 @@ class _AuthWrapperState extends State<AuthWrapper> {
       return LoginScreen();
     }
     
-    // Redirection selon le rôle
+    // Redirect based on role
     if (_user != null && _user!['role'] == 'admin') {
       return AdminHomeScreen();
     }
     
-    // Vérifier si l'onboarding est nécessaire
+    // Check if onboarding is needed
     if (!_onboardingCompleted) {
       return OnboardingScreen();
     }

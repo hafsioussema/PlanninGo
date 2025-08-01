@@ -7,6 +7,7 @@ import '../services/auth_service.dart';
 import 'requests_screen.dart';
 import 'conversations_screen.dart';
 import 'friendship_screen.dart';
+import 'share_demo_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -19,6 +20,25 @@ class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
   Offset _menuButtonPosition = Offset(20, 20); // Position initiale du bouton menu
+  
+  Map<String, dynamic>? _currentUser;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadUserInfo();
+  }
+
+  Future<void> _loadUserInfo() async {
+    try {
+      final user = await AuthService.getUser();
+      setState(() {
+        _currentUser = user;
+      });
+    } catch (e) {
+      print('Erreur chargement utilisateur: $e');
+    }
+  }
 
   Future<String?> getUserId() async {
     final user = await AuthService.getUser();
@@ -88,29 +108,66 @@ class _HomeScreenState extends State<HomeScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Icon(Icons.account_circle, size: 48, color: Colors.white),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 24,
+                        backgroundColor: Colors.white.withOpacity(0.3),
+                        backgroundImage: _currentUser?['photo'] != null 
+                            ? NetworkImage(_currentUser!['photo']) 
+                            : null,
+                        child: _currentUser?['photo'] == null 
+                            ? Icon(Icons.person, size: 28, color: Colors.white) 
+                            : null,
+                      ),
+                      SizedBox(width: 12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _currentUser?['name'] ?? 'User',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.bold,
+                                fontSize: 18,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            SizedBox(height: 2),
+                            Text(
+                              _currentUser?['email'] ?? '',
+                              style: TextStyle(
+                                color: Colors.white70,
+                                fontSize: 14,
+                              ),
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                   SizedBox(height: 8),
-                  Text('Planningo', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 22)),
-                  SizedBox(height: 4),
-                  Text('Menu principal', style: TextStyle(color: Colors.white70)),
+                  Text('Main Menu', style: TextStyle(color: Colors.white70, fontSize: 14)),
                 ],
               ),
             ),
             ListTile(
               leading: Icon(Icons.home),
-              title: Text('Accueil'),
+              title: Text('Home'),
               selected: _selectedIndex == 0,
               onTap: () { setState(() { _selectedIndex = 0; }); Navigator.pop(context); },
             ),
             ListTile(
               leading: Icon(Icons.explore),
-              title: Text('Découvrir'),
+              title: Text('Discover'),
               selected: _selectedIndex == 1,
               onTap: () { setState(() { _selectedIndex = 1; }); Navigator.pop(context); },
             ),
             ListTile(
               leading: Icon(Icons.event),
-              title: Text('Mes événements'),
+              title: Text('My Events'),
               selected: _selectedIndex == 2,
               onTap: () { setState(() { _selectedIndex = 2; }); Navigator.pop(context); },
             ),
@@ -122,26 +179,37 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             ListTile(
               leading: Icon(Icons.assignment_turned_in),
-              title: Text('Demandes'),
+              title: Text('Requests'),
               selected: _selectedIndex == 4,
               onTap: () { setState(() { _selectedIndex = 4; }); Navigator.pop(context); },
             ),
             ListTile(
               leading: Icon(Icons.person),
-              title: Text('Profil'),
+              title: Text('Profile'),
               selected: _selectedIndex == 5,
               onTap: () { setState(() { _selectedIndex = 5; }); Navigator.pop(context); },
             ),
             ListTile(
               leading: Icon(Icons.people),
-              title: Text('Amis'),
+              title: Text('Friends'),
               selected: _selectedIndex == 6,
               onTap: () { setState(() { _selectedIndex = 6; }); Navigator.pop(context); },
+            ),
+            ListTile(
+              leading: Icon(Icons.share, color: Color(0xFF6C63FF)),
+              title: Text('Event Sharing', style: TextStyle(color: Color(0xFF6C63FF))),
+              selected: _selectedIndex == 7,
+              onTap: () {
+                Navigator.pop(context);
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (context) => ShareDemoScreen()),
+                );
+              },
             ),
             Divider(),
             ListTile(
               leading: Icon(Icons.logout, color: Colors.red),
-              title: Text('Déconnexion', style: TextStyle(color: Colors.red)),
+              title: Text('Logout', style: TextStyle(color: Colors.red)),
               onTap: () async {
                 await AuthService.logout();
                 if (mounted) {
@@ -260,7 +328,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         // Feedback haptique pour indiquer que le bouton peut être déplacé
                         ScaffoldMessenger.of(context).showSnackBar(
                           SnackBar(
-                            content: Text('Maintenez et glissez pour déplacer le bouton menu'),
+                            content: Text('Long press and drag to move the menu button'),
                             duration: Duration(seconds: 2),
                             backgroundColor: Color(0xFF6C63FF),
                           ),

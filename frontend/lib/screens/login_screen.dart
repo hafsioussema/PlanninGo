@@ -1,10 +1,12 @@
 import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
+import '../services/user_service.dart';
 import 'register_screen.dart';
 import 'user_list_screen.dart';
 import '../main.dart';
 import 'admin_home_screen.dart';
 import 'home_screen.dart';
+import 'onboarding_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   @override
@@ -37,11 +39,20 @@ class _LoginScreenState extends State<LoginScreen> {
         email: _emailController.text.trim(),
         password: _passwordController.text,
       );
-      final user = data['user'];
+      
+      // Vérifier si l'onboarding est nécessaire
+      final isOnboardingCompleted = await UserService.isOnboardingCompleted();
+      
       if (mounted) {
-        if (user != null && user['role'] == 'admin') {
+        if (data['user'] != null && data['user']['role'] == 'admin') {
           Navigator.of(context).pushAndRemoveUntil(
             MaterialPageRoute(builder: (context) => const AdminHomeScreen()),
+            (route) => false,
+          );
+        } else if (!isOnboardingCompleted) {
+          // Rediriger vers l'écran d'onboarding pour les nouveaux utilisateurs
+          Navigator.of(context).pushAndRemoveUntil(
+            MaterialPageRoute(builder: (context) => const OnboardingScreen()),
             (route) => false,
           );
         } else {
@@ -53,7 +64,7 @@ class _LoginScreenState extends State<LoginScreen> {
       }
     } catch (e) {
       if (mounted) {
-        // Afficher l'erreur à l'utilisateur
+        // Show error to user
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(e.toString().replaceAll('Exception: ', '')),
@@ -70,7 +81,7 @@ class _LoginScreenState extends State<LoginScreen> {
         );
       }
     } finally {
-      // Toujours réinitialiser l'état de chargement
+      // Always reset loading state
       if (mounted) {
         setState(() {
           _isLoading = false;
@@ -125,7 +136,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Connectez-vous à votre compte',
+                          'Sign in to your account',
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white70,
@@ -145,7 +156,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
+                          validator: (v) => v == null || v.isEmpty ? 'Email is required' : null,
                         ),
                         SizedBox(height: 16),
                         // Password Field
@@ -154,7 +165,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           obscureText: _obscurePassword,
                           style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
-                            labelText: 'Mot de passe',
+                            labelText: 'Password',
                             prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
                             suffixIcon: IconButton(
                               icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
@@ -166,7 +177,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'Mot de passe requis' : null,
+                          validator: (v) => v == null || v.isEmpty ? 'Password is required' : null,
                         ),
                         SizedBox(height: 32),
                         SizedBox(
@@ -192,7 +203,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                     ),
                                   )
                                 : Text(
-                                    'Se connecter',
+                                    'Sign In',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -205,7 +216,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Pas encore de compte ? ',
+                              'Don\'t have an account? ',
                               style: TextStyle(color: Colors.white70),
                             ),
                             TextButton(
@@ -217,7 +228,7 @@ class _LoginScreenState extends State<LoginScreen> {
                                 );
                               },
                               child: Text(
-                                'S\'inscrire',
+                                'Sign Up',
                                 style: TextStyle(
                                   color: Colors.deepPurple,
                                   fontWeight: FontWeight.bold,

@@ -30,7 +30,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
   Future<void> _sendJoinRequest() async {
     if (_messageController.text.trim().isEmpty) {
       setState(() {
-        _error = 'Veuillez ajouter un message à votre demande';
+        _error = 'Please add a message to your request';
       });
       return;
     }
@@ -49,7 +49,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Demande de participation envoyée !'),
+            content: Text('Participation request sent!'),
             backgroundColor: Colors.green,
           ),
         );
@@ -70,7 +70,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text('Demande de participation'),
+        title: Text('Participation Request'),
         backgroundColor: Color(0xFF6C63FF),
         foregroundColor: Colors.white,
         elevation: 0,
@@ -80,7 +80,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Informations sur l'activité
+            // Activity information
             Card(
               elevation: 4,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -90,7 +90,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Activité',
+                      'Activity',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -99,7 +99,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                     ),
                     SizedBox(height: 12),
                     Text(
-                      activity['title'] ?? 'Sans titre',
+                      activity['title'] ?? 'Untitled',
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
@@ -108,7 +108,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      activity['description'] ?? 'Aucune description',
+                      activity['description'] ?? 'No description',
                       style: TextStyle(fontSize: 16, color: Colors.grey[600]),
                     ),
                     SizedBox(height: 8),
@@ -134,7 +134,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
             
             SizedBox(height: 16),
             
-            // Profil du créateur
+            // Creator profile
             if (creator != null)
               Card(
                 elevation: 4,
@@ -145,7 +145,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Créateur de l\'activité',
+                        'Activity Creator',
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
@@ -171,10 +171,10 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                               : null,
                         ),
                         title: Text(
-                          creator['name'] ?? 'Utilisateur',
+                          creator['name'] ?? 'User',
                           style: TextStyle(fontWeight: FontWeight.bold),
                         ),
-                        subtitle: Text('Cliquez pour voir le profil complet'),
+                        subtitle: Text('Click to view full profile'),
                         trailing: Icon(Icons.arrow_forward_ios, size: 16),
                         onTap: () {
                           Navigator.of(context).push(
@@ -194,7 +194,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
             
             SizedBox(height: 16),
             
-            // Message de demande
+            // Request message
             Card(
               elevation: 4,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -204,7 +204,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      'Message de demande',
+                      'Request Message',
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
@@ -216,7 +216,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                       controller: _messageController,
                       maxLines: 4,
                       decoration: InputDecoration(
-                        hintText: 'Présentez-vous et expliquez pourquoi vous souhaitez rejoindre cette activité...',
+                        hintText: 'Introduce yourself and explain why you want to join this activity...',
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),
@@ -228,7 +228,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                     ),
                     SizedBox(height: 8),
                     Text(
-                      'Ce message sera visible par le créateur de l\'activité',
+                      'This message will be visible to the activity creator',
                       style: TextStyle(
                         fontSize: 12,
                         color: Colors.grey[600],
@@ -260,10 +260,10 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                             ),
                           ),
                           SizedBox(width: 12),
-                          Text('Envoi en cours...'),
+                          Text('Sending...'),
                         ],
                       )
-                    : Text('Envoyer la demande'),
+                    : Text('Send Request'),
                 style: ElevatedButton.styleFrom(
                   backgroundColor: Color(0xFF6C63FF),
                   foregroundColor: Colors.white,

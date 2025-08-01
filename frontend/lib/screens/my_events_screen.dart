@@ -7,9 +7,11 @@ import 'package:flutter_svg/flutter_svg.dart';
 import 'event_details_screen.dart';
 import 'dart:ui';
 import '../widgets/planningo_app_bar.dart';
+import 'package:share_plus/share_plus.dart';
+import '../widgets/event_card_with_share.dart';
 
 class MyEventsScreen extends StatefulWidget {
-  final String userId; // À passer lors de la navigation
+  final String userId; // To be passed during navigation
   const MyEventsScreen({Key? key, required this.userId}) : super(key: key);
 
   @override
@@ -43,12 +45,12 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
         final creator = event['creator'];
         final match = (creator is String && creator == widget.userId) ||
                       (creator is Map && creator['_id']?.toString() == widget.userId.toString());
-        if (match) print('event gardé: \\${event}');
+        if (match) print('event kept: \\${event}');
         return match;
       }).toList();
       return filtered;
     } else {
-      throw Exception('Erreur lors du chargement des événements');
+      throw Exception('Error loading events');
     }
   }
 
@@ -66,7 +68,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
       }).toList();
       return joined;
     } else {
-      throw Exception('Erreur lors du chargement des événements');
+      throw Exception('Error loading events');
     }
   }
 
@@ -88,7 +90,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
       });
       return upcoming;
     } else {
-      throw Exception('Erreur lors du chargement des événements');
+      throw Exception('Error loading events');
     }
   }
 
@@ -100,6 +102,57 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
       setState(() {
         _refreshKey++;
       });
+    }
+  }
+
+  void _shareEvent(Map<String, dynamic> event) async {
+    try {
+      // Format the date
+      String formattedDate = 'Date not specified';
+      if (event['date'] != null) {
+        final eventDate = DateTime.tryParse(event['date']);
+        if (eventDate != null) {
+          formattedDate = '${eventDate.day}/${eventDate.month}/${eventDate.year} at ${eventDate.hour}:${eventDate.minute.toString().padLeft(2, '0')}';
+        }
+      }
+
+      // Create the share text
+      final String shareText = '''
+Join me for this amazing event!
+
+Date: ${event['title'] ?? 'Event'}
+Date: ${formattedDate}
+Location: ${event['city'] ?? 'Location to be confirmed'}
+Participants: ${event['participants'] != null ? (event['participants'] as List).length : 0} participants already registered
+
+${event['description'] != null && event['description'].toString().isNotEmpty ? 'Description: ${event['description']}\n\n' : ''}
+Come join us! 
+
+#Planningo #Event #Community''';
+
+      // Share the event
+      await Share.share(
+        shareText,
+        subject: 'Join me for ${event['title'] ?? 'Event'}!',
+      );
+
+      // Visual feedback
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Event shared successfully!'),
+          backgroundColor: Colors.green,
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (e) {
+      // Error handling
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Error sharing: $e'),
+          backgroundColor: Colors.red,
+          duration: Duration(seconds: 3),
+        ),
+      );
     }
   }
 
@@ -115,7 +168,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
       ),
       child: SafeArea(
         child: Scaffold(
-          appBar: const PlanningoAppBar(title: 'Mes événements'),
+          appBar: const PlanningoAppBar(title: 'My Events'),
           backgroundColor: Colors.transparent,
           floatingActionButton: FloatingActionButton(
             onPressed: _goToCreateEvent,
@@ -123,11 +176,11 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
             foregroundColor: Color(0xFF6C63FF),
             child: Icon(Icons.add, size: 28),
             elevation: 8,
-            tooltip: 'Créer un événement',
+            tooltip: 'Create an Event',
           ),
           body: Column(
             children: [
-              // TabBar pour les filtres
+              // TabBar for filters
               Container(
                 margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -145,13 +198,13 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                   labelStyle: TextStyle(fontWeight: FontWeight.bold),
                   unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
                   tabs: [
-                    Tab(text: 'Mes événements'),
+                    Tab(text: 'My Events'),
                     Tab(text: 'Participations'),
-                    Tab(text: 'À venir'),
+                    Tab(text: 'Finished'),
                   ],
                 ),
               ),
-              // TabBarView pour le contenu
+              // TabBarView for content
               Expanded(
                 child: TabBarView(
                   controller: _tabController,
@@ -164,7 +217,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                     return Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return Center(child: Text('Erreur : \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                    return Center(child: Text('Error: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
                   }
                   final events = snapshot.data ?? [];
                   if (events.isEmpty) {
@@ -243,7 +296,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                                           color: Colors.orange,
                                           borderRadius: BorderRadius.circular(12),
                                         ),
-                                        child: Text('Nouveau', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                                        child: Text('New', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                                       ),
                                     ),
                                   if (event['category'] != null)
@@ -316,7 +369,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                     return Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return Center(child: Text('Erreur : \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                    return Center(child: Text('Error: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
                   }
                   final events = snapshot.data ?? [];
                                      if (events.isEmpty) {
@@ -327,7 +380,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                            Icon(Icons.event_busy, size: 120, color: Colors.white24),
                            SizedBox(height: 24),
                            Text(
-                             "Aucun événement à venir pour le moment.\nLes événements à venir apparaîtront ici.",
+                             "No upcoming events at the moment.\nUpcoming events will appear here.",
                              textAlign: TextAlign.center,
                              style: TextStyle(fontSize: 18, color: Colors.white70),
                            ),
@@ -414,7 +467,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                                            color: Colors.orange,
                                            borderRadius: BorderRadius.circular(12),
                                          ),
-                                         child: Text('Nouveau', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                                         child: Text('New', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
                                        ),
                                      ),
                                    if (daysUntil <= 7)
@@ -504,7 +557,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                     return Center(child: CircularProgressIndicator());
                   }
                   if (snapshot.hasError) {
-                    return Center(child: Text('Erreur : \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
+                    return Center(child: Text('Error: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
                   }
                   final events = snapshot.data ?? [];
                   if (events.isEmpty) {
@@ -606,7 +659,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                           Icon(Icons.event_busy, size: 120, color: Colors.white24),
                           SizedBox(height: 24),
                           Text(
-                            "Vous ne participez à aucun événement pour le moment.",
+                            "You are not participating in any events at the moment.",
                             textAlign: TextAlign.center,
                             style: TextStyle(fontSize: 18, color: Colors.white70),
                           ),
@@ -620,7 +673,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                     itemBuilder: (context, index) {
                       final event = events[index];
                       final eventDate = event['date'] != null ? DateTime.tryParse(event['date']) : null;
-                      final formattedDate = eventDate != null ? '${eventDate.day}/${eventDate.month}/${eventDate.year}' : 'Date non définie';
+                      final formattedDate = eventDate != null ? '${eventDate.day}/${eventDate.month}/${eventDate.year}' : 'Date not set';
                       return GestureDetector(
                         onTap: () async {
                           final result = await Navigator.of(context).push(
@@ -719,7 +772,7 @@ class _MyEventsScreenState extends State<MyEventsScreen> with SingleTickerProvid
                     itemBuilder: (context, index) {
                       final event = events[index];
                       final eventDate = event['date'] != null ? DateTime.tryParse(event['date']) : null;
-                      final formattedDate = eventDate != null ? '${eventDate.day}/${eventDate.month}/${eventDate.year}' : 'Date non définie';
+                      final formattedDate = eventDate != null ? '${eventDate.day}/${eventDate.month}/${eventDate.year}' : 'Date not set';
                       return GestureDetector(
                         onTap: () async {
                           final result = await Navigator.of(context).push(

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
+import '../services/preference_service.dart';
 import '../services/user_service.dart';
 import 'dart:math';
 import 'dart:convert';
@@ -24,6 +25,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
   late Future<List<dynamic>> _activitiesFuture;
   List<dynamic> _allActivities = [];
   String _searchQuery = '';
+  String? _selectedCategory;
   String? _userId;
   int _pendingRequestsCount = 0;
   List<Map<String, dynamic>> _pendingRequests = [];
@@ -268,14 +270,45 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   List<dynamic> get _filteredActivities {
     if (_userId == null) return [];
+    final now = DateTime.now();
+    
     return _allActivities.where((a) {
+      // Filtrer par date (exclure les événements passés)
+      if (a['date'] != null) {
+        final eventDate = DateTime.tryParse(a['date']);
+        if (eventDate != null && eventDate.isBefore(now)) {
+          return false; // Exclure les événements passés
+        }
+      }
+
+      // Filtrer par créateur (exclure ses propres événements)
       final creatorId = a['creator'] is String
           ? a['creator']
           : (a['creator'] is Map && a['creator']['_id'] != null ? a['creator']['_id'] : null);
-      if (creatorId == null) return true;
+      if (creatorId == null) return false;
       if (creatorId == _userId) return false;
-      if (_searchQuery.isEmpty) return true;
-      return (a['title'] ?? '').toLowerCase().contains(_searchQuery.toLowerCase());
+
+      // Filtrer par catégorie si une catégorie est sélectionnée
+      if (_selectedCategory != null && _selectedCategory!.isNotEmpty) {
+        final eventCategory = a['category']?.toString().toLowerCase().trim();
+        final selectedCategory = _selectedCategory?.toLowerCase().trim();
+        
+        // Vérifier si la catégorie de l'événement correspond à la catégorie sélectionnée
+        // On fait une correspondance insensible à la casse et on ignore les espaces
+        if (eventCategory == null || eventCategory != selectedCategory) {
+          return false;
+        }
+      }
+
+      // Filtrer par recherche si une requête est entrée
+      if (_searchQuery.isNotEmpty) {
+        final title = (a['title'] ?? '').toString().toLowerCase();
+        if (!title.contains(_searchQuery.toLowerCase())) {
+          return false;
+        }
+      }
+
+      return true;
     }).toList();
   }
 
@@ -344,9 +377,9 @@ class _HomeMainContentState extends State<HomeMainContent> {
           padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
           children: [
             _buildHeader(context),
-            const SizedBox(height: 16),
             _buildSearchBar(context),
-            const SizedBox(height: 24),
+            _buildCategorySelector(),
+            const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
               child: Text('Interesting events', style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
@@ -534,8 +567,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
         borderRadius: BorderRadius.circular(32),
         child: BackdropFilter(
           filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-      child: Container(
-        decoration: BoxDecoration(
+          child: Container(
+            decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.25),
               borderRadius: BorderRadius.circular(32),
               border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.4), width: 1.5),
@@ -546,26 +579,104 @@ class _HomeMainContentState extends State<HomeMainContent> {
                   offset: Offset(0, 6),
                 ),
               ],
-        ),
-        child: TextField(
+            ),
+            child: TextField(
               style: TextStyle(
                 color: Colors.deepPurple[900],
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.2,
               ),
               cursorColor: Color(0xFF6C63FF),
-          onChanged: (val) => setState(() => _searchQuery = val),
-          decoration: InputDecoration(
+              onChanged: (val) => setState(() => _searchQuery = val),
+              decoration: InputDecoration(
                 hintText: 'Search events...',
                 hintStyle: TextStyle(
                   color: Colors.deepPurple.withOpacity(0.5),
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
                 ),
-            border: InputBorder.none,
+                border: InputBorder.none,
                 prefixIcon: Icon(Icons.search, color: Color(0xFF6C63FF), size: 26),
                 contentPadding: EdgeInsets.symmetric(vertical: 18, horizontal: 18),
               ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  // Méthode pour construire le sélecteur de catégorie
+  Widget _buildCategorySelector() {
+    // Catégories utilisées lors de la création d'événements
+    final categoryItems = [
+  { "_id": "", "name": "All Categories", "icon": "🌐" },
+  { "_id": "Sports", "name": "Sports", "icon": "⚽" },
+  { "_id": "Music", "name": "Music", "icon": "🎵" },
+  { "_id": "Art", "name": "Art", "icon": "🎨" },
+  { "_id": "Culture", "name": "Culture", "icon": "🏛️" },
+  { "_id": "Business", "name": "Business", "icon": "💼" },
+  { "_id": "Education", "name": "Education", "icon": "📚" }
+]
+;
+    
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(16.0),
+        child: BackdropFilter(
+          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
+          child: Container(
+            decoration: BoxDecoration(
+              color: Colors.white.withOpacity(0.25),
+              borderRadius: BorderRadius.circular(16.0),
+              border: Border.all(color: Colors.white.withOpacity(0.2), width: 1.0),
+            ),
+            child: DropdownButtonFormField<String>(
+              value: _selectedCategory ?? '',
+              isExpanded: true,
+              dropdownColor: Colors.white.withOpacity(0.9),
+              style: TextStyle(
+                color: Colors.deepPurple[900],
+                fontWeight: FontWeight.w500,
+              ),
+              icon: Icon(Icons.arrow_drop_down, color: Color(0xFF6C63FF)),
+              decoration: InputDecoration(
+                labelText: 'Filter by category',
+                labelStyle: TextStyle(
+                  color: Colors.deepPurple[800],
+                  fontWeight: FontWeight.w500,
+                ),
+                border: InputBorder.none,
+                contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                prefixIcon: Icon(Icons.category_outlined, color: Color(0xFF6C63FF)),
+              ),
+              items: categoryItems.map<DropdownMenuItem<String>>((category) {
+                return DropdownMenuItem<String>(
+                  value: category['_id']?.toString() ?? '',
+                  child: Row(
+                    children: [
+                      if (category['icon'] != null) 
+                        Padding(
+                          padding: const EdgeInsets.only(right: 8.0),
+                          child: Text(category['icon'] ?? '📌'),
+                        ),
+                      Text(
+                        category['name'] ?? 'No category',
+                        style: TextStyle(
+                          color: Colors.deepPurple[900],
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }).toList(),
+              onChanged: (String? newValue) {
+                setState(() {
+                  _selectedCategory = newValue?.isEmpty ?? true ? null : newValue;
+                });
+              },
             ),
           ),
         ),

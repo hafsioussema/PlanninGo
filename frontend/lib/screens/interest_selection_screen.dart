@@ -34,7 +34,7 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
     } catch (e) {
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur chargement catégories: $e')),
+        SnackBar(content: Text('Error loading categories: $e')),
       );
     }
   }
@@ -42,13 +42,13 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
   Future<void> _save() async {
     if (selected.isEmpty) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Sélectionnez au moins une catégorie.')),
+        SnackBar(content: Text('Please select at least one category.')),
       );
       return;
     }
     setState(() => isSaving = true);
     try {
-      // On envoie les noms, le backend attend les IDs
+      // We send the names, the backend expects the IDs
       final selectedIds = allPreferences
           .where((p) => selected.contains(p['name']))
           .map((p) => p['_id'])
@@ -57,12 +57,12 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
       setState(() => isSaving = false);
       if (widget.onSaved != null) widget.onSaved!();
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Centres d’intérêt enregistrés !')),
+        SnackBar(content: Text('Interests saved!')),
       );
     } catch (e) {
       setState(() => isSaving = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text('Error: $e')),
       );
     }
   }
@@ -71,7 +71,7 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: Text('Choisissez vos centres d’intérêt'),
+        title: Text('Choose Your Interests'),
         backgroundColor: Colors.deepPurple,
       ),
       body: isLoading
@@ -82,7 +82,7 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Sélectionnez les catégories qui vous intéressent le plus. Vous pourrez les modifier plus tard.',
+                    'Select the categories that interest you the most. You can modify them later.',
                     style: TextStyle(fontSize: 16),
                   ),
                   SizedBox(height: 24),
@@ -124,7 +124,7 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
                       ),
                       child: isSaving
                           ? SizedBox(height: 20, width: 20, child: CircularProgressIndicator(color: Colors.white, strokeWidth: 2))
-                          : Text('Valider'),
+                          : Text('Save'),
                     ),
                   ),
                 ],

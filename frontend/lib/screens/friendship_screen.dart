@@ -311,7 +311,15 @@ class UserCard extends StatelessWidget {
   final String state; // 'friend', 'received', 'sent'
   final VoidCallback? onAccept;
   final VoidCallback? onReject;
-  const UserCard({required this.user, required this.commonPrefs, required this.state, this.onAccept, this.onReject, Key? key}) : super(key: key);
+  
+  const UserCard({
+    required this.user, 
+    required this.commonPrefs, 
+    required this.state, 
+    this.onAccept, 
+    this.onReject, 
+    Key? key
+  }) : super(key: key);
 
   @override
   Widget build(BuildContext context) {
@@ -332,114 +340,130 @@ class UserCard extends StatelessWidget {
           ),
         ],
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Row(
-          children: [
-            // Avatar avec indicateur en ligne
-            Stack(
-              children: [
-                Container(
-                  decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                      color: _getStateColor().withOpacity(0.5),
-                      width: 2,
+      child: InkWell(
+        onTap: state == 'friend'
+            ? () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => UserProfileScreen(
+                      userId: user['_id'],
+                      userName: user['name'] ?? 'Utilisateur',
                     ),
                   ),
-                  child: user['photo'] != null && user['photo'].toString().isNotEmpty
-                      ? CircleAvatar(
-                          backgroundImage: NetworkImage(user['photo']),
-                          radius: 28,
-                          backgroundColor: Colors.grey[300],
-                        )
-                      : CircleAvatar(
-                          backgroundColor: Color(0xFF6C63FF),
-                          radius: 28,
-                          child: Text(
-                            (user['name'] ?? 'U').substring(0, 1).toUpperCase(),
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 20,
-                              fontWeight: FontWeight.bold,
+                );
+              }
+            : null,
+        borderRadius: BorderRadius.circular(16),
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Row(
+            children: [
+              // Avatar avec indicateur en ligne
+              Stack(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(30),
+                      border: Border.all(
+                        color: _getStateColor().withOpacity(0.5),
+                        width: 2,
+                      ),
+                    ),
+                    child: user['photo'] != null && user['photo'].toString().isNotEmpty
+                        ? CircleAvatar(
+                            backgroundImage: NetworkImage(user['photo']),
+                            radius: 28,
+                            backgroundColor: Colors.grey[300],
+                          )
+                        : CircleAvatar(
+                            backgroundColor: const Color(0xFF6C63FF),
+                            radius: 28,
+                            child: Text(
+                              (user['name'] ?? 'U').substring(0, 1).toUpperCase(),
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                fontWeight: FontWeight.bold,
+                              ),
                             ),
                           ),
+                  ),
+                  if (state == 'friend')
+                    Positioned(
+                      bottom: 0,
+                      right: 0,
+                      child: Container(
+                        width: 16,
+                        height: 16,
+                        decoration: BoxDecoration(
+                          color: Colors.green,
+                          borderRadius: BorderRadius.circular(8),
+                          border: Border.all(color: Colors.white, width: 2),
                         ),
-                ),
-                if (state == 'friend')
-                  Positioned(
-                    bottom: 0,
-                    right: 0,
-                    child: Container(
-                      width: 16,
-                      height: 16,
-                      decoration: BoxDecoration(
-                        color: Colors.green,
-                        borderRadius: BorderRadius.circular(8),
-                        border: Border.all(color: Colors.white, width: 2),
+                        child: const Icon(Icons.check, color: Colors.white, size: 10),
                       ),
-                      child: Icon(Icons.check, color: Colors.white, size: 10),
-                    ),
-                  ),
-              ],
-            ),
-            const SizedBox(width: 16),
-            // Informations utilisateur
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    user['name'] ?? 'Utilisateur sans nom',
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 16,
-                    ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    user['email'] ?? '',
-                    style: const TextStyle(
-                      color: Colors.white70,
-                      fontSize: 13,
-                    ),
-                  ),
-                  if (commonPrefs > 0)
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const SizedBox(height: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                          decoration: BoxDecoration(
-                            color: Colors.blue.withOpacity(0.2),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.favorite, color: Colors.blue, size: 14),
-                              const SizedBox(width: 4),
-                              Text(
-                                '$commonPrefs intérêt${commonPrefs > 1 ? 's' : ''} commun${commonPrefs > 1 ? 's' : ''}',
-                                style: const TextStyle(
-                                  color: Colors.blue,
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.bold,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
                     ),
                 ],
               ),
-            ),
-            // Actions selon l'état
-            _buildActionWidget(),
-          ],
+              const SizedBox(width: 16),
+              // Informations utilisateur
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      user['name'] ?? 'Utilisateur sans nom',
+                      style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 16,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      user['email'] ?? '',
+                      style: const TextStyle(
+                        color: Colors.white70,
+                        fontSize: 13,
+                      ),
+                    ),
+                    if (commonPrefs > 0)
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const SizedBox(height: 8),
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                            decoration: BoxDecoration(
+                              color: Colors.blue.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                const Icon(Icons.favorite, color: Colors.blue, size: 14),
+                                const SizedBox(width: 4),
+                                Text(
+                                  '$commonPrefs intérêt${commonPrefs > 1 ? 's' : ''} commun${commonPrefs > 1 ? 's' : ''}',
+                                  style: const TextStyle(
+                                    color: Colors.blue,
+                                    fontSize: 11,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ),
+              // Actions selon l'état
+              _buildActionWidget(),
+            ],
+          ),
         ),
       ),
     );

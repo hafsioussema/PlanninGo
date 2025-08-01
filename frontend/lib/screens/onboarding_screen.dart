@@ -31,7 +31,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
 
     try {
-      // Charger les catégories et préférences depuis l'API
+      // Load categories and preferences from API
       final categoriesResponse = await PreferenceService.getCategories();
       final preferencesResponse = await PreferenceService.getPreferences();
       
@@ -41,20 +41,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         _isLoading = false;
       });
     } catch (e) {
-      // Fallback avec des données par défaut si l'API échoue
+      // Fallback with default data if API fails
       setState(() {
         _categories = [
-          {'_id': '1', 'name': 'Sport', 'icon': '🏃‍♂️'},
-          {'_id': '2', 'name': 'Musique', 'icon': '🎵'},
-          {'_id': '3', 'name': 'Art & Culture', 'icon': '🎨'},
-          {'_id': '4', 'name': 'Technologie', 'icon': '💻'},
-          {'_id': '5', 'name': 'Cuisine', 'icon': '🍳'},
-          {'_id': '6', 'name': 'Voyage', 'icon': '✈️'},
-          {'_id': '7', 'name': 'Éducation', 'icon': '📚'},
-          {'_id': '8', 'name': 'Business', 'icon': '💼'},
-          {'_id': '9', 'name': 'Santé & Bien-être', 'icon': '🧘‍♀️'},
-          {'_id': '10', 'name': 'Jeux', 'icon': '🎮'},
+          {'_id': '1', 'name': 'All Categories', 'icon': '🌐'},
+          {'_id': '2', 'name': 'Sports', 'icon': '⚽'},
+          {'_id': '3', 'name': 'Music', 'icon': '🎵'},
+          {'_id': '4', 'name': 'Art', 'icon': '🎨'},
+          {'_id': '5', 'name': 'Culture', 'icon': '🏛️'},
+          {'_id': '6', 'name': 'Business', 'icon': '💼'},
+          {'_id': '7', 'name': 'Education', 'icon': '📚'},
         ];
+
         _preferences = [
           {'_id': '1', 'name': 'Activités en plein air', 'icon': '🌳'},
           {'_id': '2', 'name': 'Événements culturels', 'icon': '🎭'},
@@ -94,12 +92,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     });
 
     try {
-      // Sauvegarder les préférences sélectionnées
+      // Save selected preferences
       if (_selectedPreferences.isNotEmpty) {
         await UserService.updatePreferences(_selectedPreferences);
       }
       
-      // Marquer l'onboarding comme terminé
+      // Mark onboarding as complete
       await UserService.markOnboardingComplete();
 
       if (mounted) {
@@ -113,7 +111,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Erreur lors de la sauvegarde: $e'),
+          content: Text('Error while saving: $e'),
           backgroundColor: Colors.red,
         ),
       );
@@ -141,7 +139,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 32),
           Text(
-            'Bienvenue sur Planningo !',
+            'Welcome to Planningo!',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -151,7 +149,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Aidez-nous à personnaliser votre expérience en sélectionnant vos centres d\'intérêt.',
+            'Help us personalize your experience by selecting your interests.',
             style: TextStyle(
               fontSize: 16,
               color: Colors.black54,
@@ -171,7 +169,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             ),
             child: Text(
-              'Commencer',
+              'Get Started',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
           ),
@@ -187,7 +185,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quelles catégories d\'événements vous intéressent ?',
+            'Which event categories interest you?',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -196,7 +194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Sélectionnez au moins 3 catégories pour recevoir des suggestions personnalisées.',
+            'Select at least 3 categories to receive personalized suggestions.',
             style: TextStyle(
               fontSize: 16,
               color: Colors.black54,
@@ -251,7 +249,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          category['name'] ?? 'Catégorie',
+                          category['name'] ?? 'Category',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -280,7 +278,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     padding: EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text('Précédent'),
+                  child: Text('Previous'),
                 ),
               ),
               const SizedBox(width: 16),
@@ -295,7 +293,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     padding: EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text('Suivant (${_selectedCategories.length}/3)'),
+                  child: Text('Next (${_selectedCategories.length}/3)'),
                 ),
               ),
             ],
@@ -312,7 +310,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Quels types d\'activités préférez-vous ?',
+            'What types of activities do you prefer?',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -321,7 +319,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Sélectionnez vos centres d\'intérêt pour des suggestions plus précises.',
+            'Select your interests for more accurate suggestions.',
             style: TextStyle(
               fontSize: 16,
               color: Colors.black54,
@@ -376,7 +374,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         ),
                         const SizedBox(height: 8),
                         Text(
-                          preference['name'] ?? 'Préférence',
+                          preference['name'] ?? 'Preference',
                           style: TextStyle(
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
@@ -405,7 +403,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ),
                     padding: EdgeInsets.symmetric(vertical: 16),
                   ),
-                  child: Text('Précédent'),
+                  child: Text('Previous'),
                 ),
               ),
               const SizedBox(width: 16),
@@ -429,7 +427,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
-                      : Text('Terminer'),
+                      : Text('Finish'),
                 ),
               ),
             ],
@@ -465,7 +463,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       ),
                       const SizedBox(height: 16),
                       Text(
-                        'Chargement...',
+                        'Loading...',
                         style: TextStyle(
                           color: Colors.white,
                           fontSize: 16,

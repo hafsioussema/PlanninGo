@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
+import '../../config.dart';
 
 class AdminEventsScreen extends StatefulWidget {
   const AdminEventsScreen({Key? key}) : super(key: key);
@@ -9,6 +10,10 @@ class AdminEventsScreen extends StatefulWidget {
 }
 
 class _AdminEventsScreenState extends State<AdminEventsScreen> {
+  List<dynamic> _allActivities = [];
+  List<dynamic> _filteredActivities = [];
+  String _searchQuery = '';
+
   late Future<List<dynamic>> _activitiesFuture;
 
   @override
@@ -30,10 +35,10 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
     );
     if (result != null) {
       if (event == null) {
-        // Création
+        // Creation
         await ActivityService.createActivity(result);
       } else {
-        // Modification
+        // Update
         await ActivityService.updateActivity(event['_id'], result);
       }
       _refreshActivities();
@@ -61,7 +66,12 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: const Text('Manage Events')),
+      appBar: AppBar(
+        title: const Text('Event Management'),
+        elevation: 0,
+        backgroundColor: Colors.white,
+        foregroundColor: Colors.black,
+      ),
       body: FutureBuilder<List<dynamic>>(
         future: _activitiesFuture,
         builder: (context, snapshot) {
@@ -71,40 +81,133 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
           if (snapshot.hasError) {
             return Center(child: Text('Error: \\${snapshot.error}'));
           }
-          final activities = snapshot.data ?? [];
-          if (activities.isEmpty) {
+          _allActivities = snapshot.data ?? [];
+          // Apply search filter
+          _filteredActivities = _searchQuery.isEmpty
+              ? List.from(_allActivities)
+              : _allActivities.where((event) {
+                  final title = (event['title'] ?? '').toString().toLowerCase();
+                  return title.contains(_searchQuery.toLowerCase());
+                }).toList();
+          if (_filteredActivities.isEmpty) {
             return const Center(child: Text('No events found.'));
           }
-          return ListView.separated(
-            itemCount: activities.length,
-            separatorBuilder: (_, __) => const Divider(),
-            itemBuilder: (context, i) {
-              final event = activities[i];
-              return ListTile(
-                title: Text(event['title'] ?? 'No title'),
-                subtitle: Text(event['date']?.toString() ?? ''),
-                trailing: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    IconButton(
-                      icon: const Icon(Icons.edit, color: Colors.orange),
-                      onPressed: () => _showEventDialog(event: event),
-                    ),
-                    IconButton(
-                      icon: const Icon(Icons.delete, color: Colors.red),
-                      onPressed: () => _deleteEvent(event['_id']),
-                    ),
-                  ],
+          return Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                child: TextField(
+                  decoration: InputDecoration(
+                    hintText: 'Search for an event...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: Colors.grey[100],
+                  ),
+                  onChanged: (value) {
+                    setState(() {
+                      _searchQuery = value;
+                    });
+                  },
                 ),
-              );
-            },
+              ),
+              // TODO: Add quick filters here if needed
+              Expanded(
+                child: ListView.builder(
+                  itemCount: _filteredActivities.length,
+                  itemBuilder: (context, i) {
+                    final event = _filteredActivities[i];
+                    return Card(
+                      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                      elevation: 3,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          if (event['thumbnail'] != null && event['thumbnail'].toString().isNotEmpty)
+                            ClipRRect(
+                              borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+                              child: Image.network(
+                                '${AppConfig.uploadsUrl}${event['thumbnail']}',
+                                height: 150,
+                                width: double.infinity,
+                                fit: BoxFit.cover,
+                                errorBuilder: (context, error, stackTrace) => Container(
+                                  height: 150,
+                                  color: Colors.grey[200],
+                                  child: const Icon(Icons.image_not_supported, size: 50, color: Colors.grey),
+                                ),
+                              ),
+                            ),
+                          Padding(
+                            padding: const EdgeInsets.all(16.0),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        event['title'] ?? 'No title',
+                                        style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                      ),
+                                    ),
+                                    Row(
+                                      children: [
+                                        IconButton(
+                                          icon: const Icon(Icons.edit, color: Colors.orange),
+                                          tooltip: 'Edit',
+                                          onPressed: () => _showEventDialog(event: event),
+                                        ),
+                                        IconButton(
+                                          icon: const Icon(Icons.delete, color: Colors.red),
+                                          tooltip: 'Delete',
+                                          onPressed: () => _deleteEvent(event['_id']),
+                                        ),
+                                      ],
+                                    ),
+                                  ],
+                                ),
+                                const SizedBox(height: 8),
+                                Row(
+                                  children: [
+                                    const Icon(Icons.calendar_today, size: 16, color: Colors.blueGrey),
+                                    const SizedBox(width: 6),
+                                    Text(
+                                      event['date']?.toString() ?? '',
+                                      style: const TextStyle(color: Colors.blueGrey),
+                                    ),
+                                  ],
+                                ),
+                                if (event['description'] != null && event['description'].toString().isNotEmpty) ...[
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    event['description'],
+                                    style: const TextStyle(color: Colors.black87),
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                ],
+                                // TODO: Add status, color, etc. if needed
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+            ],
           );
         },
       ),
-      floatingActionButton: FloatingActionButton(
+      floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _showEventDialog(),
-        child: const Icon(Icons.add),
-        tooltip: 'Add Event',
+        icon: const Icon(Icons.add),
+        label: const Text('New event'),
+        backgroundColor: Colors.blueAccent,
       ),
     );
   }

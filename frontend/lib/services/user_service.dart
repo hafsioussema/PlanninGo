@@ -298,9 +298,41 @@ class UserService {
   // Vérifier si l'onboarding est terminé
   static Future<bool> isOnboardingCompleted() async {
     try {
+      // Vérifier d'abord le stockage local pour une réponse rapide
       final prefs = await SharedPreferences.getInstance();
-      return prefs.getBool('onboarding_completed') ?? false;
+      final localOnboarding = prefs.getBool('onboarding_completed');
+      
+      // Si l'onboarding est marqué comme terminé localement, retourner true
+      if (localOnboarding == true) {
+        return true;
+      }
+      
+      // Sinon, vérifier l'état côté serveur
+      final token = prefs.getString('auth_token');
+      if (token == null) return false;
+      
+      final response = await http.get(
+        Uri.parse('$baseUrl/me/onboarding'),
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+      
+      if (response.statusCode == 200) {
+        final data = jsonDecode(response.body);
+        final serverOnboarding = data['onboardingCompleted'] ?? false;
+        
+        // Mettre à jour le stockage local avec la valeur du serveur
+        await prefs.setBool('onboarding_completed', serverOnboarding);
+        
+        return serverOnboarding;
+      }
+      
+      // En cas d'erreur, conserver la valeur locale
+      return localOnboarding ?? false;
     } catch (e) {
+      // En cas d'erreur, retourner false pour forcer l'onboarding
       return false;
     }
   }

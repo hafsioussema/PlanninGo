@@ -62,11 +62,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: Text('Supprimer l\'événement'),
-        content: Text('Es-tu sûr de vouloir supprimer cet événement ?'),
+        title: Text('Delete Event'),
+        content: Text('Are you sure you want to delete this event?'),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Annuler')),
-          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Supprimer', style: TextStyle(color: Colors.red))),
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: Text('Cancel')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: Text('Delete', style: TextStyle(color: Colors.red))),
         ],
       ),
     );
@@ -77,19 +77,19 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     final response = await http.delete(Uri.parse(url));
     if (response.statusCode == 200 || response.statusCode == 204) {
       if (mounted) {
-        Navigator.of(context).pop('deleted:$id'); // On retourne l'id supprimé
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Événement supprimé')));
+        Navigator.of(context).pop('deleted:$id'); // Return the deleted id
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Event deleted')));
       }
     } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur lors de la suppression'), backgroundColor: Colors.red));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error deleting event'), backgroundColor: Colors.red));
     }
   }
 
   void _submitEdit() {
-    // TODO: Ajoute la logique de sauvegarde de l'édition ici
-    // Exemple: print(_titleController.text);
+    // TODO: Add save edit logic here
+    // Example: print(_titleController.text);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Modification enregistrée (mock)'), backgroundColor: Colors.deepPurple),
+      SnackBar(content: Text('Changes saved (mock)'), backgroundColor: Colors.deepPurple),
     );
   }
 
@@ -127,7 +127,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     widget.event.clear();
                     widget.event.addAll(updatedEvent);
                   });
-                  Navigator.of(context).pop(true); // Pour rafraîchir la liste
+                  Navigator.of(context).pop(true); // To refresh the list
                 }
               },
             ),
@@ -195,7 +195,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Text(
-                            event['eventType'] == 'public' ? 'Public' : 'Privé',
+                            event['eventType'] == 'public' ? 'Public' : 'Private',
                             style: TextStyle(
                               color: event['eventType'] == 'public' ? Colors.green[800] : Colors.red[800],
                               fontWeight: FontWeight.w600,
@@ -323,7 +323,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const Text('Participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2E2B5F))),
                         const SizedBox(height: 8),
                         ...((event['participants'] as List).map((p) {
-                          final userName = p is Map && p['name'] != null ? p['name'] : 'Utilisateur';
+                          final userName = p is Map && p['name'] != null ? p['name'] : 'User';
                           final userId = p is String ? p : (p is Map ? p['_id'] : null);
                           return Card(
                             margin: EdgeInsets.symmetric(vertical: 4),
@@ -337,7 +337,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     : null,
                               ),
                               title: Text(userName),
-                              subtitle: Text('Cliquez pour voir le profil'),
+                              subtitle: Text('Click to view profile'),
                               trailing: Icon(Icons.arrow_forward_ios, size: 16),
                               onTap: () {
                                 if (userId != null) {
@@ -358,12 +358,12 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ],
                     ),
                   
-                  // Boutons d'action
+                  // Action Buttons
                   Padding(
                     padding: const EdgeInsets.only(top: 24.0),
                     child: Column(
                       children: [
-                        // Bouton Chat (seulement pour les participants)
+                        // Chat Button (only for participants)
                         if (isParticipant || isCreator)
                           Container(
                             width: double.infinity,
@@ -376,7 +376,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 );
                               },
                               icon: Icon(Icons.chat_bubble_outline),
-                              label: Text('Discuter avec les participants'),
+                              label: Text('Chat with participants'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Color(0xFF6C63FF),
                                 foregroundColor: Colors.white,
@@ -389,7 +389,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             ),
                           ),
                         
-                        // Bouton Demande de participation (pour les non-participants)
+                        // Join Request Button (for non-participants)
                         if (!isParticipant && !isCreator)
                           Container(
                             width: double.infinity,
@@ -402,7 +402,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                 );
                               },
                               icon: Icon(Icons.person_add),
-                              label: Text('Demander à participer'),
+                              label: Text('Request to Join'),
                               style: ElevatedButton.styleFrom(
                                 backgroundColor: Color(0xFF2E2B5F),
                                 foregroundColor: Colors.white,
@@ -426,10 +426,10 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                         const Text('Pending Requests', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.deepPurple)),
                         const SizedBox(height: 8),
                         if ((event['pendingParticipants'] as List?)?.isEmpty != false)
-                          const Text('Aucune demande en attente.', style: TextStyle(color: Colors.black54)),
+                          const Text('No pending requests.', style: TextStyle(color: Colors.black54)),
                         ...((event['pendingParticipants'] as List? ?? []).map((p) {
                           final userId = p is String ? p : (p is Map ? p['_id'] : null);
-                          final userName = p is Map && p['name'] != null ? p['name'] : 'Utilisateur';
+                          final userName = p is Map && p['name'] != null ? p['name'] : 'User';
                           return Card(
                             margin: const EdgeInsets.symmetric(vertical: 4),
                             child: ListTile(
@@ -442,7 +442,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     : Icon(Icons.person_outline, color: Colors.orange),
                               ),
                               title: Text(userName),
-                              subtitle: Text('Cliquez pour voir le profil'),
+                              subtitle: Text('Click to view profile'),
                               onTap: () {
                                 if (userId != null) {
                                   Navigator.of(context).push(
@@ -463,7 +463,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     tooltip: 'Accept',
                                     onPressed: () async {
                                       await ActivityService.acceptParticipant(event['_id'], userId);
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Participant accepté'), backgroundColor: Colors.green));
+                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Participant accepted'), backgroundColor: Colors.green));
                                       setState(() {});
                                     },
                                   ),
@@ -472,7 +472,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                     tooltip: 'Reject',
                                     onPressed: () async {
                                       await ActivityService.rejectParticipant(event['_id'], userId);
-                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Demande refusée'), backgroundColor: Colors.red));
+                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Request denied'), backgroundColor: Colors.red));
                                       setState(() {});
                                     },
                                   ),
@@ -516,7 +516,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   TextFormField(
                     controller: _titleController,
                     decoration: InputDecoration(
-                      labelText: 'Titre',
+                      labelText: 'Title',
                       labelStyle: TextStyle(color: Color(0xFF6C63FF)),
                       filled: true,
                       fillColor: Colors.white.withOpacity(0.7),
@@ -530,7 +530,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: _submitEdit,
-                    child: Text('Enregistrer les modifications'),
+                    child: Text('Save Changes'),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Color(0xFF6C63FF),
                       foregroundColor: Colors.white,

@@ -37,16 +37,16 @@ class _InvitationScreenState extends State<InvitationScreen> {
       final data = jsonDecode(response.body);
       if (response.statusCode == 200) {
         setState(() {
-          _success = data['message'] ?? 'Mot de passe défini avec succès.';
+          _success = data['message'] ?? 'Password set successfully.';
         });
       } else {
         setState(() {
-          _error = data['message'] ?? 'Erreur lors de l\'activation.';
+          _error = data['message'] ?? 'Error during activation.';
         });
       }
     } catch (e) {
       setState(() {
-        _error = 'Erreur de connexion: $e';
+        _error = 'Connection error: $e';
       });
     } finally {
       setState(() {
@@ -58,7 +58,7 @@ class _InvitationScreenState extends State<InvitationScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text('Activation du compte admin')),
+      appBar: AppBar(title: Text('Admin Account Activation')),
       body: Center(
         child: SingleChildScrollView(
           padding: EdgeInsets.all(24),
@@ -72,19 +72,19 @@ class _InvitationScreenState extends State<InvitationScreen> {
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Text('Définissez votre mot de passe pour activer votre compte.',
+                    Text('Set your password to activate your account.',
                         style: TextStyle(fontSize: 16)),
                     SizedBox(height: 24),
                     TextFormField(
                       controller: _passwordController,
                       obscureText: true,
-                      decoration: InputDecoration(labelText: 'Nouveau mot de passe'),
+                      decoration: InputDecoration(labelText: 'New Password'),
                       validator: (value) {
                         if (value == null || value.isEmpty) {
-                          return 'Veuillez entrer un mot de passe';
+                          return 'Please enter a password';
                         }
                         if (value.length < 6) {
-                          return 'Au moins 6 caractères';
+                          return 'At least 6 characters';
                         }
                         return null;
                       },
@@ -93,10 +93,10 @@ class _InvitationScreenState extends State<InvitationScreen> {
                     TextFormField(
                       controller: _confirmController,
                       obscureText: true,
-                      decoration: InputDecoration(labelText: 'Confirmer le mot de passe'),
+                      decoration: InputDecoration(labelText: 'Confirm Password'),
                       validator: (value) {
                         if (value != _passwordController.text) {
-                          return 'Les mots de passe ne correspondent pas';
+                          return 'Passwords do not match';
                         }
                         return null;
                       },
@@ -113,7 +113,7 @@ class _InvitationScreenState extends State<InvitationScreen> {
                         onPressed: _isLoading ? null : _submit,
                         child: _isLoading
                             ? CircularProgressIndicator(color: Colors.white)
-                            : Text('Définir le mot de passe'),
+                            : Text('Set Password'),
                       ),
                     ),
                   ],

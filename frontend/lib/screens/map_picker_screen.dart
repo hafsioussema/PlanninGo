@@ -47,7 +47,7 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
   Widget build(BuildContext context) {
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Choisir une position'),
+        title: const Text('Choose a Location'),
         actions: [
           if (_selectedLocation != null)
             IconButton(

@@ -86,7 +86,7 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
           if (snapshot.hasError) {
             return Center(child: Text('Error: ${snapshot.error}'));
           }
-          // Filtres et recherche
+          // Filters and search
           return Column(
             children: [
               Padding(

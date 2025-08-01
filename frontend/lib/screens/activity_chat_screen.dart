@@ -56,7 +56,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
     });
 
     try {
-      // Vérifier d'abord si l'utilisateur est connecté
+      // First check if the user is logged in
       final isLoggedIn = await AuthService.isLoggedIn();
       if (!isLoggedIn) {
         setState(() {
@@ -64,7 +64,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Vous devez être connecté pour accéder au chat'),
+            content: Text('You must be logged in to access the chat'),
             backgroundColor: Colors.orange,
           ),
         );
@@ -80,10 +80,10 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         _isLoading = false;
       });
 
-      // Marquer comme lus
+      // Mark messages as read
       await MessageService.markAllAsRead(widget.activity['_id']);
       
-      // Scroll vers le bas
+      // Scroll to the bottom
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scrollController.hasClients) {
           _scrollController.animateTo(
@@ -98,12 +98,12 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         _isLoading = false;
       });
       
-      // Afficher un message d'erreur plus informatif
-      String errorMessage = 'Erreur lors du chargement des messages';
+      // Display a more informative error message
+      String errorMessage = 'Error loading messages';
       if (e.toString().contains('Non authentifié')) {
-        errorMessage = 'Vous devez être connecté pour accéder au chat';
+        errorMessage = 'You must be logged in to access the chat';
       } else if (e.toString().contains('Cannot GET')) {
-        errorMessage = 'Erreur de connexion au serveur';
+        errorMessage = 'Server connection error';
       }
       
       ScaffoldMessenger.of(context).showSnackBar(
@@ -122,7 +122,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         _unreadCount = count;
       });
     } catch (e) {
-      // Ignorer les erreurs pour le compteur
+      // Ignore errors for the counter
     }
   }
 
@@ -147,7 +147,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
 
       _messageController.clear();
 
-      // Scroll vers le bas
+      // Scroll to the bottom
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (_scrollController.hasClients) {
           _scrollController.animateTo(
@@ -162,7 +162,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         _isSending = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur lors de l\'envoi: $e')),
+        SnackBar(content: Text('Error sending message')),
       );
     }
   }
@@ -174,11 +174,11 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         _messages.removeWhere((msg) => msg['_id'] == messageId);
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Message supprimé')),
+        SnackBar(content: Text('Message deleted')),
       );
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur: $e')),
+        SnackBar(content: Text('Error deleting message')),
       );
     }
   }
@@ -220,7 +220,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
             ),
             if (_unreadCount > 0)
               Text(
-                '$_unreadCount nouveau(x) message(s)',
+                '$_unreadCount new message(s)',
                 style: TextStyle(
                   color: Colors.orange,
                   fontSize: 12,
@@ -246,7 +246,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         ),
         child: Column(
           children: [
-            // Zone des messages
+            // Message zone
             Expanded(
               child: _isLoading
                   ? Center(child: CircularProgressIndicator(color: Colors.white))
@@ -262,7 +262,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                               ),
                               SizedBox(height: 16),
                               Text(
-                                'Aucun message pour le moment',
+                                'No messages yet',
                                 style: TextStyle(
                                   color: Colors.white.withOpacity(0.7),
                                   fontSize: 16,
@@ -270,7 +270,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                               ),
                               SizedBox(height: 8),
                               Text(
-                                'Soyez le premier à envoyer un message !',
+                                'Be the first to send a message!',
                                 style: TextStyle(
                                   color: Colors.white.withOpacity(0.5),
                                   fontSize: 14,
@@ -337,7 +337,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                                   Padding(
                                                     padding: EdgeInsets.only(bottom: 4),
                                                     child: Text(
-                                                      message['sender']['name'] ?? 'Utilisateur',
+                                                      message['sender']['name'] ?? 'User',
                                                       style: TextStyle(
                                                         color: isMyMessage
                                                             ? Colors.white
@@ -372,7 +372,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                                     if (message['isEdited'] == true) ...[
                                                       SizedBox(width: 4),
                                                       Text(
-                                                        '(modifié)',
+                                                        '(edited)',
                                                         style: TextStyle(
                                                           color: isMyMessage
                                                               ? Colors.white.withOpacity(0.7)
@@ -409,7 +409,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                                       children: [
                                                         Icon(Icons.delete, color: Colors.red),
                                                         SizedBox(width: 8),
-                                                        Text('Supprimer'),
+                                                        Text('Delete'),
                                                       ],
                                                     ),
                                                   ),
@@ -466,7 +466,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                       child: TextField(
                         controller: _messageController,
                         decoration: InputDecoration(
-                          hintText: 'Tapez votre message...',
+                          hintText: 'Type your message...',
                           hintStyle: TextStyle(color: Colors.grey),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(

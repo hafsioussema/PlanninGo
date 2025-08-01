@@ -51,7 +51,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       if (e['location'] != null && e['location']['coordinates'] != null) {
         _selectedLocation = LatLng(e['location']['coordinates'][1], e['location']['coordinates'][0]);
       }
-      // Pour l'édition, on ne pré-remplit pas les images locales
+      // For editing, we don't pre-fill local images
     }
   }
 
@@ -99,7 +99,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       print('USER DEBUG: ' + user.toString());
       if (user == null || user['_id'] == null) {
         print('USER NULL OR NO _id');
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Utilisateur non connecté.')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('User not logged in.')));
         return;
       }
       final creatorId = user['_id'].toString();
@@ -148,15 +148,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = jsonDecode(responseBody);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isEdit ? 'Événement modifié !' : 'Événement créé !')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isEdit ? 'Event updated!' : 'Event created!')));
         Navigator.of(context).pop(data['activity']);
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur lors de la soumission')));
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error during submission')));
       }
     } catch (e, stack) {
       print('EXCEPTION in _submit: ' + e.toString());
       print(stack);
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur interne: ' + e.toString())));
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Internal error: ' + e.toString())));
     }
   }
 
@@ -170,10 +170,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         leading: IconButton(
           icon: Icon(Icons.arrow_back, color: Color(0xFF6C63FF)),
           onPressed: () => Navigator.of(context).pop(),
-          tooltip: 'Annuler',
+          tooltip: 'Cancel',
         ),
         title: Text(
-          widget.event != null ? 'Modifier un événement' : 'Créer un événement',
+          widget.event != null ? 'Edit Event' : 'Create Event',
           style: TextStyle(color: Color(0xFF6C63FF)),
         ),
         centerTitle: true,
@@ -203,14 +203,14 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           ? Container(
                               height: 120,
                               color: Colors.grey[200],
-                              child: Center(child: Text('Ajouter une miniature')),
+                              child: Center(child: Text('Add a thumbnail')),
                             )
                           : Image.file(_thumbnail!, height: 120),
                     ),
                     SizedBox(height: 10),
                     ElevatedButton(
                       onPressed: _pickImages,
-                      child: Text('Ajouter des images'),
+                      child: Text('Add images'),
                     ),
                     Wrap(
                       children: _images.map((img) => Image.file(img, width: 60, height: 60)).toList(),
@@ -218,7 +218,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     TextFormField(
                       controller: _titleController,
                       decoration: InputDecoration(
-                        labelText: 'Titre',
+                        labelText: 'Title',
                         labelStyle: TextStyle(color: Color(0xFF6C63FF)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
@@ -250,7 +250,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       controller: _priceController,
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
-                        labelText: 'Prix (optionnel)',
+                        labelText: 'Price (optional)',
                         labelStyle: TextStyle(color: Color(0xFF6C63FF)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
@@ -258,19 +258,19 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           borderRadius: BorderRadius.circular(16),
                         ),
                         prefixIcon: Icon(Icons.attach_money, color: Color(0xFF6C63FF)),
-                        hintText: '0 pour gratuit',
+                        hintText: '0 for free',
                       ),
                       style: TextStyle(color: Colors.deepPurple),
                     ),
                     SizedBox(height: 16),
                     DropdownButtonFormField<String>(
                       value: _category,
-                      items: ['Sport', 'Musique', 'Art', 'Culture', 'Business', 'Éducation', 'Autre']
+                      items: ['Sports', 'Music', 'Art', 'Culture', 'Business', 'Education', 'Other']
                           .map((cat) => DropdownMenuItem(value: cat, child: Text(cat)))
                           .toList(),
                       onChanged: (v) => setState(() => _category = v),
                       decoration: InputDecoration(
-                        labelText: 'Catégorie',
+                        labelText: 'Category',
                         labelStyle: TextStyle(color: Color(0xFF6C63FF)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
@@ -288,7 +288,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                             onPressed: _pickDate,
                             icon: Icon(Icons.calendar_today),
                             label: Text(_eventDate == null
-                                ? 'Choisir la date'
+                                ? 'Select date'
                                 : DateFormat('dd/MM/yyyy').format(_eventDate!)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xFF6C63FF),
@@ -304,7 +304,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                             onPressed: _pickTime,
                             icon: Icon(Icons.access_time),
                             label: Text(_eventTime == null
-                                ? 'Choisir l\'heure'
+                                ? 'Select time'
                                 : _eventTime!.format(context)),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Color(0xFF6C63FF),
@@ -328,7 +328,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
-                            'Type d\'événement',
+                            'Event Type',
                             style: TextStyle(
                               color: Color(0xFF6C63FF),
                               fontWeight: FontWeight.w600,
@@ -349,7 +349,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                               ),
                               Expanded(
                                 child: RadioListTile<String>(
-                                  title: Text('Privé', style: TextStyle(color: Colors.deepPurple)),
+                                  title: Text('Private', style: TextStyle(color: Colors.deepPurple)),
                                   value: 'private',
                                   groupValue: _eventType,
                                   onChanged: (v) => setState(() => _eventType = v as String),
@@ -372,8 +372,8 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         leading: Icon(Icons.location_on, color: Color(0xFF6C63FF), size: 28),
                         title: Text(
                           _selectedLocation == null
-                              ? 'Sélectionner la localisation sur la carte'
-                              : 'Localisation sélectionnée',
+                              ? 'Select location on map'
+                              : 'Selected location',
                           style: TextStyle(
                             color: Colors.deepPurple,
                             fontWeight: FontWeight.w600,
@@ -386,7 +386,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                 style: TextStyle(color: Colors.deepPurple.withOpacity(0.7)),
                               )
                             : Text(
-                                'Cliquez pour choisir l\'emplacement de votre événement',
+                                'Click to choose your event location',
                                 style: TextStyle(color: Colors.deepPurple.withOpacity(0.7)),
                               ),
                         trailing: Container(
@@ -403,7 +403,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     SizedBox(height: 20),
                     ElevatedButton(
                       onPressed: _submit,
-                      child: Text('Créer l\'événement'),
+                      child: Text('Create Event'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Color(0xFF6C63FF),
                         foregroundColor: Colors.white,

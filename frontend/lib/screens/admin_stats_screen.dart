@@ -103,7 +103,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                 children: kpis,
               ),
               const SizedBox(height: 32),
-              // Filtres dynamiques
+              // Dynamic filters
               Row(
                 children: [
                   const Text('Period:', style: TextStyle(fontWeight: FontWeight.bold)),
@@ -114,14 +114,14 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                     onChanged: (v) {
                       setState(() {
                         _selectedPeriod = v!;
-                        // Ici, tu pourrais recharger les stats selon la période
+                        // Here you could reload stats based on the selected period
                       });
                     },
                   ),
                 ],
               ),
               const SizedBox(height: 24),
-              // Bar chart évolution événements
+              // Events evolution bar chart
               const Text('Events Evolution', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
               const SizedBox(height: 12),
               if (_loadingEvolution)
@@ -166,7 +166,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                   ),
                 ),
               const SizedBox(height: 32),
-              // Pie chart amélioré
+              // Enhanced pie chart
               if (eventsByCategory.isNotEmpty) ...[
                 const Text('Events by Category', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
@@ -189,7 +189,7 @@ class _AdminStatsScreenState extends State<AdminStatsScreen> {
                       centerSpaceRadius: 40,
                       pieTouchData: PieTouchData(
                         touchCallback: (event, response) {
-                          // Optionnel : afficher un tooltip custom
+                          // Optional: display a custom tooltip
                         },
                       ),
                     ),

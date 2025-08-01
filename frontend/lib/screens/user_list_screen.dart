@@ -212,7 +212,7 @@ int _commonPrefs(dynamic user, List<dynamic> myPrefs) {
   }
 
   Future<Map<String, dynamic>> _getFriendshipData() async {
-    // Récupère amis, invitations envoyées/reçues
+    // Get friends, sent/received invitations
     final requests = await FriendshipService.getRequests();
     final friends = await FriendshipService.getFriends();
     return {
@@ -240,7 +240,7 @@ return true;
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: const PlanningoAppBar(title: 'Découvrir'),
+      appBar: const PlanningoAppBar(title: 'Discover'),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -249,16 +249,17 @@ return true;
             colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
           ),
         ),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 32, 16, 8),
-              child: TextField(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 80, 16, 8),
+                child: TextField(
                 controller: searchController,
                 onChanged: _onSearch,
                 style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold),
                 decoration: InputDecoration(
-                  hintText: 'Rechercher un utilisateur...',
+                  hintText: 'Search for a user...',
                   hintStyle: TextStyle(color: Colors.deepPurple.shade200),
                   prefixIcon: Icon(Icons.search, color: Colors.deepPurple),
                   filled: true,
@@ -275,7 +276,7 @@ return true;
             if (searchQuery.isNotEmpty)
               Expanded(
                 child: searchResults.isEmpty && !searching
-                    ? Center(child: Text('Aucun résultat trouvé.', style: TextStyle(color: Colors.white70)))
+                    ? Center(child: Text('No results found.', style: TextStyle(color: Colors.white70)))
                     : ListView(
                         children: searchResults.map((user) => _buildUserTile(user)).toList(),
                       ),
@@ -285,7 +286,7 @@ return true;
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Row(
                   children: [
-                    Text('Distance :', style: TextStyle(color: Colors.white)),
+                    Text('Distance:', style: TextStyle(color: Colors.white)),
                     Expanded(
                       child: Slider(
                         value: _distanceKm,
@@ -309,7 +310,7 @@ return true;
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Suggestions pour vous', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                  child: Text('Suggestions for you', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
                 ),
               ),
               FutureBuilder<List<dynamic>>(
@@ -322,7 +323,7 @@ return true;
                         children: [
                           CircularProgressIndicator(color: Colors.deepPurple),
                           SizedBox(height: 8),
-                          Text('Recherche de suggestions...', style: TextStyle(color: Colors.white70)),
+                          Text('Searching for suggestions...', style: TextStyle(color: Colors.white70)),
                         ],
                       ),
                     );
@@ -336,7 +337,7 @@ return true;
                           children: [
                             Icon(Icons.error, color: Colors.red, size: 32),
                             SizedBox(height: 8),
-                            Text('Erreur lors du chargement des suggestions', style: TextStyle(color: Colors.white70)),
+                            Text('Error loading suggestions', style: TextStyle(color: Colors.white70)),
                             SizedBox(height: 4),
                             Text('${snapshot.error}', style: TextStyle(color: Colors.red, fontSize: 12)),
                             SizedBox(height: 8),
@@ -346,7 +347,7 @@ return true;
                                   suggestions = _fetchSuggestions();
                                 });
                               },
-                              child: Text('Réessayer'),
+                              child: Text('Retry'),
                             ),
                           ],
                         ),
@@ -356,7 +357,7 @@ return true;
                     print('❌ No data in snapshot');
                     return Padding(
                       padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: Text('Aucune donnée disponible.', style: TextStyle(color: Colors.white70))),
+                      child: Center(child: Text('No data available.', style: TextStyle(color: Colors.white70))),
                     );
                   } else if (snapshot.data![0].isEmpty) {
                     print('ℹ️ Empty suggestions list');
@@ -368,9 +369,9 @@ return true;
                           children: [
                             Icon(Icons.people_outline, color: Colors.white70, size: 32),
                             SizedBox(height: 8),
-                            Text('Aucune suggestion pour le moment.', style: TextStyle(color: Colors.white70)),
+                            Text('No suggestions for now.', style: TextStyle(color: Colors.white70)),
                             SizedBox(height: 4),
-                            Text('Essayez d\'ajuster la distance ou vos centres d\'intérêt.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                            Text('Try adjusting the distance or your interests.', style: TextStyle(color: Colors.white54, fontSize: 12)),
                           ],
                         ),
                       ),
@@ -404,9 +405,9 @@ return true;
                             children: [
                               Icon(Icons.filter_list_off, color: Colors.white70, size: 32),
                               SizedBox(height: 8),
-                              Text('Toutes les suggestions sont déjà vos amis !', style: TextStyle(color: Colors.white70)),
+                              Text('All suggestions are already your friends!', style: TextStyle(color: Colors.white70)),
                               SizedBox(height: 4),
-                              Text('Essayez d\'ajuster la distance pour trouver de nouveaux utilisateurs.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                              Text('Try adjusting the distance to find new users.', style: TextStyle(color: Colors.white54, fontSize: 12)),
                             ],
                           ),
                         ),
@@ -414,7 +415,7 @@ return true;
                     }
                     
                     return SizedBox(
-                      height: 160, // augmenté pour éviter l'overflow
+                      height: 160, // increased to avoid overflow
                       child: ListView(
                         scrollDirection: Axis.horizontal,
                         children: filteredUsers.map<Widget>((user) {
@@ -433,7 +434,7 @@ return true;
                                 try {
                                   await FriendshipService.sendInvitation(user['_id']);
                                   ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Invitation envoyée à \'${user['name']}\''), backgroundColor: Colors.green),
+                                    SnackBar(content: Text('Invitation sent to \'${user['name']}\''), backgroundColor: Colors.green),
                                   );
                                 } catch (e) {
                                   ScaffoldMessenger.of(context).showSnackBar(
@@ -454,7 +455,7 @@ return true;
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 child: Align(
                   alignment: Alignment.centerLeft,
-                  child: Text('Tous les utilisateurs', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                  child: Text('All Users', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
                 ),
               ),
               Expanded(
@@ -464,7 +465,7 @@ return true;
                     if (snapshot.connectionState == ConnectionState.waiting) {
                       return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
                     } else if (snapshot.hasError || !snapshot.hasData || snapshot.data![0].isEmpty) {
-                      return Center(child: Text('Aucun utilisateur trouvé.', style: TextStyle(color: Colors.white70)));
+                      return Center(child: Text('No users found.', style: TextStyle(color: Colors.white70)));
                     } else {
                       final usersList = snapshot.data![0];
 
@@ -488,7 +489,7 @@ return true;
       '_id': userId,
       'name': getUserName(user),
       'photo': getUserPhoto(user),
-      // Ajoute d'autres champs si besoin pour UserCard
+      // Add other fields if needed for UserCard
     },
     commonPrefs: _commonPrefs(user, myPrefs),
     state: state,
@@ -498,7 +499,7 @@ return true;
   await FriendshipService.sendInvitation(userId);
 }
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Invitation envoyée à \'' + getUserName(user) + '\''), backgroundColor: Colors.green),
+          SnackBar(content: Text('Invitation sent to \'' + getUserName(user) + '\''), backgroundColor: Colors.green),
         );
       } catch (e) {
         ScaffoldMessenger.of(context).showSnackBar(
@@ -514,7 +515,8 @@ return true;
                 ),
               ),
             ]
-          ],
+            ],
+          ),
         ),
       ),
       floatingActionButton: null,
@@ -537,7 +539,7 @@ class _CreateAdminDialogState extends State<CreateAdminDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: Text('Créer un administrateur'),
+      title: Text('Create an Administrator'),
       content: Form(
         key: _formKey,
         child: Column(
@@ -545,13 +547,13 @@ class _CreateAdminDialogState extends State<CreateAdminDialog> {
           children: [
             TextFormField(
               controller: _nameController,
-              decoration: InputDecoration(labelText: 'Nom'),
-              validator: (value) => value == null || value.isEmpty ? 'Nom requis' : null,
+              decoration: InputDecoration(labelText: 'Name'),
+              validator: (value) => value == null || value.isEmpty ? 'Name required' : null,
             ),
             TextFormField(
               controller: _emailController,
               decoration: InputDecoration(labelText: 'Email'),
-              validator: (value) => value == null || value.isEmpty ? 'Email requis' : null,
+              validator: (value) => value == null || value.isEmpty ? 'Email required' : null,
             ),
             if (_error != null)
               Padding(
@@ -564,7 +566,7 @@ class _CreateAdminDialogState extends State<CreateAdminDialog> {
       actions: [
         TextButton(
           onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
-          child: Text('Annuler'),
+          child: Text('Cancel'),
         ),
         ElevatedButton(
           onPressed: _isLoading
@@ -588,7 +590,7 @@ class _CreateAdminDialogState extends State<CreateAdminDialog> {
                     });
                   }
                 },
-          child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Créer'),
+          child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Create'),
         ),
       ],
     );
@@ -643,23 +645,34 @@ class UserCard extends StatelessWidget {
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                       ),
-                      Row(
-                        children: [
-                          if (distance != null)
-                            Text(
-                              '${(distance! / 1000).toStringAsFixed(1)} km',
-                              style: TextStyle(fontSize: 12, color: Colors.black87),
-                            ),
-                          if (distance != null && commonPrefs > 0)
-                            Text(' • ', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
-                          if (commonPrefs > 0)
-                            Text(
-                              '$commonPrefs centre(s) d\'intérêt',
-                              style: TextStyle(fontSize: 12, color: Colors.blue[700]),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                        ],
+                      const SizedBox(height: 2),
+                      SizedBox(
+                        width: double.infinity,
+                        child: SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            mainAxisSize: MainAxisSize.min,
+                            children: [
+                              if (distance != null)
+                                Text(
+                                  '${(distance! / 1000).toStringAsFixed(1)} km',
+                                  style: TextStyle(fontSize: 12, color: Colors.black87),
+                                ),
+                              if (distance != null && commonPrefs > 0)
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(horizontal: 4.0),
+                                  child: Text('•', style: TextStyle(color: Colors.grey[400], fontSize: 12)),
+                                ),
+                              if (commonPrefs > 0)
+                                Text(
+                                  '$commonPrefs common interest${commonPrefs > 1 ? 's' : ''}',
+                                  style: TextStyle(fontSize: 12, color: Colors.blue[700]),
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                            ],
+                          ),
+                        ),
                       ),
                     ],
                   ),
@@ -668,13 +681,13 @@ class UserCard extends StatelessWidget {
                   IconButton(
                     icon: Icon(Icons.person_add, color: Colors.deepPurple, size: 28),
                     onPressed: onAdd,
-                    tooltip: 'Ajouter',
+                    tooltip: 'Add',
                     splashRadius: 24,
                   ),
                 if (state == 'friend')
-                  Chip(label: Text('Ami'), backgroundColor: Colors.green.shade50, labelStyle: TextStyle(color: Colors.green.shade800)),
+                  Chip(label: Text('Friend'), backgroundColor: Colors.green.shade50, labelStyle: TextStyle(color: Colors.green.shade800)),
                 if (state == 'sent')
-                  Chip(label: Text('Invitation envoyée'), backgroundColor: Colors.orange.shade50, labelStyle: TextStyle(color: Colors.orange.shade800)),
+                  Chip(label: Text('Invitation sent'), backgroundColor: Colors.orange.shade50, labelStyle: TextStyle(color: Colors.orange.shade800)),
                 if (state == 'received')
                   Row(
                     children: [

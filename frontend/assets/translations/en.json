@@ -1,0 +1,19 @@
+{
+  "app_title": "PlanninGo",
+  
+  "share_events_title": "Share Events",
+  "share_events_header": "Share your events!",
+  "share_events_description": "Click on the share icon (📤) in the top right corner of each event to share it on your social networks.",
+  "refresh_list": "Refresh List",
+  "no_events_to_display": "No events to display",
+  "event_details": "Event Details: {title}",
+  
+  "error_occurred": "An error occurred",
+  "loading": "Loading...",
+  "save": "Save",
+  "cancel": "Cancel",
+  "confirm": "Confirm",
+  "delete": "Delete",
+  "edit": "Edit",
+  "share": "Share"
+}

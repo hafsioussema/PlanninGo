@@ -43,7 +43,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (e) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur chargement préférences: $e')),
+        SnackBar(content: Text('Error loading preferences: $e')),
       );
     }
   }
@@ -63,7 +63,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     } catch (e) {
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur chargement profil: $e')),
+        SnackBar(content: Text('Error loading profile: $e')),
       );
     }
   }
@@ -81,12 +81,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
           uploadingPhoto = false;
         });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Photo de profil mise à jour !')),
+          SnackBar(content: Text('Profile photo updated!')),
         );
       } catch (e) {
         setState(() { uploadingPhoto = false; });
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Erreur upload photo: $e')),
+          SnackBar(content: Text('Error uploading photo: $e')),
         );
       }
     }
@@ -107,12 +107,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         isLoading = false;
       });
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Profil mis à jour !')),
+        const SnackBar(content: Text('Profile updated!')),
       );
     } catch (e) {
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Erreur mise à jour: $e')),
+        SnackBar(content: Text('Update error: $e')),
       );
     }
   }
@@ -135,7 +135,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 Icon(Icons.lock, color: Colors.deepPurple),
                 SizedBox(width: 8),
-                Text('Changer le mot de passe'),
+                Text('Change Password'),
               ],
             ),
             content: ConstrainedBox(
@@ -151,7 +151,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       controller: _oldPwd,
                       obscureText: obscureOld,
                       decoration: InputDecoration(
-                        labelText: 'Ancien mot de passe',
+                        labelText: 'Current Password',
                         prefixIcon: Icon(Icons.lock_outline),
                         suffixIcon: IconButton(
                           icon: Icon(obscureOld ? Icons.visibility : Icons.visibility_off),
@@ -164,7 +164,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       controller: _newPwd,
                       obscureText: obscureNew,
                       decoration: InputDecoration(
-                        labelText: 'Nouveau mot de passe',
+                        labelText: 'New Password',
                         prefixIcon: Icon(Icons.lock),
                         suffixIcon: IconButton(
                           icon: Icon(obscureNew ? Icons.visibility : Icons.visibility_off),
@@ -177,7 +177,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       controller: _confirmPwd,
                       obscureText: obscureConfirm,
                       decoration: InputDecoration(
-                        labelText: 'Confirmer le mot de passe',
+                        labelText: 'Confirm Password',
                         prefixIcon: Icon(Icons.lock),
                         suffixIcon: IconButton(
                           icon: Icon(obscureConfirm ? Icons.visibility : Icons.visibility_off),
@@ -192,7 +192,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(context),
-                child: Text('Annuler'),
+                child: Text('Cancel'),
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
@@ -204,7 +204,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 onPressed: () async {
                   if (_newPwd.text != _confirmPwd.text) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Les nouveaux mots de passe ne correspondent pas')),
+                      SnackBar(content: Text('New passwords do not match')),
                     );
                     return;
                   }
@@ -215,15 +215,15 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     );
                     Navigator.pop(context);
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Mot de passe changé avec succès')),
+                      SnackBar(content: Text('Password changed successfully')),
                     );
                   } catch (e) {
                     ScaffoldMessenger.of(context).showSnackBar(
-                      SnackBar(content: Text('Erreur: ${e.toString()}')),
+                      SnackBar(content: Text('Error: ${e.toString()}')),
                     );
                   }
                 },
-                child: Text('Valider'),
+                child: Text('Submit'),
               ),
             ],
           ),
@@ -234,8 +234,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   String getFullPhotoUrl(String? url) {
     if (url == null || url.isEmpty) return '';
+    // Si l'URL est déjà une URL complète, la retourner telle quelle
     if (url.startsWith('http')) return url;
-    return AppConfig.apiBaseUrl + url;
+    // Si c'est un chemin de fichier local (commence par /uploads), ajouter l'URL de base de l'API
+    if (url.startsWith('/')) {
+      return AppConfig.apiBaseUrl + url;
+    }
+    // Si c'est un chemin de fichier local (file://), retourner une chaîne vide
+    if (url.startsWith('file://')) {
+      return '';
+    }
+    // Pour tout autre cas, retourner une chaîne vide
+    return '';
   }
 
   @override
@@ -247,10 +257,10 @@ class _ProfileScreenState extends State<ProfileScreen> {
     }
     if (user == null) {
       return Scaffold(
-        body: Center(child: Text('Impossible de charger le profil.')),
+        body: Center(child: Text('Unable to load profile.')),
       );
     }
-    // --- Météo mock ---
+    // --- Mock weather data ---
     final now = DateTime.now();
     final weather = [
       {'icon': Icons.wb_sunny, 'label': 'Sunny', 'temp': '28°C'},
@@ -261,10 +271,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final w = weather[now.day % weather.length];
     // ---
     return Scaffold(
-      appBar: const PlanningoAppBar(title: 'Profil'),
+      appBar: const PlanningoAppBar(title: 'Profile'),
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       body: Container(
+        width: double.infinity,
+        height: MediaQuery.of(context).size.height,
         decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
@@ -274,10 +286,14 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: Column(
-              children: [
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - kToolbarHeight,
+              ),
+              child: Column(
+                children: [
                 SizedBox(height: 24),
-                // --- Header moderne ---
+                // --- Modern header ---
                 Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
                   child: Row(
@@ -350,7 +366,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   ),
                 ),
                 SizedBox(height: 24),
-                // --- Carte d'infos ---
+                // --- Info card ---
                 Card(
                   color: Colors.white.withOpacity(0.18),
                   elevation: 8,
@@ -365,18 +381,18 @@ class _ProfileScreenState extends State<ProfileScreen> {
                               children: [
                                 TextFormField(
                                   controller: nameController,
-                                  decoration: const InputDecoration(labelText: 'Nom'),
-                                  validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
+                                  decoration: const InputDecoration(labelText: 'Name'),
+                                  validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
                                 ),
                                 TextFormField(
                                   controller: emailController,
                                   decoration: const InputDecoration(labelText: 'Email'),
-                                  validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
+                                  validator: (v) => v == null || v.isEmpty ? 'Email is required' : null,
                                 ),
                                 const SizedBox(height: 16),
                                 Align(
                                   alignment: Alignment.centerLeft,
-                                  child: Text('Préférences', style: TextStyle(fontWeight: FontWeight.bold)),
+                                  child: Text('Preferences', style: TextStyle(fontWeight: FontWeight.bold)),
                                 ),
                                 Wrap(
                                   spacing: 8,
@@ -407,7 +423,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                     padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
                                   ),
-                                  child: const Text('Enregistrer'),
+                                  child: const Text('Save'),
                                 ),
                               ],
                             ),
@@ -416,43 +432,49 @@ class _ProfileScreenState extends State<ProfileScreen> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               _infoRow(Icons.email, "Email", user!['email'] ?? ''),
-                              _infoRow(Icons.verified_user, "Rôle", user!['role'] ?? 'user'),
-                              _infoRow(
-                                Icons.favorite,
-                                "Préférences",
-                                (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
-                                  ? (user!['preferences'] as List)
-                                      .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
-                                      .join(', ')
-                                  : 'Aucune',
-                              ),
-                              _infoRow(
-                                Icons.access_time,
-                                "Disponibilité",
-                                (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
-                                  ? (user!['availability'] as List).join(', ')
-                                  : 'Aucune',
-                              ),
-                              Padding(
-                                padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      children: [
-                                        Icon(Icons.location_on, color: Colors.deepPurple),
-                                        SizedBox(width: 8),
-                                        Text(
-                                          "Localisation",
-                                          style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
-                                        ),
-                                      ],
-                                    ),
-                                    SizedBox(height: 8),
-                                    _locationMap(user!['location']),
-                                  ],
+                              // Afficher le rôle uniquement pour les admins
+                              if (user!['role'] == 'admin')
+                                _infoRow(Icons.verified_user, "Role", user!['role'] ?? 'user'),
+                              // Masquer les sections suivantes pour les admins
+                              if (user!['role'] != 'admin') ...
+                              [
+                                _infoRow(
+                                  Icons.favorite,
+                                  "Preferences",
+                                  (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
+                                    ? (user!['preferences'] as List)
+                                        .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
+                                        .join(', ')
+                                    : 'None',
                                 ),
-                              ),
+                                _infoRow(
+                                  Icons.access_time,
+                                  "Availability",
+                                  (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
+                                    ? (user!['availability'] as List).join(', ')
+                                    : 'None',
+                                ),
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Row(
+                                        children: [
+                                          Icon(Icons.location_on, color: Colors.deepPurple),
+                                          SizedBox(width: 8),
+                                          Text(
+                                            "Location",
+                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
+                                          ),
+                                        ],
+                                      ),
+                                      SizedBox(height: 8),
+                                      _locationMap(user!['location']),
+                                    ],
+                                  ),
+                                ),
+                              ],
                             ],
                           ),
                   ),
@@ -472,7 +494,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       );
                     },
                     icon: Icon(Icons.favorite),
-                    label: Text("Modifier mes centres d'intérêt"),
+                    label: Text("Edit my interests"),
                     style: ElevatedButton.styleFrom(
                       backgroundColor: Colors.deepPurple,
                       foregroundColor: Colors.white,
@@ -486,7 +508,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ElevatedButton.icon(
                   onPressed: _showChangePasswordDialog,
                   icon: Icon(Icons.lock),
-                  label: Text("Changer le mot de passe"),
+                  label: Text("Change Password"),
                   style: ElevatedButton.styleFrom(
                     backgroundColor: Colors.deepPurple,
                     foregroundColor: Colors.white,
@@ -498,7 +520,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ),
 
                 SizedBox(height: 32),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -528,12 +551,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _locationMap(dynamic location) {
     if (location == null || location['coordinates'] == null || location['coordinates'].length != 2) {
-      return Text('Non renseignée');
+      return Text('Not specified');
     }
     final lng = location['coordinates'][0];
     final lat = location['coordinates'][1];
     if (lng == 0 && lat == 0) {
-      return Text('Non renseignée');
+      return Text('Not specified');
     }
     final locationIqToken = 'pk.95490512a23cd1ad8e75cbf6777a9eb6';
     final mapUrl =
@@ -550,7 +573,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: 300,
             height: 160,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Text('Carte non disponible'),
+            errorBuilder: (context, error, stackTrace) => Text('Map not available'),
           ),
         ),
       ),

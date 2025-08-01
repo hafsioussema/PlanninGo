@@ -38,6 +38,11 @@ class AuthService {
         await _saveToken(data['token']);
         await _secureStorage.write(key: 'token', value: data['token']);
         await _saveUser(data['user']);
+        
+        // S'assurer que l'onboarding n'est pas marqué comme terminé pour un nouvel utilisateur
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('onboarding_completed', false);
+        
         return data;
       } else {
         throw Exception(data['message'] ?? 'Erreur lors de l\'inscription');

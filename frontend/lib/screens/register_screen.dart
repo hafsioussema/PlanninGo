@@ -86,7 +86,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       });
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Position choisie !'),
+          content: Text('Location selected!'),
           backgroundColor: Colors.deepPurple,
         ),
       );
@@ -130,7 +130,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         SizedBox(height: 16),
                         Text(
-                          'Créer un compte',
+                          'Create an Account',
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
@@ -139,7 +139,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Rejoignez Planningo',
+                          'Join Planningo',
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white70,
@@ -151,7 +151,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           controller: _nameController,
                           style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
-                            labelText: 'Nom',
+                            labelText: 'Name',
                             prefixIcon: Icon(Icons.person, color: Colors.deepPurple),
                             filled: true,
                             fillColor: Colors.white.withOpacity(0.7),
@@ -159,7 +159,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'Nom requis' : null,
+                          validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
                         ),
                         SizedBox(height: 16),
                         // Email Field
@@ -175,7 +175,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'Email requis' : null,
+                          validator: (v) => v == null || v.isEmpty ? 'Email is required' : null,
                         ),
                         SizedBox(height: 16),
                         // Password Field
@@ -184,7 +184,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscurePassword,
                           style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
-                            labelText: 'Mot de passe',
+                            labelText: 'Password',
                             prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
                             suffixIcon: IconButton(
                               icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
@@ -196,7 +196,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'Mot de passe requis' : null,
+                          validator: (v) => v == null || v.isEmpty ? 'Password is required' : null,
                         ),
                         SizedBox(height: 16),
                         // Confirm Password Field
@@ -205,7 +205,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           obscureText: _obscureConfirmPassword,
                           style: TextStyle(color: Colors.deepPurple),
                           decoration: InputDecoration(
-                            labelText: 'Confirmer le mot de passe',
+                            labelText: 'Confirm Password',
                             prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
                             suffixIcon: IconButton(
                               icon: Icon(_obscureConfirmPassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
@@ -217,7 +217,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               borderRadius: BorderRadius.circular(12),
                             ),
                           ),
-                          validator: (v) => v == null || v.isEmpty ? 'Confirmation requise' : null,
+                          validator: (v) => v == null || v.isEmpty ? 'Confirmation is required' : null,
                         ),
                         SizedBox(height: 16),
                         // Location Selection Button
@@ -227,9 +227,9 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             onPressed: _selectLocation,
                             icon: Icon(Icons.location_on, color: Colors.deepPurple),
                             label: Text(
-                              _selectedLocation != null 
-                                  ? 'Position sélectionnée (${_selectedLocation!.latitude.toStringAsFixed(4)}, ${_selectedLocation!.longitude.toStringAsFixed(4)})'
-                                  : 'Choisir ma localisation',
+                              _selectedLocation != null
+                                  ? 'Location selected (${_selectedLocation!.latitude.toStringAsFixed(4)}, ${_selectedLocation!.longitude.toStringAsFixed(4)})'
+                                  : 'Choose my location',
                               style: TextStyle(color: Colors.deepPurple),
                             ),
                             style: OutlinedButton.styleFrom(
@@ -265,7 +265,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                     ),
                                   )
                                 : Text(
-                                    'S\'inscrire',
+                                    'Sign Up',
                                     style: TextStyle(
                                       fontSize: 16,
                                       fontWeight: FontWeight.bold,
@@ -278,7 +278,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           mainAxisAlignment: MainAxisAlignment.center,
                           children: [
                             Text(
-                              'Déjà un compte ? ',
+                              'Already have an account? ',
                               style: TextStyle(color: Colors.white70),
                             ),
                             TextButton(
@@ -290,7 +290,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                                 );
                               },
                               child: Text(
-                                'Se connecter',
+                                'Sign In',
                                 style: TextStyle(
                                   color: Colors.deepPurple,
                                   fontWeight: FontWeight.bold,
