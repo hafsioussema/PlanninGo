@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/date_symbol_data_local.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'screens/login_screen.dart';
 import 'screens/user_list_screen.dart';
 import 'screens/invitation_screen.dart';
@@ -10,11 +11,79 @@ import 'screens/admin_home_screen.dart';
 import 'screens/onboarding_screen.dart';
 import 'services/auth_service.dart';
 import 'services/user_service.dart';
+import 'services/socket_service.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('fr_FR', null);
-  runApp(MyApp());
+  
+  // Initialiser les préférences partagées
+  final prefs = await SharedPreferences.getInstance();
+  
+  runApp(
+    SocketServiceProvider(
+      child: MyApp(),
+    ),
+  );
+}
+
+// Fournisseur de service WebSocket pour l'application
+class SocketServiceProvider extends StatefulWidget {
+  final Widget child;
+
+  const SocketServiceProvider({
+    Key? key,
+    required this.child,
+  }) : super(key: key);
+
+  @override
+  _SocketServiceProviderState createState() => _SocketServiceProviderState();
+
+  static _SocketServiceProviderState? of(BuildContext context) {
+    return context.findAncestorStateOfType<_SocketServiceProviderState>();
+  }
+}
+
+class _SocketServiceProviderState extends State<SocketServiceProvider> with WidgetsBindingObserver {
+  final SocketService _socketService = SocketService();
+  bool _isInitialized = false;
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initializeSocket();
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _socketService.dispose();
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      // Se reconnecter lors du retour à l'application
+      _initializeSocket();
+    } else if (state == AppLifecycleState.paused) {
+      // Nettoyer les ressources lors de la mise en arrière-plan
+      _socketService.dispose();
+    }
+  }
+
+  Future<void> _initializeSocket() async {
+    if (!_isInitialized) {
+      _socketService.initialize();
+      _isInitialized = true;
+    }
+  }
+
+  SocketService get socketService => _socketService;
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }
 
 class MyApp extends StatelessWidget {

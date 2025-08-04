@@ -1,0 +1,14 @@
+{
+  "testUsers": [
+    {
+      "email": "test1@example.com",
+      "password": "Test123!",
+      "name": "Test User 1"
+    },
+    {
+      "email": "test2@example.com",
+      "password": "Test123!",
+      "name": "Test User 2"
+    }
+  ]
+}

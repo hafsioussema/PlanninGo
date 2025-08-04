@@ -7,6 +7,7 @@ import 'interest_selection_screen.dart';
 import '../services/auth_service.dart';
 import 'login_screen.dart';
 import '../widgets/planningo_app_bar.dart';
+import '../widgets/user_status_indicator.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -298,43 +299,66 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
                   child: Row(
                     children: [
-                      Stack(
-                        alignment: Alignment.bottomRight,
-                        children: [
-                          CircleAvatar(
-                            radius: 38,
-                            backgroundColor: Colors.white,
-                            backgroundImage: photoUrl != null && photoUrl!.isNotEmpty
-                                ? NetworkImage(getFullPhotoUrl(photoUrl))
-                                : null,
-                            child: (photoUrl == null || photoUrl!.isEmpty)
-                                ? Text(
-                                    user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
-                                    style: TextStyle(fontSize: 36, color: Colors.deepPurple),
-                                  )
-                                : null,
-                          ),
-                          Positioned(
-                            bottom: 0,
-                            right: 0,
-                            child: InkWell(
-                              onTap: uploadingPhoto ? null : _pickImage,
-                              borderRadius: BorderRadius.circular(20),
-                              child: Container(
-                                decoration: BoxDecoration(
-                                  color: Colors.white.withOpacity(0.7),
-                                  borderRadius: BorderRadius.circular(20),
-                                  boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 6)],
-                                ),
-                                padding: EdgeInsets.all(6),
-                                child: uploadingPhoto
-                                    ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                                    : Icon(Icons.camera_alt, size: 22, color: Colors.deepPurple),
+                      if (user?['photoUrl'] != null)
+                        Stack(
+                          children: [
+                            CircleAvatar(
+                              radius: 60,
+                              backgroundImage: NetworkImage(
+                                '${AppConfig.apiBaseUrl}${user!['photoUrl']}',
                               ),
                             ),
-                          ),
-                        ],
-                      ),
+                            if (user != null && user!['_id'] != null)
+                              Positioned(
+                                bottom: 0,
+                                right: 0,
+                                child: UserStatusIndicator(
+                                  userId: user!['_id'],
+                                  size: 24,
+                                  showBorder: true,
+                                  borderColor: Colors.white,
+                                ),
+                              ),
+                          ],
+                        )
+                      else
+                        Stack(
+                          alignment: Alignment.bottomRight,
+                          children: [
+                            CircleAvatar(
+                              radius: 38,
+                              backgroundColor: Colors.white,
+                              backgroundImage: photoUrl != null && photoUrl!.isNotEmpty
+                                  ? NetworkImage(getFullPhotoUrl(photoUrl))
+                                  : null,
+                              child: (photoUrl == null || photoUrl!.isEmpty)
+                                  ? Text(
+                                      user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
+                                      style: TextStyle(fontSize: 36, color: Colors.deepPurple),
+                                    )
+                                  : null,
+                            ),
+                            Positioned(
+                              bottom: 0,
+                              right: 0,
+                              child: InkWell(
+                                onTap: uploadingPhoto ? null : _pickImage,
+                                borderRadius: BorderRadius.circular(20),
+                                child: Container(
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withOpacity(0.7),
+                                    borderRadius: BorderRadius.circular(20),
+                                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                                  ),
+                                  padding: EdgeInsets.all(6),
+                                  child: uploadingPhoto
+                                      ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                                      : Icon(Icons.camera_alt, size: 22, color: Colors.deepPurple),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       const SizedBox(width: 20),
                       Expanded(
                         child: Column(
@@ -346,6 +370,26 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 Text(user!['name'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24)),
                                 const SizedBox(width: 6),
                                 Text('👋', style: TextStyle(fontSize: 22)),
+                              ],
+                            ),
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  user?['name'] ?? 'Chargement...',
+                                  style: TextStyle(
+                                    fontSize: 24,
+                                    fontWeight: FontWeight.bold,
+                                  ),
+                                ),
+                                if (user != null && user!['_id'] != null) ...[
+                                  const SizedBox(width: 8),
+                                  UserStatusIndicator(
+                                    userId: user!['_id'],
+                                    size: 16,
+                                    showText: true,
+                                  ),
+                                ],
                               ],
                             ),
                             Row(

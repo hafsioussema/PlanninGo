@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'socket_service.dart';
 import '../../config.dart';
 
 class AuthService {
@@ -107,6 +108,17 @@ class AuthService {
   // Logout user
   static Future<void> logout() async {
     try {
+      // D'abord, se déconnecter du WebSocket
+      try {
+        final socketService = SocketService();
+        await socketService.disconnectUser();
+      } catch (e) {
+        if (kDebugMode) {
+          print('Erreur lors de la déconnexion WebSocket: $e');
+        }
+      }
+      
+      // Ensuite, appeler le logout API
       final token = await _getToken();
       if (token != null) {
         await http.post(
@@ -119,6 +131,9 @@ class AuthService {
       }
     } catch (e) {
       // Ignorer les erreurs lors du logout
+      if (kDebugMode) {
+        print('Erreur lors du logout: $e');
+      }
     } finally {
       // Supprimer les données locales
       await _clearLocalData();

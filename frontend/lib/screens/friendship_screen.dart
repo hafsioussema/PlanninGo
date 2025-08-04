@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import '../services/friendship_service.dart';
+import '../services/socket_service.dart';
 import '../screens/user_profile_screen.dart'; // Added import for UserProfileScreen
 import '../widgets/planningo_app_bar.dart';
+import 'dart:async'; // Pour StreamSubscription
 
 class FriendshipScreen extends StatefulWidget {
   const FriendshipScreen({Key? key}) : super(key: key);
@@ -305,7 +307,7 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
 }
 
 // Widget UserCard moderne
-class UserCard extends StatelessWidget {
+class UserCard extends StatefulWidget {
   final dynamic user;
   final int commonPrefs;
   final String state; // 'friend', 'received', 'sent'
@@ -320,6 +322,91 @@ class UserCard extends StatelessWidget {
     this.onReject, 
     Key? key
   }) : super(key: key);
+
+  @override
+  _UserCardState createState() => _UserCardState();
+}
+
+class _UserCardState extends State<UserCard> with WidgetsBindingObserver {
+  bool _isOnline = false;
+  StreamSubscription<Set<String>>? _onlineUsersSubscription;
+  StreamSubscription<Map<String, dynamic>>? _userStatusSubscription;
+  final SocketService _socketService = SocketService();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _initOnlineStatus();
+  }
+
+  @override
+  void didUpdateWidget(UserCard oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.user['_id'] != widget.user['_id']) {
+      _initOnlineStatus();
+    }
+  }
+
+  void _initOnlineStatus() {
+    // Annuler les abonnements existants
+    _onlineUsersSubscription?.cancel();
+    _userStatusSubscription?.cancel();
+    
+    // Réinitialiser l'état
+    _isOnline = false;
+
+    // S'abonner aux mises à jour de la liste des utilisateurs en ligne
+    _onlineUsersSubscription = _socketService.onlineUsersStream.listen((onlineUsers) {
+      if (mounted) {
+        setState(() {
+          _isOnline = onlineUsers.contains(widget.user['_id']);
+        });
+      }
+    });
+
+    // S'abonner aux mises à jour de statut spécifiques à l'utilisateur
+    _userStatusSubscription = _socketService.userStatusStream
+        .where((status) => status['userId'] == widget.user['_id'])
+        .listen((status) {
+      if (mounted) {
+        setState(() {
+          _isOnline = status['status'] == 'online';
+        });
+      }
+    });
+
+    // Vérifier l'état initial
+    _socketService.isUserOnline(widget.user['_id']).then((isOnline) {
+      if (mounted) {
+        setState(() {
+          _isOnline = isOnline;
+        });
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _onlineUsersSubscription?.cancel();
+    _userStatusSubscription?.cancel();
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Rafraîchir le statut lorsque l'application revient au premier plan
+    if (state == AppLifecycleState.resumed) {
+      _socketService.isUserOnline(widget.user['_id']).then((isOnline) {
+        if (mounted) {
+          setState(() {
+            _isOnline = isOnline;
+          });
+        }
+      });
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -341,14 +428,14 @@ class UserCard extends StatelessWidget {
         ],
       ),
       child: InkWell(
-        onTap: state == 'friend'
+        onTap: widget.state == 'friend'
             ? () {
                 Navigator.push(
                   context,
                   MaterialPageRoute(
                     builder: (context) => UserProfileScreen(
-                      userId: user['_id'],
-                      userName: user['name'] ?? 'Utilisateur',
+                      userId: widget.user['_id'],
+                      userName: widget.user['name'] ?? 'Utilisateur',
                     ),
                   ),
                 );
@@ -370,9 +457,9 @@ class UserCard extends StatelessWidget {
                         width: 2,
                       ),
                     ),
-                    child: user['photo'] != null && user['photo'].toString().isNotEmpty
+                    child: widget.user['photo'] != null && widget.user['photo'].toString().isNotEmpty
                         ? CircleAvatar(
-                            backgroundImage: NetworkImage(user['photo']),
+                            backgroundImage: NetworkImage(widget.user['photo']),
                             radius: 28,
                             backgroundColor: Colors.grey[300],
                           )
@@ -380,7 +467,7 @@ class UserCard extends StatelessWidget {
                             backgroundColor: const Color(0xFF6C63FF),
                             radius: 28,
                             child: Text(
-                              (user['name'] ?? 'U').substring(0, 1).toUpperCase(),
+                              (widget.user['name'] ?? 'U').substring(0, 1).toUpperCase(),
                               style: const TextStyle(
                                 color: Colors.white,
                                 fontSize: 20,
@@ -389,7 +476,7 @@ class UserCard extends StatelessWidget {
                             ),
                           ),
                   ),
-                  if (state == 'friend')
+                  if (widget.state == 'friend')
                     Positioned(
                       bottom: 0,
                       right: 0,
@@ -397,11 +484,10 @@ class UserCard extends StatelessWidget {
                         width: 16,
                         height: 16,
                         decoration: BoxDecoration(
-                          color: Colors.green,
+                          color: _isOnline ? Colors.green : Colors.grey,
                           borderRadius: BorderRadius.circular(8),
                           border: Border.all(color: Colors.white, width: 2),
                         ),
-                        child: const Icon(Icons.check, color: Colors.white, size: 10),
                       ),
                     ),
                 ],
@@ -412,23 +498,46 @@ class UserCard extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      user['name'] ?? 'Utilisateur sans nom',
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
+                    Row(
+                      children: [
+                        Text(
+                          widget.user['name'] ?? 'Utilisateur sans nom',
+                          style: const TextStyle(
+                            fontWeight: FontWeight.bold,
+                            color: Colors.white,
+                            fontSize: 16,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        if (widget.state == 'friend')
+                          Container(
+                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            decoration: BoxDecoration(
+                              color: _isOnline 
+                                  ? Colors.green.withOpacity(0.2) 
+                                  : Colors.grey.withOpacity(0.2),
+                              borderRadius: BorderRadius.circular(10),
+                            ),
+                            child: Text(
+                              _isOnline ? 'En ligne' : 'Hors ligne',
+                              style: TextStyle(
+                                color: _isOnline ? Colors.green : Colors.grey,
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      user['email'] ?? '',
+                      widget.user['email'] ?? '',
                       style: const TextStyle(
                         color: Colors.white70,
                         fontSize: 13,
                       ),
                     ),
-                    if (commonPrefs > 0)
+                    if (widget.commonPrefs > 0)
                       Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -445,8 +554,8 @@ class UserCard extends StatelessWidget {
                                 const Icon(Icons.favorite, color: Colors.blue, size: 14),
                                 const SizedBox(width: 4),
                                 Text(
-                                  '$commonPrefs intérêt${commonPrefs > 1 ? 's' : ''} commun${commonPrefs > 1 ? 's' : ''}',
-                                  style: const TextStyle(
+                                    '${widget.commonPrefs} intérêt${widget.commonPrefs > 1 ? 's' : ''} commun${widget.commonPrefs > 1 ? 's' : ''}',
+                                    style: const TextStyle(
                                     color: Colors.blue,
                                     fontSize: 11,
                                     fontWeight: FontWeight.bold,
@@ -470,9 +579,9 @@ class UserCard extends StatelessWidget {
   }
 
   Color _getStateColor() {
-    switch (state) {
+    switch (widget.state) {
       case 'friend':
-        return Colors.green;
+        return _isOnline ? Colors.green : Colors.grey;
       case 'received':
         return Colors.blue;
       case 'sent':
@@ -483,7 +592,7 @@ class UserCard extends StatelessWidget {
   }
 
   Widget _buildActionWidget() {
-    switch (state) {
+    switch (widget.state) {
       case 'friend':
         return Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -541,7 +650,7 @@ class UserCard extends StatelessWidget {
               ),
               child: IconButton(
                 icon: Icon(Icons.check, color: Colors.green, size: 20),
-                onPressed: onAccept,
+                onPressed: widget.onAccept,
                 tooltip: 'Accepter',
                 padding: EdgeInsets.all(8),
                 constraints: BoxConstraints(minWidth: 36, minHeight: 36),
@@ -555,7 +664,7 @@ class UserCard extends StatelessWidget {
               ),
               child: IconButton(
                 icon: Icon(Icons.close, color: Colors.red, size: 20),
-                onPressed: onReject,
+                onPressed: widget.onReject,
                 tooltip: 'Refuser',
                 padding: EdgeInsets.all(8),
                 constraints: BoxConstraints(minWidth: 36, minHeight: 36),
