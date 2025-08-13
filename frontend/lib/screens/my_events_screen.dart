@@ -9,6 +9,7 @@ import 'dart:ui';
 import '../widgets/planningo_app_bar.dart';
 import 'package:share_plus/share_plus.dart';
 import '../widgets/event_card_with_share.dart';
+import '../services/activity_service.dart';
 
 class MyEventsScreen extends StatefulWidget {
   final String userId; // To be passed during navigation
@@ -361,9 +362,10 @@ Come join us!
                   );
                 },
               ),
+              // Participations: uniquement mes événements rejoints et à venir
               FutureBuilder<List<dynamic>>(
                 key: ValueKey(_refreshKey),
-                future: fetchUpcomingActivities(),
+                future: fetchJoinedActivities(),
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return Center(child: CircularProgressIndicator());
@@ -371,7 +373,13 @@ Come join us!
                   if (snapshot.hasError) {
                     return Center(child: Text('Error: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
                   }
-                  final events = snapshot.data ?? [];
+                  final now = DateTime.now();
+                  final joined = snapshot.data ?? [];
+                  final events = joined.where((e) {
+                    final dateStr = e['date']?.toString();
+                    final dt = dateStr != null ? DateTime.tryParse(dateStr) : null;
+                    return dt != null && dt.isAfter(now);
+                  }).toList();
                                      if (events.isEmpty) {
                      return Center(
                        child: Column(
@@ -388,7 +396,7 @@ Come join us!
                        ),
                      );
                    }
-                                     return ListView.builder(
+                                      return ListView.builder(
                      padding: EdgeInsets.symmetric(vertical: 24, horizontal: 16),
                      itemCount: events.length,
                      itemBuilder: (context, index) {
@@ -549,6 +557,7 @@ Come join us!
                    );
                 },
               ),
+              // Finished: uniquement mes événements rejoints passés
               FutureBuilder<List<dynamic>>(
                 key: ValueKey(_refreshKey),
                 future: fetchJoinedActivities(),
@@ -559,7 +568,13 @@ Come join us!
                   if (snapshot.hasError) {
                     return Center(child: Text('Error: \\${snapshot.error}', style: TextStyle(color: Colors.white70)));
                   }
-                  final events = snapshot.data ?? [];
+                  final now = DateTime.now();
+                  final joined = snapshot.data ?? [];
+                  final events = joined.where((e) {
+                    final dateStr = e['date']?.toString();
+                    final dt = dateStr != null ? DateTime.tryParse(dateStr) : null;
+                    return dt != null && dt.isBefore(now);
+                  }).toList();
                   if (events.isEmpty) {
                     return Center(child: Text('Joined events', style: TextStyle(color: Colors.white70)));
                   }
@@ -630,6 +645,41 @@ Come join us!
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                   ),
+                                const SizedBox(height: 12),
+                                Align(
+                                  alignment: Alignment.centerRight,
+                                  child: OutlinedButton.icon(
+                                    onPressed: () async {
+                                      // Vérifier si déjà noté, sinon ouvrir détails
+                                      try {
+                                        final list = await ActivityService.getRatings(event['_id']);
+                                        final already = list.any((r) => r['user'] is String ? r['user'] == widget.userId : (r['user'] is Map ? r['user']['_id']?.toString() == widget.userId.toString() : false));
+                                        if (already) {
+                                          if (!mounted) return;
+                                          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vous avez déjà noté cet événement')));
+                                          return;
+                                        }
+                                      } catch (_) {}
+                                      final result = await Navigator.of(context).push(
+                                        MaterialPageRoute(
+                                          builder: (_) => EventDetailsScreen(event: {
+                                            ...event,
+                                            'currentUserId': widget.userId,
+                                          }),
+                                        ),
+                                      );
+                                      if (result != null) {
+                                        setState(() { _refreshKey++; });
+                                      }
+                                    },
+                                    icon: const Icon(Icons.star, color: Colors.amber),
+                                    label: const Text('Noter l\'événement'),
+                                    style: OutlinedButton.styleFrom(
+                                      foregroundColor: Colors.amber,
+                                      side: const BorderSide(color: Colors.amber),
+                                    ),
+                                  ),
+                                ),
                               ],
                             ),
                           ),

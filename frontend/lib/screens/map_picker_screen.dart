@@ -65,8 +65,12 @@ class _MapPickerScreenState extends State<MapPickerScreen> {
         ),
         children: [
           TileLayer(
-            urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+            urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+            subdomains: const ['a', 'b', 'c'],
             userAgentPackageName: 'com.example.frontend',
+            errorTileCallback: (tile, err, stack) {
+              // Ignore tile errors (offline or DNS issues)
+            },
           ),
           if (_selectedLocation != null)
             MarkerLayer(

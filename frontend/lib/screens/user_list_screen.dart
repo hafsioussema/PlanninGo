@@ -12,13 +12,14 @@ import '../services/friendship_service.dart';
 import 'package:geolocator/geolocator.dart';
 import 'dart:ui';
 import '../widgets/planningo_app_bar.dart';
+import 'trust_score_detail_screen.dart';
 
 class UserListScreen extends StatefulWidget {
   @override
   _UserListScreenState createState() => _UserListScreenState();
 }
 
-class _UserListScreenState extends State<UserListScreen> {
+class _UserListScreenState extends State<UserListScreen> with SingleTickerProviderStateMixin {
   // Helpers pour accès User/Map
   String? getUserId(dynamic user) => user is Map ? user['_id'] : (user is User ? user.id : null);
   String getUserName(dynamic user) => user is Map ? user['name'] : (user is User ? user.name : '');
@@ -32,13 +33,21 @@ class _UserListScreenState extends State<UserListScreen> {
   bool searching = false;
   TextEditingController searchController = TextEditingController();
   double _distanceKm = 10; // distance par défaut en km
+  late TabController _tabController;
 
   @override
   void initState() {
     super.initState();
+    _tabController = TabController(length: 2, vsync: this);
     users = UserService.getUsers();
     suggestions = _fetchSuggestions();
     _loadRole();
+  }
+
+  @override
+  void dispose() {
+    _tabController.dispose();
+    super.dispose();
   }
 
   Future<void> _loadRole() async {
@@ -163,20 +172,40 @@ class _UserListScreenState extends State<UserListScreen> {
         ),
         title: Text(user['name'] ?? '', style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold)),
         subtitle: Text(user['email'] ?? '', style: TextStyle(color: Colors.white70)),
-        trailing: IconButton(
-          icon: Icon(Icons.person_add),
-          onPressed: () async {
-            try {
-              await FriendshipService.sendInvitation(user['_id']);
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text('Invitation envoyée à \'${user['name']}\''), backgroundColor: Colors.green),
-              );
-            } catch (e) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-              );
-            }
-          },
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              icon: Icon(Icons.verified_user, color: Colors.deepPurple),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => TrustScoreDetailScreen(
+                      userId: user['_id'],
+                      userName: user['name'],
+                    ),
+                  ),
+                );
+              },
+              tooltip: 'Voir le score de confiance',
+            ),
+            IconButton(
+              icon: Icon(Icons.person_add),
+              onPressed: () async {
+                try {
+                  await FriendshipService.sendInvitation(user['_id']);
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text('Invitation envoyée à \'${user['name']}\''), backgroundColor: Colors.green),
+                  );
+                } catch (e) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                  );
+                }
+              },
+            ),
+          ],
         ),
       ),
     );
@@ -196,15 +225,15 @@ class _UserListScreenState extends State<UserListScreen> {
   }
 
   List<dynamic> getUserPreferences(dynamic user) {
-  if (user is Map) return user['preferences'] ?? [];
-  return [];
-}
+    if (user is Map) return user['preferences'] ?? [];
+    return [];
+  }
 
-int _commonPrefs(dynamic user, List<dynamic> myPrefs) {
-  final prefs = getUserPreferences(user);
-  if (prefs == null || myPrefs == null) return 0;
-  return prefs.where((p) => myPrefs.contains(p)).length;
-}
+  int _commonPrefs(dynamic user, List<dynamic> myPrefs) {
+    final prefs = getUserPreferences(user);
+    if (prefs == null || myPrefs == null) return 0;
+    return prefs.where((p) => myPrefs.contains(p)).length;
+  }
 
   Future<List<dynamic>> _getMyPrefs() async {
     final user = await AuthService.getUser();
@@ -224,15 +253,15 @@ int _commonPrefs(dynamic user, List<dynamic> myPrefs) {
 
   bool _shouldShowUser(dynamic user, String myId, List<dynamic> friends, List<dynamic> sent, List<dynamic> received) {
     final userId = getUserId(user);
-if (userId == myId) return false;
-final email = user is Map ? (user['email'] ?? '').toString().toLowerCase() : (user is User ? user.email.toLowerCase() : '');
-if (email == 'superadmin@planningo.com') return false;
-final role = user is Map ? (user['role'] ?? '').toString().replaceAll(' ', '').toLowerCase() : '';
-if (role.contains('superadmin')) return false;
-if (friends.any((f) => getUserId(f) == userId)) return false;
-if (sent.any((s) => getUserId(s['to']) == userId)) return false;
-if (received.any((r) => getUserId(r['from']) == userId)) return false;
-return true;
+    if (userId == myId) return false;
+    final email = user is Map ? (user['email'] ?? '').toString().toLowerCase() : (user is User ? user.email.toLowerCase() : '');
+    if (email == 'superadmin@planningo.com') return false;
+    final role = user is Map ? (user['role'] ?? '').toString().replaceAll(' ', '').toLowerCase() : '';
+    if (role.contains('superadmin')) return false;
+    if (friends.any((f) => getUserId(f) == userId)) return false;
+    if (sent.any((s) => getUserId(s['to']) == userId)) return false;
+    if (received.any((r) => getUserId(r['from']) == userId)) return false;
+    return true;
   }
 
   @override
@@ -240,7 +269,21 @@ return true;
     return Scaffold(
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
-      appBar: const PlanningoAppBar(title: 'Discover'),
+      appBar: AppBar(
+        title: Text('Discover'),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        bottom: TabBar(
+          controller: _tabController,
+          tabs: [
+            Tab(text: 'Suggestions'),
+            Tab(text: 'Tous les utilisateurs'),
+          ],
+          indicatorColor: Colors.white,
+          labelColor: Colors.white,
+          unselectedLabelColor: Colors.white70,
+        ),
+      ),
       body: Container(
         decoration: const BoxDecoration(
           gradient: LinearGradient(
@@ -250,349 +293,280 @@ return true;
           ),
         ),
         child: SafeArea(
-          child: Column(
+          child: TabBarView(
+            controller: _tabController,
             children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 80, 16, 8),
-                child: TextField(
-                controller: searchController,
-                onChanged: _onSearch,
-                style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold),
-                decoration: InputDecoration(
-                  hintText: 'Search for a user...',
-                  hintStyle: TextStyle(color: Colors.deepPurple.shade200),
-                  prefixIcon: Icon(Icons.search, color: Colors.deepPurple),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    borderSide: BorderSide.none,
-                  ),
-                  contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16),
-                ),
-              ),
-            ),
-            if (searching) LinearProgressIndicator(color: Colors.deepPurple),
-            if (searchQuery.isNotEmpty)
-              Expanded(
-                child: searchResults.isEmpty && !searching
-                    ? Center(child: Text('No results found.', style: TextStyle(color: Colors.white70)))
-                    : ListView(
-                        children: searchResults.map((user) => _buildUserTile(user)).toList(),
-                      ),
-              )
-            else ...[
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Row(
-                  children: [
-                    Text('Distance:', style: TextStyle(color: Colors.white)),
-                    Expanded(
-                      child: Slider(
-                        value: _distanceKm,
-                        min: 1,
-                        max: 50,
-                        divisions: 49,
-                        label: ' ${_distanceKm.round()} km',
-                        onChanged: (value) {
-                          setState(() {
-                            _distanceKm = value;
-                            suggestions = _fetchSuggestions();
-                          });
-                        },
-                      ),
-                    ),
-                    Text('${_distanceKm.round()} km', style: TextStyle(color: Colors.white)),
-                  ],
-                ),
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('Suggestions for you', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                ),
-              ),
-              FutureBuilder<List<dynamic>>(
-                future: Future.wait([suggestions, _getMyPrefs(), _getFriendshipData(), AuthService.getUser()]),
-                builder: (context, snapshot) {
-                  if (snapshot.connectionState == ConnectionState.waiting) {
-                    return Center(
-                      child: Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          CircularProgressIndicator(color: Colors.deepPurple),
-                          SizedBox(height: 8),
-                          Text('Searching for suggestions...', style: TextStyle(color: Colors.white70)),
-                        ],
-                      ),
-                    );
-                  } else if (snapshot.hasError) {
-                    print('❌ FutureBuilder error: ${snapshot.error}');
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.error, color: Colors.red, size: 32),
-                            SizedBox(height: 8),
-                            Text('Error loading suggestions', style: TextStyle(color: Colors.white70)),
-                            SizedBox(height: 4),
-                            Text('${snapshot.error}', style: TextStyle(color: Colors.red, fontSize: 12)),
-                            SizedBox(height: 8),
-                            ElevatedButton(
-                              onPressed: () {
-                                setState(() {
-                                  suggestions = _fetchSuggestions();
-                                });
-                              },
-                              child: Text('Retry'),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  } else if (!snapshot.hasData) {
-                    print('❌ No data in snapshot');
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(child: Text('No data available.', style: TextStyle(color: Colors.white70))),
-                    );
-                  } else if (snapshot.data![0].isEmpty) {
-                    print('ℹ️ Empty suggestions list');
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 16),
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(Icons.people_outline, color: Colors.white70, size: 32),
-                            SizedBox(height: 8),
-                            Text('No suggestions for now.', style: TextStyle(color: Colors.white70)),
-                            SizedBox(height: 4),
-                            Text('Try adjusting the distance or your interests.', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                          ],
-                        ),
-                      ),
-                    );
-                  } else {
-                    final users = snapshot.data![0];
-                    final myPrefs = snapshot.data![1];
-                    final friendshipData = snapshot.data![2];
-                    final myUser = snapshot.data![3];
-                    final myId = myUser['_id'];
-                    final friends = friendshipData['friends'];
-                    final sent = friendshipData['sent'];
-                    final received = friendshipData['received'];
-                    
-                    print('📊 Suggestions data:');
-                    print('  - Total users: ${users.length}');
-                    print('  - My preferences: ${myPrefs.length}');
-                    print('  - Friends: ${friends.length}');
-                    print('  - Sent invitations: ${sent.length}');
-                    print('  - Received invitations: ${received.length}');
-                    
-                    final filteredUsers = users.where((user) => _shouldShowUser(user, myId, friends, sent, received)).toList();
-                    print('  - Filtered users to show: ${filteredUsers.length}');
-                    
-                    if (filteredUsers.isEmpty) {
-                      return Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        child: Center(
-                          child: Column(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Icon(Icons.filter_list_off, color: Colors.white70, size: 32),
-                              SizedBox(height: 8),
-                              Text('All suggestions are already your friends!', style: TextStyle(color: Colors.white70)),
-                              SizedBox(height: 4),
-                              Text('Try adjusting the distance to find new users.', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                            ],
-                          ),
-                        ),
-                      );
-                    }
-                    
-                    return SizedBox(
-                      height: 160, // increased to avoid overflow
-                      child: ListView(
-                        scrollDirection: Axis.horizontal,
-                        children: filteredUsers.map<Widget>((user) {
-                          String state = 'add';
-                          if (friends.any((f) => f['_id'] == user['_id'])) state = 'friend';
-                          if (sent.any((s) => s['to']['_id'] == user['_id'])) state = 'sent';
-                          if (received.any((r) => r['from']['_id'] == user['_id'])) state = 'received';
-                          return Container(
-                            width: 320,
-                            margin: EdgeInsets.only(right: 12),
-                            child: UserCard(
-                              user: user,
-                              commonPrefs: _commonPrefs(user, myPrefs),
-                              state: state,
-                              onAdd: () async {
-                                try {
-                                  await FriendshipService.sendInvitation(user['_id']);
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text('Invitation sent to \'${user['name']}\''), backgroundColor: Colors.green),
-                                  );
-                                } catch (e) {
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-                                  );
-                                }
-                              },
-                              distance: user['distance'],
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                    );
-                  }
-                },
-              ),
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                child: Align(
-                  alignment: Alignment.centerLeft,
-                  child: Text('All Users', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
-                ),
-              ),
-              Expanded(
-                child: FutureBuilder<List<dynamic>>(
-                  future: Future.wait([users, _getMyPrefs(), _getFriendshipData(), AuthService.getUser()]),
-                  builder: (context, snapshot) {
-                    if (snapshot.connectionState == ConnectionState.waiting) {
-                      return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
-                    } else if (snapshot.hasError || !snapshot.hasData || snapshot.data![0].isEmpty) {
-                      return Center(child: Text('No users found.', style: TextStyle(color: Colors.white70)));
-                    } else {
-                      final usersList = snapshot.data![0];
-
-
-                      final myPrefs = snapshot.data![1];
-                      final friendshipData = snapshot.data![2];
-                      final myUser = snapshot.data![3];
-                      final myId = myUser['_id'];
-                      final friends = friendshipData['friends'];
-                      final sent = friendshipData['sent'];
-                      final received = friendshipData['received'];
-                      return ListView(
-                        children: usersList.where((user) => _shouldShowUser(user, myId, friends, sent, received)).map<Widget>((user) {
-  String state = 'add';
-  final userId = getUserId(user);
-  if (friends.any((f) => getUserId(f) == userId)) state = 'friend';
-  if (sent.any((s) => getUserId(s['to']) == userId)) state = 'sent';
-  if (received.any((r) => getUserId(r['from']) == userId)) state = 'received';
-  return UserCard(
-    user: user is Map ? user : {
-      '_id': userId,
-      'name': getUserName(user),
-      'photo': getUserPhoto(user),
-      // Add other fields if needed for UserCard
-    },
-    commonPrefs: _commonPrefs(user, myPrefs),
-    state: state,
-    onAdd: () async {
-      try {
-        if (userId != null) {
-  await FriendshipService.sendInvitation(userId);
-}
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Invitation sent to \'' + getUserName(user) + '\''), backgroundColor: Colors.green),
-        );
-      } catch (e) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-        );
-      }
-    },
-  );
-}).toList(),
-                      );
-                    }
-                  },
-                ),
-              ),
-            ]
+              // Tab 1: Suggestions
+              _buildSuggestionsTab(),
+              // Tab 2: Tous les utilisateurs
+              _buildAllUsersTab(),
             ],
           ),
         ),
       ),
-      floatingActionButton: null,
     );
   }
-}
 
-class CreateAdminDialog extends StatefulWidget {
-  @override
-  _CreateAdminDialogState createState() => _CreateAdminDialogState();
-}
-
-class _CreateAdminDialogState extends State<CreateAdminDialog> {
-  final _formKey = GlobalKey<FormState>();
-  final _nameController = TextEditingController();
-  final _emailController = TextEditingController();
-  bool _isLoading = false;
-  String? _error;
-
-  @override
-  Widget build(BuildContext context) {
-    return AlertDialog(
-      title: Text('Create an Administrator'),
-      content: Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextFormField(
-              controller: _nameController,
-              decoration: InputDecoration(labelText: 'Name'),
-              validator: (value) => value == null || value.isEmpty ? 'Name required' : null,
-            ),
-            TextFormField(
-              controller: _emailController,
-              decoration: InputDecoration(labelText: 'Email'),
-              validator: (value) => value == null || value.isEmpty ? 'Email required' : null,
-            ),
-            if (_error != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 8.0),
-                child: Text(_error!, style: TextStyle(color: Colors.red)),
+  Widget _buildSuggestionsTab() {
+    return Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 80, 16, 8),
+          child: TextField(
+            controller: searchController,
+            onChanged: _onSearch,
+            style: TextStyle(color: Colors.deepPurple, fontWeight: FontWeight.bold),
+            decoration: InputDecoration(
+              hintText: 'Search for a user...',
+              hintStyle: TextStyle(color: Colors.deepPurple.shade200),
+              prefixIcon: Icon(Icons.search, color: Colors.deepPurple),
+              filled: true,
+              fillColor: Colors.white,
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(16),
+                borderSide: BorderSide.none,
               ),
-          ],
+              contentPadding: EdgeInsets.symmetric(vertical: 0, horizontal: 16),
+            ),
+          ),
         ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: _isLoading ? null : () => Navigator.of(context).pop(false),
-          child: Text('Cancel'),
-        ),
-        ElevatedButton(
-          onPressed: _isLoading
-              ? null
-              : () async {
-                  if (!_formKey.currentState!.validate()) return;
-                  setState(() {
-                    _isLoading = true;
-                    _error = null;
-                  });
+        if (searching) LinearProgressIndicator(color: Colors.deepPurple),
+        if (searchQuery.isNotEmpty)
+          Expanded(
+            child: searchResults.isEmpty && !searching
+                ? Center(child: Text('No results found.', style: TextStyle(color: Colors.white70)))
+                : ListView(
+                    children: searchResults.map((user) => _buildUserTile(user)).toList(),
+                  ),
+          )
+        else ...[
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Row(
+              children: [
+                Text('Distance:', style: TextStyle(color: Colors.white)),
+                Expanded(
+                  child: Slider(
+                    value: _distanceKm,
+                    min: 1,
+                    max: 50,
+                    divisions: 49,
+                    label: ' ${_distanceKm.round()} km',
+                    onChanged: (value) {
+                      setState(() {
+                        _distanceKm = value;
+                        suggestions = _fetchSuggestions();
+                      });
+                    },
+                  ),
+                ),
+                Text('${_distanceKm.round()} km', style: TextStyle(color: Colors.white)),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text('Suggestions for you', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+            ),
+          ),
+          FutureBuilder<List<dynamic>>(
+            future: Future.wait([suggestions, _getMyPrefs(), _getFriendshipData(), AuthService.getUser()]),
+            builder: (context, snapshot) {
+              if (snapshot.connectionState == ConnectionState.waiting) {
+                return Center(
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      CircularProgressIndicator(color: Colors.deepPurple),
+                      SizedBox(height: 8),
+                      Text('Searching for suggestions...', style: TextStyle(color: Colors.white70)),
+                    ],
+                  ),
+                );
+              } else if (snapshot.hasError) {
+                print('❌ FutureBuilder error: ${snapshot.error}');
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.error, color: Colors.red, size: 32),
+                        SizedBox(height: 8),
+                        Text('Error loading suggestions', style: TextStyle(color: Colors.white70)),
+                        SizedBox(height: 4),
+                        Text('${snapshot.error}', style: TextStyle(color: Colors.red, fontSize: 12)),
+                        SizedBox(height: 8),
+                        ElevatedButton(
+                          onPressed: () {
+                            setState(() {
+                              suggestions = _fetchSuggestions();
+                            });
+                          },
+                          child: Text('Retry'),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              } else if (!snapshot.hasData) {
+                print('❌ No data in snapshot');
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Center(child: Text('No data available.', style: TextStyle(color: Colors.white70))),
+                );
+              } else if (snapshot.data![0].isEmpty) {
+                print('ℹ️ Empty suggestions list');
+                return Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 16),
+                  child: Center(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Icon(Icons.people_outline, color: Colors.white70, size: 32),
+                        SizedBox(height: 8),
+                        Text('No suggestions for now.', style: TextStyle(color: Colors.white70)),
+                        SizedBox(height: 4),
+                        Text('Try adjusting the distance or your interests.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                      ],
+                    ),
+                  ),
+                );
+              } else {
+                final users = snapshot.data![0];
+                final myPrefs = snapshot.data![1];
+                final friendshipData = snapshot.data![2];
+                final myUser = snapshot.data![3];
+                final myId = myUser['_id'];
+                final friends = friendshipData['friends'];
+                final sent = friendshipData['sent'];
+                final received = friendshipData['received'];
+                
+                print('📊 Suggestions data:');
+                print('  - Total users: ${users.length}');
+                print('  - My preferences: ${myPrefs.length}');
+                print('  - Friends: ${friends.length}');
+                print('  - Sent invitations: ${sent.length}');
+                print('  - Received invitations: ${received.length}');
+                
+                final filteredUsers = users.where((user) => _shouldShowUser(user, myId, friends, sent, received)).toList();
+                print('  - Filtered users to show: ${filteredUsers.length}');
+                
+                if (filteredUsers.isEmpty) {
+                  return Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(Icons.filter_list_off, color: Colors.white70, size: 32),
+                          SizedBox(height: 8),
+                          Text('All suggestions are already your friends!', style: TextStyle(color: Colors.white70)),
+                          SizedBox(height: 4),
+                          Text('Try adjusting the distance to find new users.', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                        ],
+                      ),
+                    ),
+                  );
+                }
+                
+                return SizedBox(
+                  height: 160, // increased to avoid overflow
+                  child: ListView(
+                    scrollDirection: Axis.horizontal,
+                    children: filteredUsers.map<Widget>((user) {
+                      String state = 'add';
+                      if (friends.any((f) => f['_id'] == user['_id'])) state = 'friend';
+                      if (sent.any((s) => s['to']['_id'] == user['_id'])) state = 'sent';
+                      if (received.any((r) => r['from']['_id'] == user['_id'])) state = 'received';
+                      return Container(
+                        width: 320,
+                        margin: EdgeInsets.only(right: 12),
+                        child: UserCard(
+                          user: user,
+                          commonPrefs: _commonPrefs(user, myPrefs),
+                          state: state,
+                          onAdd: () async {
+                            try {
+                              await FriendshipService.sendInvitation(user['_id']);
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text('Invitation sent to \'${user['name']}\''), backgroundColor: Colors.green),
+                              );
+                            } catch (e) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                              );
+                            }
+                          },
+                          distance: user['distance'],
+                        ),
+                      );
+                    }).toList(),
+                  ),
+                );
+              }
+            },
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildAllUsersTab() {
+    return FutureBuilder<List<dynamic>>(
+      future: Future.wait([users, _getMyPrefs(), _getFriendshipData(), AuthService.getUser()]),
+      builder: (context, snapshot) {
+        if (snapshot.connectionState == ConnectionState.waiting) {
+          return Center(child: CircularProgressIndicator(color: Colors.deepPurple));
+        } else if (snapshot.hasError || !snapshot.hasData || snapshot.data![0].isEmpty) {
+          return Center(child: Text('No users found.', style: TextStyle(color: Colors.white70)));
+        } else {
+          final usersList = snapshot.data![0];
+          final myPrefs = snapshot.data![1];
+          final friendshipData = snapshot.data![2];
+          final myUser = snapshot.data![3];
+          final myId = myUser['_id'];
+          final friends = friendshipData['friends'];
+          final sent = friendshipData['sent'];
+          final received = friendshipData['received'];
+          
+          return ListView(
+            children: usersList.where((user) => _shouldShowUser(user, myId, friends, sent, received)).map<Widget>((user) {
+              String state = 'add';
+              final userId = getUserId(user);
+              if (friends.any((f) => getUserId(f) == userId)) state = 'friend';
+              if (sent.any((s) => getUserId(s['to']) == userId)) state = 'sent';
+              if (received.any((r) => getUserId(r['from']) == userId)) state = 'received';
+              return UserCard(
+                user: user is Map ? user : {
+                  '_id': userId,
+                  'name': getUserName(user),
+                  'photo': getUserPhoto(user),
+                  // Add other fields if needed for UserCard
+                },
+                commonPrefs: _commonPrefs(user, myPrefs),
+                state: state,
+                onAdd: () async {
                   try {
-                    await AdminService.createAdmin(
-                      name: _nameController.text.trim(),
-                      email: _emailController.text.trim(),
+                    if (userId != null) {
+                      await FriendshipService.sendInvitation(userId);
+                    }
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text('Invitation sent to \'' + getUserName(user) + '\''), backgroundColor: Colors.green),
                     );
-                    Navigator.of(context).pop(true);
                   } catch (e) {
-                    setState(() {
-                      _error = e.toString().replaceAll('Exception: ', '');
-                      _isLoading = false;
-                    });
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                    );
                   }
                 },
-          child: _isLoading ? CircularProgressIndicator(color: Colors.white) : Text('Create'),
-        ),
-      ],
+              );
+            }).toList(),
+          );
+        }
+      },
     );
   }
 }

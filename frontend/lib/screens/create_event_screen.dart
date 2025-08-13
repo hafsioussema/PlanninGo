@@ -8,7 +8,9 @@ import 'map_picker_screen.dart';
 import '../config.dart';
 import '../services/auth_service.dart';
 import 'dart:convert';
+import '../services/activity_service.dart';
 import 'dart:ui';
+import 'trust_score_help_screen.dart';
 
 class CreateEventScreen extends StatefulWidget {
   final Map<String, dynamic>? event;
@@ -22,6 +24,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final _titleController = TextEditingController();
   final _descController = TextEditingController();
   final _priceController = TextEditingController();
+  bool _isSubmitting = false;
 
   File? _thumbnail;
   List<File> _images = [];
@@ -93,8 +96,23 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   }
 
   Future<void> _submit() async {
+    if (_isSubmitting) return;
     print('DEBUG: _submit called');
+    setState(() { _isSubmitting = true; });
     try {
+      // Basic validation
+      if (_titleController.text.trim().isEmpty || _descController.text.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Title et description sont obligatoires')));
+        return;
+      }
+      if (_category == null || _category!.trim().isEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Veuillez choisir une catégorie')));
+        return;
+      }
+      if (_eventDate == null) {
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Veuillez choisir une date')));
+        return;
+      }
       final user = await AuthService.getUser();
       print('USER DEBUG: ' + user.toString());
       if (user == null || user['_id'] == null) {
@@ -102,6 +120,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('User not logged in.')));
         return;
       }
+      final token = await AuthService.getToken();
       final creatorId = user['_id'].toString();
       final eventDateTime = DateTime(
         _eventDate!.year,
@@ -116,6 +135,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           ? Uri.parse('${AppConfig.eventsApiUrl}/${widget.event!['_id']}')
           : Uri.parse(AppConfig.eventsApiUrl);
       var request = http.MultipartRequest(isEdit ? 'PATCH' : 'POST', uri);
+      if (token != null) {
+        request.headers['Authorization'] = 'Bearer ' + token;
+      }
 
       request.fields['title'] = _titleController.text;
       request.fields['description'] = _descController.text;
@@ -138,9 +160,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         request.files.add(await http.MultipartFile.fromPath('images', img.path));
       }
 
-      showDialog(context: context, barrierDismissible: false, builder: (_) => Center(child: CircularProgressIndicator()));
+      showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
       var response = await request.send();
-      Navigator.of(context).pop();
+      if (mounted && Navigator.canPop(context)) {
+        Navigator.of(context).pop();
+      }
 
       print('RESPONSE STATUS: ' + response.statusCode.toString());
       final responseBody = await response.stream.bytesToString();
@@ -148,15 +172,129 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
 
       if (response.statusCode == 201 || response.statusCode == 200) {
         final data = jsonDecode(responseBody);
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isEdit ? 'Event updated!' : 'Event created!')));
-        Navigator.of(context).pop(data['activity']);
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isEdit ? 'Event updated!' : 'Event created!')));
+          if (Navigator.canPop(context)) {
+            Navigator.of(context).pop(data['activity']);
+          }
+        }
       } else {
-        ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error during submission')));
+        // Gestion des erreurs avec le nouveau système
+        if (response.statusCode == 403) {
+          final responseData = jsonDecode(responseBody);
+          if (responseData['data']?['requiresApproval'] == true) {
+            // Proposer une demande d'approbation
+            final ok = await showDialog<bool>(
+              context: context,
+              builder: (context) => AlertDialog(
+                title: const Text('Score de confiance insuffisant'),
+                content: Text(responseData['data']['message'] ?? 'Votre score est trop faible pour créer un événement directement. Voulez-vous envoyer une demande d\'approbation à un administrateur ?'),
+                actions: [
+                  TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annuler')),
+                  ElevatedButton(onPressed: () => Navigator.pop(context, true), child: const Text('Envoyer la demande')),
+                ],
+              ),
+            );
+            if (ok == true) {
+              try {
+                // Créer le payload pour la demande d'approbation
+                final eventPayload = {
+                  'title': _titleController.text,
+                  'description': _descController.text,
+                  'category': _category ?? '',
+                  'date': eventDateTime.toIso8601String(),
+                  'eventType': _eventType,
+                  'price': _priceController.text,
+                  'creator': creatorId,
+                  if (_selectedLocation != null) 'latitude': _selectedLocation!.latitude,
+                  if (_selectedLocation != null) 'longitude': _selectedLocation!.longitude,
+                };
+                
+                await ActivityService.createPublishRequest(eventPayload);
+                if (!mounted) return;
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Demande d\'approbation envoyée avec succès !'), 
+                    backgroundColor: Colors.orange
+                  )
+                );
+                if (Navigator.canPop(context)) {
+                  Navigator.pop(context, true);
+                }
+              } catch (e) {
+                if (mounted) {
+                  ScaffoldMessenger.of(context).showSnackBar(
+                    SnackBar(
+                      content: Text('Erreur lors de l\'envoi de la demande: ${e.toString()}'),
+                      backgroundColor: Colors.red
+                    )
+                  );
+                }
+              }
+            }
+          } else {
+            ScaffoldMessenger.of(context).showSnackBar(
+              SnackBar(
+                content: Text(responseData['data']?['message'] ?? 'Score de confiance insuffisant'),
+                backgroundColor: Colors.red
+              )
+            );
+          }
+        } else if (response.statusCode == 400) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Champs obligatoires manquants')));
+        } else if (response.statusCode == 401) {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Non autorisé. Veuillez vous reconnecter.')));
+        } else if (response.statusCode == 429) {
+          final responseData = jsonDecode(responseBody);
+          final showHelp = await showDialog<bool>(
+            context: context,
+            builder: (context) => AlertDialog(
+              title: Text('Limite hebdomadaire atteinte'),
+              content: Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(responseData['data']?['message'] ?? 'Limite d\'événements atteinte cette semaine'),
+                  SizedBox(height: 16),
+                  Text(
+                    'Voulez-vous voir comment améliorer votre score de confiance ?',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                ],
+              ),
+              actions: [
+                TextButton(
+                  onPressed: () => Navigator.pop(context, false),
+                  child: Text('Fermer'),
+                ),
+                ElevatedButton(
+                  onPressed: () => Navigator.pop(context, true),
+                  child: Text('Voir l\'aide'),
+                ),
+              ],
+            ),
+          );
+          
+          if (showHelp == true) {
+            Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (context) => TrustScoreHelpScreen(),
+              ),
+            );
+          }
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Erreur: ${response.statusCode}')));
+        }
       }
     } catch (e, stack) {
       print('EXCEPTION in _submit: ' + e.toString());
       print(stack);
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Internal error: ' + e.toString())));
+    } finally {
+      if (mounted) {
+        setState(() { _isSubmitting = false; });
+      }
     }
   }
 
@@ -402,7 +540,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     ),
                     SizedBox(height: 20),
                     ElevatedButton(
-                      onPressed: _submit,
+                      onPressed: _isSubmitting ? null : _submit,
                       child: Text('Create Event'),
                       style: ElevatedButton.styleFrom(
                         backgroundColor: Color(0xFF6C63FF),

@@ -1,5 +1,7 @@
 const mongoose = require('mongoose');
 const Activity = require('../models/Activity');
+const EventRating = require('../models/EventRating');
+const EventFeedback = require('../models/EventFeedback');
 
 async function createActivity(data) {
   // Les champs sont déjà validés et formatés dans le contrôleur
@@ -72,4 +74,48 @@ async function getSuggestedActivities(userId) {
   return suggestedActivities;
 }
 
-module.exports = { createActivity, getAllActivities, updateActivity, deleteActivity, getSuggestedActivities }; 
+async function rateActivity({ activityId, userId, rating, comment }) {
+  const activity = await Activity.findById(activityId);
+  if (!activity) throw new Error('Activity not found');
+  const now = new Date();
+  // Autoriser la notation si l'événement est marqué comme terminé OU si la date est passée
+  if (activity.status !== 'completed' && !(activity.date && activity.date < now)) {
+    throw new Error('Activity not completed yet');
+  }
+  if (!activity.participants.map(id => id.toString()).includes(userId.toString())) {
+    throw new Error('Only participants can rate');
+  }
+  // Autoriser une seule note par participant (pas de mise à jour)
+  const existing = await EventRating.findOne({ activity: activityId, user: userId });
+  if (existing) {
+    const err = new Error('Already rated');
+    err.status = 409;
+    throw err;
+  }
+  const doc = await EventRating.create({ activity: activityId, user: userId, rating, comment: comment || '' });
+  return doc;
+}
+
+async function getActivityRatings(activityId) {
+  return EventRating.find({ activity: activityId }).populate('user', 'name email');
+}
+
+async function addFeedback({ activityId, userId, text, images }) {
+  const activity = await Activity.findById(activityId);
+  if (!activity) throw new Error('Activity not found');
+  const now = new Date();
+  if (activity.status !== 'completed' && !(activity.date && activity.date < now)) {
+    throw new Error('Activity not completed yet');
+  }
+  if (!activity.participants.map(id => id.toString()).includes(userId.toString())) {
+    throw new Error('Only participants can post feedback');
+  }
+  const doc = await EventFeedback.create({ activity: activityId, user: userId, text: text || '', images: images || [] });
+  return doc;
+}
+
+async function getFeedback(activityId) {
+  return EventFeedback.find({ activity: activityId }).populate('user', 'name email photo');
+}
+
+module.exports = { createActivity, getAllActivities, updateActivity, deleteActivity, getSuggestedActivities, rateActivity, getActivityRatings, addFeedback, getFeedback };

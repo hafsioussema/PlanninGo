@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:planningo/screens/face_recognition_screen.dart';
+import '../screens/face_recognition_screen.dart';
 
 class UserAvatarWithFaceRecognition extends StatefulWidget {
   final String userId;

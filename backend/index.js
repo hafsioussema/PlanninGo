@@ -12,7 +12,7 @@ const server = http.createServer(app);
 // Configuration CORS pour Express
 app.use(cors({
   origin: "*", // À remplacer par votre URL frontend en production
-  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
   allowedHeaders: ["Content-Type", "Authorization"]
 }));
 app.use(express.json());
@@ -119,7 +119,18 @@ createSuperAdmin().catch(err => {
     console.error('Erreur création super admin:', err);
   }
 });
-connectDB();
+// Connect DB and ensure indexes for critical models
+connectDB().then(async () => {
+  try {
+    await require('./models/Report').init();
+    await require('./models/Review').init();
+  await require('./models/EventRating').init();
+  await require('./models/EventFeedback').init();
+    console.log('Indexes ensured for Report and Review');
+  } catch (e) {
+    console.error('Error ensuring model indexes:', e);
+  }
+});
 
 const PORT = process.env.PORT || 5050;
 server.listen(PORT, '0.0.0.0', () => {

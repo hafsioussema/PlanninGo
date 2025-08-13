@@ -1,8 +1,10 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
+import '../config.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FaceRecognitionService {
-  static const String baseUrl = 'http://your-api-url/api/face-recognition';
+  static String get baseUrl => '${AppConfig.apiBaseUrl}/api/face-recognition';
 
   // Enregistrer un nouveau visage
   Future<bool> registerFace(String userId, String imageBase64) async {
@@ -11,7 +13,7 @@ class FaceRecognitionService {
         Uri.parse('$baseUrl/register'),
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': 'Bearer ${await getToken()}', // Implémentez getToken() selon votre système d'auth
+          'Authorization': 'Bearer ${await _getToken()}',
         },
         body: jsonEncode({
           'userId': userId,
@@ -55,5 +57,10 @@ class FaceRecognitionService {
   // Convertir l'image en base64
   String imageToBase64(List<int> imageBytes) {
     return base64Encode(imageBytes);
+  }
+
+  static Future<String?> _getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('auth_token');
   }
 }

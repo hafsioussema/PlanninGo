@@ -27,6 +27,24 @@ class UserService {
   }
 }
 
+  // GET all users as Map (for new interface)
+  static Future<List<Map<String, dynamic>>> getAllUsers() async {
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('auth_token');
+    final headers = <String, String>{};
+    if (token != null) {
+      headers['Authorization'] = 'Bearer $token';
+    }
+    final response = await http.get(Uri.parse(baseUrl), headers: headers);
+    if (response.statusCode == 200) {
+      final data = jsonDecode(response.body);
+      final List usersRaw = data['users'] ?? [];
+      return usersRaw.map((u) => Map<String, dynamic>.from(u)).toList();
+    } else {
+      throw Exception('Erreur lors de la récupération des utilisateurs');
+    }
+  }
+
   // POST create user
   static Future<dynamic> createUser(Map<String, dynamic> user) async {
     final response = await http.post(

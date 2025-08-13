@@ -48,28 +48,19 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
     });
   }
 
-  void _deleteReport(String id) async {
-    final confirm = await showDialog<bool>(
-      context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Delete Report'),
-        content: const Text('Are you sure you want to delete this report?'),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Cancel')),
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Delete', style: TextStyle(color: Colors.red))),
-        ],
-      ),
-    );
-    if (confirm == true) {
-      await ReportService.deleteReport(id);
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report deleted'), backgroundColor: Colors.red));
-      _refreshReports();
-    }
+  // delete disabled (moderation only)
+
+  Future<void> _approve(String id) async {
+    await ReportService.approveReport(id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signalement approuvé'), backgroundColor: Colors.green));
+    _refreshReports();
   }
 
-  void _markAsResolved(String id) async {
-    await ReportService.markAsResolved(id);
-    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Report marked as resolved'), backgroundColor: Colors.green));
+  Future<void> _reject(String id) async {
+    await ReportService.rejectReport(id);
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signalement rejeté'), backgroundColor: Colors.orange));
     _refreshReports();
   }
 
@@ -130,8 +121,8 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                       separatorBuilder: (_, __) => const SizedBox(height: 12),
                       itemBuilder: (context, i) {
                         final report = _filteredReports[i];
-                        final status = (report['status'] ?? 'new').toString().toLowerCase();
-                        final statusColor = status == 'resolved' ? Colors.green : Colors.orange;
+                        final status = (report['status'] ?? 'pending').toString().toLowerCase();
+                        final statusColor = status == 'approved' ? Colors.green : status == 'rejected' ? Colors.red : Colors.orange;
                         return Card(
                           elevation: 4,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -155,22 +146,24 @@ class _AdminReportsScreenState extends State<AdminReportsScreen> {
                                     borderRadius: BorderRadius.circular(10),
                                   ),
                                   child: Text(
-                                    status == 'resolved' ? 'Resolved' : 'New',
+                                     status == 'approved' ? 'Approved' : status == 'rejected' ? 'Rejected' : 'Pending',
                                     style: TextStyle(color: statusColor, fontWeight: FontWeight.bold, fontSize: 12),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
-                                if (status != 'resolved')
+                                if (status == 'pending') ...[
                                   IconButton(
-                                    icon: const Icon(Icons.check, color: Colors.green),
-                                    tooltip: 'Mark as resolved',
-                                    onPressed: () => _markAsResolved(report['_id']),
+                                    icon: const Icon(Icons.check_circle, color: Colors.green),
+                                    tooltip: 'Approuver',
+                                    onPressed: () => _approve(report['_id']),
                                   ),
-                                IconButton(
-                                  icon: const Icon(Icons.delete, color: Colors.red),
-                                  tooltip: 'Delete',
-                                  onPressed: () => _deleteReport(report['_id']),
-                                ),
+                                  IconButton(
+                                    icon: const Icon(Icons.cancel, color: Colors.red),
+                                    tooltip: 'Rejeter',
+                                    onPressed: () => _reject(report['_id']),
+                                  ),
+                                ],
+                                // Delete action removed (no direct deletion in moderation flow)
                               ],
                             ),
                           ),

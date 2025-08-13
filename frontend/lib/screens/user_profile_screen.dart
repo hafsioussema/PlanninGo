@@ -3,6 +3,7 @@ import 'package:intl/intl.dart';
 import '../services/user_service.dart';
 import '../services/activity_service.dart';
 import '../config.dart';
+import 'trust_score_detail_screen.dart';
 
 class UserProfileScreen extends StatefulWidget {
   final String userId;
@@ -64,6 +65,24 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         backgroundColor: Color(0xFF6C63FF),
         foregroundColor: Colors.white,
         elevation: 0,
+        actions: [
+          // Bouton pour voir le trust score
+          IconButton(
+            icon: Icon(Icons.verified_user),
+            onPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(
+                  builder: (context) => TrustScoreDetailScreen(
+                    userId: widget.userId,
+                    userName: widget.userName,
+                  ),
+                ),
+              );
+            },
+            tooltip: 'Voir le score de confiance',
+          ),
+        ],
       ),
       body: _isLoading
           ? Center(child: CircularProgressIndicator(color: Color(0xFF6C63FF)))
@@ -125,6 +144,34 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           // Activités récentes
           if (_userStats != null && _userStats!['recentActivities'] != null)
             _buildRecentActivitiesSection(),
+          
+          // Bouton pour voir le trust score
+          Padding(
+            padding: EdgeInsets.all(16),
+            child: ElevatedButton.icon(
+              icon: Icon(Icons.verified_user),
+              label: Text('Voir le score de confiance'),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: Color(0xFF6C63FF),
+                foregroundColor: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+              ),
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (context) => TrustScoreDetailScreen(
+                      userId: widget.userId,
+                      userName: widget.userName,
+                    ),
+                  ),
+                );
+              },
+            ),
+          ),
           
           SizedBox(height: 24),
         ],

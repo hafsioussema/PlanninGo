@@ -4,8 +4,12 @@ import 'users_map_screen.dart';
 import 'user_list_screen.dart';
 import 'admin_events_screen.dart';
 import 'admin_stats_screen.dart';
+import 'admin_approvals_screen.dart';
+import 'admin_reports_screen.dart';
 import 'profile_screen.dart';
 import '../services/auth_service.dart';
+import '../services/admin_service.dart';
+import '../widgets/create_admin_dialog.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'dart:convert';
 
@@ -146,6 +150,28 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                       onTap: () {
                         Navigator.of(context).push(
                           MaterialPageRoute(builder: (context) => AdminEventsScreen()),
+                        );
+                      },
+                    ),
+                    GlassCard(
+                      icon: Icons.pending_actions,
+                      label: 'Approvals',
+                      color: Colors.orange,
+                      size: cardSize,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (context) => const AdminApprovalsScreen()),
+                        );
+                      },
+                    ),
+                    GlassCard(
+                      icon: Icons.report,
+                      label: 'Reports',
+                      color: Colors.redAccent,
+                      size: cardSize,
+                      onTap: () {
+                        Navigator.of(context).push(
+                          MaterialPageRoute(builder: (context) => const AdminReportsScreen()),
                         );
                       },
                     ),

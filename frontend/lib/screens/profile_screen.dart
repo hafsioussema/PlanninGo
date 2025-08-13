@@ -1,4 +1,5 @@
 import 'dart:io';
+import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../services/user_service.dart';
@@ -8,6 +9,10 @@ import '../services/auth_service.dart';
 import 'login_screen.dart';
 import '../widgets/planningo_app_bar.dart';
 import '../widgets/user_status_indicator.dart';
+import 'trust_score_detail_screen.dart';
+import 'user_list_screen.dart';
+import 'my_approval_requests_screen.dart';
+import 'trust_score_help_screen.dart';
 
 class ProfileScreen extends StatefulWidget {
   const ProfileScreen({Key? key}) : super(key: key);
@@ -293,279 +298,363 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               child: Column(
                 children: [
-                SizedBox(height: 24),
-                // --- Modern header ---
-                Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
-                  child: Row(
-                    children: [
-                      if (user?['photoUrl'] != null)
-                        Stack(
-                          children: [
-                            CircleAvatar(
-                              radius: 60,
-                              backgroundImage: NetworkImage(
-                                '${AppConfig.apiBaseUrl}${user!['photoUrl']}',
+                  SizedBox(height: 24),
+                  // --- Modern header ---
+                  Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8),
+                    child: Row(
+                      children: [
+                        if (user?['photoUrl'] != null)
+                          Stack(
+                            children: [
+                              CircleAvatar(
+                                radius: 60,
+                                backgroundImage: NetworkImage(
+                                  '${AppConfig.apiBaseUrl}${user!['photoUrl']}',
+                                ),
                               ),
-                            ),
-                            if (user != null && user!['_id'] != null)
+                              if (user != null && user!['_id'] != null)
+                                Positioned(
+                                  bottom: 0,
+                                  right: 0,
+                                  child: UserStatusIndicator(
+                                    userId: user!['_id'],
+                                    size: 24,
+                                    showBorder: true,
+                                    borderColor: Colors.white,
+                                  ),
+                                ),
+                            ],
+                          )
+                        else
+                          Stack(
+                            alignment: Alignment.bottomRight,
+                            children: [
+                              CircleAvatar(
+                                radius: 38,
+                                backgroundColor: Colors.white,
+                                backgroundImage: photoUrl != null && photoUrl!.isNotEmpty
+                                    ? NetworkImage(getFullPhotoUrl(photoUrl))
+                                    : null,
+                                child: (photoUrl == null || photoUrl!.isEmpty)
+                                    ? Text(
+                                        user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
+                                        style: TextStyle(fontSize: 36, color: Colors.deepPurple),
+                                      )
+                                    : null,
+                              ),
                               Positioned(
                                 bottom: 0,
                                 right: 0,
-                                child: UserStatusIndicator(
-                                  userId: user!['_id'],
-                                  size: 24,
-                                  showBorder: true,
-                                  borderColor: Colors.white,
-                                ),
-                              ),
-                          ],
-                        )
-                      else
-                        Stack(
-                          alignment: Alignment.bottomRight,
-                          children: [
-                            CircleAvatar(
-                              radius: 38,
-                              backgroundColor: Colors.white,
-                              backgroundImage: photoUrl != null && photoUrl!.isNotEmpty
-                                  ? NetworkImage(getFullPhotoUrl(photoUrl))
-                                  : null,
-                              child: (photoUrl == null || photoUrl!.isEmpty)
-                                  ? Text(
-                                      user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
-                                      style: TextStyle(fontSize: 36, color: Colors.deepPurple),
-                                    )
-                                  : null,
-                            ),
-                            Positioned(
-                              bottom: 0,
-                              right: 0,
-                              child: InkWell(
-                                onTap: uploadingPhoto ? null : _pickImage,
-                                borderRadius: BorderRadius.circular(20),
-                                child: Container(
-                                  decoration: BoxDecoration(
-                                    color: Colors.white.withOpacity(0.7),
-                                    borderRadius: BorderRadius.circular(20),
-                                    boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                                child: InkWell(
+                                  onTap: uploadingPhoto ? null : _pickImage,
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Container(
+                                    decoration: BoxDecoration(
+                                      color: Colors.white.withOpacity(0.7),
+                                      borderRadius: BorderRadius.circular(20),
+                                      boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 6)],
+                                    ),
+                                    padding: EdgeInsets.all(6),
+                                    child: uploadingPhoto
+                                        ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
+                                        : Icon(Icons.camera_alt, size: 22, color: Colors.deepPurple),
                                   ),
-                                  padding: EdgeInsets.all(6),
-                                  child: uploadingPhoto
-                                      ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                                      : Icon(Icons.camera_alt, size: 22, color: Colors.deepPurple),
                                 ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('Hello', style: TextStyle(color: Colors.white70, fontSize: 16)),
+                              Row(
+                                children: [
+                                  Text(user!['name'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24)),
+                                  const SizedBox(width: 6),
+                                  Text('👋', style: TextStyle(fontSize: 22)),
+                                ],
+                              ),
+                              Row(
+                                mainAxisAlignment: MainAxisAlignment.center,
+                                children: [
+                                  Text(
+                                    user?['name'] ?? 'Chargement...',
+                                    style: TextStyle(
+                                      fontSize: 24,
+                                      fontWeight: FontWeight.bold,
+                                    ),
+                                  ),
+                                  if (user != null && user!['_id'] != null) ...[
+                                    const SizedBox(width: 8),
+                                    UserStatusIndicator(
+                                      userId: user!['_id'],
+                                      size: 16,
+                                      showText: true,
+                                    ),
+                                  ],
+                                ],
+                              ),
+                              Row(
+                                children: [
+                                  Icon(Icons.location_on, color: Colors.white70, size: 18),
+                                  const SizedBox(width: 4),
+                                  Text('Tunis', style: TextStyle(color: Colors.white70)),
+                                  const SizedBox(width: 12),
+                                  Icon(w['icon'] as IconData, color: Colors.yellowAccent, size: 18),
+                                  const SizedBox(width: 2),
+                                  Text(w['temp'] as String, style: TextStyle(color: Colors.white70)),
+                                ],
+                              ),
+                            ],
+                          ),
                         ),
-                      const SizedBox(width: 20),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('Hello', style: TextStyle(color: Colors.white70, fontSize: 16)),
-                            Row(
-                              children: [
-                                Text(user!['name'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 24)),
-                                const SizedBox(width: 6),
-                                Text('👋', style: TextStyle(fontSize: 22)),
-                              ],
-                            ),
-                            Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              children: [
-                                Text(
-                                  user?['name'] ?? 'Chargement...',
-                                  style: TextStyle(
-                                    fontSize: 24,
-                                    fontWeight: FontWeight.bold,
+                      ],
+                    ),
+                  ),
+                  SizedBox(height: 24),
+                  // --- Info card ---
+                  Card(
+                    color: Colors.white.withOpacity(0.18),
+                    elevation: 8,
+                    margin: EdgeInsets.symmetric(horizontal: 20),
+                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+                    child: Padding(
+                      padding: const EdgeInsets.all(24.0),
+                      child: isEditing
+                          ? Form(
+                              key: _formKey,
+                              child: Column(
+                                children: [
+                                  TextFormField(
+                                    controller: nameController,
+                                    decoration: const InputDecoration(labelText: 'Name'),
+                                    validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
                                   ),
-                                ),
-                                if (user != null && user!['_id'] != null) ...[
-                                  const SizedBox(width: 8),
-                                  UserStatusIndicator(
-                                    userId: user!['_id'],
-                                    size: 16,
-                                    showText: true,
+                                  TextFormField(
+                                    controller: emailController,
+                                    decoration: const InputDecoration(labelText: 'Email'),
+                                    validator: (v) => v == null || v.isEmpty ? 'Email is required' : null,
+                                  ),
+                                  const SizedBox(height: 16),
+                                  Align(
+                                    alignment: Alignment.centerLeft,
+                                    child: Text('Preferences', style: TextStyle(fontWeight: FontWeight.bold)),
+                                  ),
+                                  Wrap(
+                                    spacing: 8,
+                                    children: allPreferences.map<Widget>((pref) {
+                                      final name = pref is Map && pref['name'] != null ? pref['name'] : pref.toString();
+                                      final selected = selectedPreferences.contains(name);
+                                      return FilterChip(
+                                        label: Text(name),
+                                        selected: selected,
+                                        onSelected: (val) {
+                                          setState(() {
+                                            if (val) {
+                                              selectedPreferences.add(name);
+                                            } else {
+                                              selectedPreferences.remove(name);
+                                            }
+                                          });
+                                        },
+                                      );
+                                    }).toList(),
+                                  ),
+                                  const SizedBox(height: 20),
+                                  ElevatedButton(
+                                    onPressed: _saveProfile,
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.deepPurple,
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                      padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                    ),
+                                    child: const Text('Save'),
                                   ),
                                 ],
-                              ],
-                            ),
-                            Row(
+                              ),
+                            )
+                          : Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Icon(Icons.location_on, color: Colors.white70, size: 18),
-                                const SizedBox(width: 4),
-                                Text('Tunis', style: TextStyle(color: Colors.white70)),
-                                const SizedBox(width: 12),
-                                Icon(w['icon'] as IconData, color: Colors.yellowAccent, size: 18),
-                                const SizedBox(width: 2),
-                                Text(w['temp'] as String, style: TextStyle(color: Colors.white70)),
-                              ],
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                SizedBox(height: 24),
-                // --- Info card ---
-                Card(
-                  color: Colors.white.withOpacity(0.18),
-                  elevation: 8,
-                  margin: EdgeInsets.symmetric(horizontal: 20),
-                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-                  child: Padding(
-                    padding: const EdgeInsets.all(24.0),
-                    child: isEditing
-                        ? Form(
-                            key: _formKey,
-                            child: Column(
-                              children: [
-                                TextFormField(
-                                  controller: nameController,
-                                  decoration: const InputDecoration(labelText: 'Name'),
-                                  validator: (v) => v == null || v.isEmpty ? 'Name is required' : null,
-                                ),
-                                TextFormField(
-                                  controller: emailController,
-                                  decoration: const InputDecoration(labelText: 'Email'),
-                                  validator: (v) => v == null || v.isEmpty ? 'Email is required' : null,
-                                ),
-                                const SizedBox(height: 16),
-                                Align(
-                                  alignment: Alignment.centerLeft,
-                                  child: Text('Preferences', style: TextStyle(fontWeight: FontWeight.bold)),
-                                ),
-                                Wrap(
-                                  spacing: 8,
-                                  children: allPreferences.map<Widget>((pref) {
-                                    final name = pref is Map && pref['name'] != null ? pref['name'] : pref.toString();
-                                    final selected = selectedPreferences.contains(name);
-                                    return FilterChip(
-                                      label: Text(name),
-                                      selected: selected,
-                                      onSelected: (val) {
-                                        setState(() {
-                                          if (val) {
-                                            selectedPreferences.add(name);
-                                          } else {
-                                            selectedPreferences.remove(name);
-                                          }
-                                        });
+                                _infoRow(Icons.email, "Email", user!['email'] ?? ''),
+                                if (user!['role'] == 'admin')
+                                  _infoRow(Icons.verified_user, "Role", user!['role'] ?? 'user'),
+                                if (user!['role'] != 'admin') ...[
+                                  _infoRow(
+                                    Icons.favorite,
+                                    "Preferences",
+                                    (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
+                                        ? (user!['preferences'] as List)
+                                            .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
+                                            .join(', ')
+                                        : 'None',
+                                  ),
+                                  _infoRow(
+                                    Icons.access_time,
+                                    "Availability",
+                                    (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
+                                        ? (user!['availability'] as List).join(', ')
+                                        : 'None',
+                                  ),
+                                  Padding(
+                                    padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Row(
+                                          children: [
+                                            Icon(Icons.location_on, color: Colors.deepPurple),
+                                            SizedBox(width: 8),
+                                            Text(
+                                              "Location",
+                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
+                                            ),
+                                          ],
+                                        ),
+                                        SizedBox(height: 8),
+                                        _locationMap(user!['location']),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                                Padding(
+                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
+                                  child: Center(
+                                    child: ElevatedButton.icon(
+                                      icon: Icon(Icons.verified_user),
+                                      label: Text('Voir mon score de confiance'),
+                                      style: ElevatedButton.styleFrom(
+                                        backgroundColor: Colors.deepPurple,
+                                        foregroundColor: Colors.white,
+                                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+                                        padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                      ),
+                                      onPressed: () {
+                                        Navigator.of(context).push(
+                                          MaterialPageRoute(
+                                            builder: (context) => TrustScoreDetailScreen(
+                                              userId: user!['_id'],
+                                              userName: user!['name'],
+                                            ),
+                                          ),
+                                        );
                                       },
-                                    );
-                                  }).toList(),
+                                    ),
+                                  ),
                                 ),
-                                const SizedBox(height: 20),
-                                ElevatedButton(
-                                  onPressed: _saveProfile,
+                                const SizedBox(height: 24),
+                                if (user!['role'] == 'user')
+                                  ElevatedButton.icon(
+                                    onPressed: () async {
+                                      await Navigator.push(
+                                        context,
+                                        MaterialPageRoute(
+                                          builder: (context) => InterestSelectionScreen(
+                                            initialSelected: selectedPreferences,
+                                            onSaved: _loadProfile,
+                                          ),
+                                        ),
+                                      );
+                                    },
+                                    icon: Icon(Icons.favorite),
+                                    label: Text("Edit my interests"),
+                                    style: ElevatedButton.styleFrom(
+                                      backgroundColor: Colors.deepPurple,
+                                      foregroundColor: Colors.white,
+                                      shape: RoundedRectangleBorder(
+                                        borderRadius: BorderRadius.circular(12),
+                                      ),
+                                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                    ),
+                                  ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => UserListScreen(),
+                                      ),
+                                    );
+                                  },
+                                  icon: Icon(Icons.people),
+                                  label: Text("Voir tous les utilisateurs"),
                                   style: ElevatedButton.styleFrom(
                                     backgroundColor: Colors.deepPurple,
                                     foregroundColor: Colors.white,
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                                   ),
-                                  child: const Text('Save'),
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => MyApprovalRequestsScreen(),
+                                      ),
+                                    );
+                                  },
+                                  icon: Icon(Icons.pending_actions),
+                                  label: Text("Mes demandes d'approbation"),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.deepPurple,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: () {
+                                    Navigator.push(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (context) => TrustScoreHelpScreen(),
+                                      ),
+                                    );
+                                  },
+                                  icon: Icon(Icons.help_outline),
+                                  label: Text("Comment améliorer mon score"),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.deepPurple,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                  ),
+                                ),
+                                const SizedBox(height: 12),
+                                ElevatedButton.icon(
+                                  onPressed: _showChangePasswordDialog,
+                                  icon: Icon(Icons.lock),
+                                  label: Text("Change password"),
+                                  style: ElevatedButton.styleFrom(
+                                    backgroundColor: Colors.deepPurple,
+                                    foregroundColor: Colors.white,
+                                    shape: RoundedRectangleBorder(
+                                      borderRadius: BorderRadius.circular(12),
+                                    ),
+                                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
+                                  ),
                                 ),
                               ],
                             ),
-                          )
-                        : Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _infoRow(Icons.email, "Email", user!['email'] ?? ''),
-                              // Afficher le rôle uniquement pour les admins
-                              if (user!['role'] == 'admin')
-                                _infoRow(Icons.verified_user, "Role", user!['role'] ?? 'user'),
-                              // Masquer les sections suivantes pour les admins
-                              if (user!['role'] != 'admin') ...
-                              [
-                                _infoRow(
-                                  Icons.favorite,
-                                  "Preferences",
-                                  (user != null && user!['preferences'] != null && (user!['preferences'] as List).isNotEmpty)
-                                    ? (user!['preferences'] as List)
-                                        .map((p) => p is Map && p['name'] != null ? p['name'] : p.toString())
-                                        .join(', ')
-                                    : 'None',
-                                ),
-                                _infoRow(
-                                  Icons.access_time,
-                                  "Availability",
-                                  (user!['availability'] != null && (user!['availability'] as List).isNotEmpty)
-                                    ? (user!['availability'] as List).join(', ')
-                                    : 'None',
-                                ),
-                                Padding(
-                                  padding: const EdgeInsets.symmetric(vertical: 8.0),
-                                  child: Column(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
-                                    children: [
-                                      Row(
-                                        children: [
-                                          Icon(Icons.location_on, color: Colors.deepPurple),
-                                          SizedBox(width: 8),
-                                          Text(
-                                            "Location",
-                                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
-                                          ),
-                                        ],
-                                      ),
-                                      SizedBox(height: 8),
-                                      _locationMap(user!['location']),
-                                    ],
-                                  ),
-                                ),
-                              ],
-                            ],
-                          ),
-                  ),
-                ),
-                SizedBox(height: 24),
-                if (user!['role'] == 'user')
-                  ElevatedButton.icon(
-                    onPressed: () async {
-                      await Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (context) => InterestSelectionScreen(
-                            initialSelected: selectedPreferences,
-                            onSaved: _loadProfile,
-                          ),
-                        ),
-                      );
-                    },
-                    icon: Icon(Icons.favorite),
-                    label: Text("Edit my interests"),
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: Colors.deepPurple,
-                      foregroundColor: Colors.white,
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
                     ),
                   ),
-                SizedBox(height: 12),
-                ElevatedButton.icon(
-                  onPressed: _showChangePasswordDialog,
-                  icon: Icon(Icons.lock),
-                  label: Text("Change Password"),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: Colors.deepPurple,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                  ),
-                ),
-
-                SizedBox(height: 32),
-                ],
-              ),
+                  SizedBox(height: 32),
+                ], // <-- Ce crochet ferme la liste children de la grande Column
+              ), // <-- Cette parenthèse ferme la grande Column
             ),
           ),
         ),
@@ -602,9 +691,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (lng == 0 && lat == 0) {
       return Text('Not specified');
     }
-    final locationIqToken = 'pk.95490512a23cd1ad8e75cbf6777a9eb6';
-    final mapUrl =
-        'https://maps.locationiq.com/v3/staticmap?key=$locationIqToken&center=$lat,$lng&zoom=16&size=300x160&markers=icon:large-red-cutout|$lat,$lng';
+    // Utiliser OSM tile statique simple (évite dépendance LocationIQ)
+    // Calcul des x/y tuiles selon la formule "Slippy map"
+    final double lngD = (lng is num) ? lng.toDouble() : double.tryParse(lng.toString()) ?? 0.0;
+    final double latD = (lat is num) ? lat.toDouble() : double.tryParse(lat.toString()) ?? 0.0;
+    const int zoom = 16;
+    final int n = 1 << zoom; // 2^zoom
+    final double latClamped = latD.clamp(-85.05112878, 85.05112878);
+    final double latRad = latClamped * math.pi / 180.0;
+    final int xTile = ((lngD + 180.0) / 360.0 * n).floor();
+    final int yTile = ((1 - (math.log(math.tan(latRad) + 1 / math.cos(latRad)) / math.pi)) / 2 * n).floor();
+    final String mapUrl = 'https://tile.openstreetmap.org/$zoom/$xTile/$yTile.png';
     return Padding(
       padding: const EdgeInsets.only(top: 2.0, bottom: 2.0),
       child: Material(
@@ -617,7 +714,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
             width: 300,
             height: 160,
             fit: BoxFit.cover,
-            errorBuilder: (context, error, stackTrace) => Text('Map not available'),
+            errorBuilder: (context, error, stackTrace) => Container(
+              width: 300,
+              height: 160,
+              color: Colors.grey.shade200,
+              alignment: Alignment.center,
+              child: const Text('Map not available'),
+            ),
           ),
         ),
       ),

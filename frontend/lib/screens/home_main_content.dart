@@ -11,6 +11,7 @@ import 'user_profile_screen.dart';
 import '../config.dart';
 import 'dart:ui';
 import '../services/auth_service.dart';
+import '../services/report_service.dart';
 import 'package:intl/intl.dart';
 import 'day_program_screen.dart';
 
@@ -33,6 +34,99 @@ class _HomeMainContentState extends State<HomeMainContent> {
   List<dynamic> _planning = [];
   bool _loadingPlanning = false;
   List<String> _favorites = [];
+
+  Future<void> _reportUserFromEvent({required String targetUserId, required String activityId}) async {
+    final TextEditingController reasonCtrl = TextEditingController();
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Signaler'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text('Expliquez la raison de votre signalement'),
+            const SizedBox(height: 8),
+            TextField(
+              controller: reasonCtrl,
+              maxLines: 3,
+              decoration: const InputDecoration(hintText: 'Raison', border: OutlineInputBorder()),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+          TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Signaler')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+    try {
+      await ReportService.createUserReport(
+        targetUserId: targetUserId,
+        reason: reasonCtrl.text.trim().isEmpty ? 'report' : reasonCtrl.text.trim(),
+        reportedContent: activityId,
+      );
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signalement envoyé'), backgroundColor: Colors.orange));
+    } catch (e) {
+      if (!mounted) return;
+      final msg = e.toString().contains('409')
+          ? 'Vous avez déjà signalé cet utilisateur pour cet événement'
+          : e.toString().replaceFirst('Exception: ', '');
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
+    }
+  }
+
+  Future<void> _reportCreator(dynamic event) async {
+    final String? creatorId = (event['creator'] is String)
+        ? event['creator']
+        : (event['creator'] is Map ? event['creator']['_id']?.toString() : null);
+    final String? activityId = event['_id']?.toString();
+    if (creatorId == null || activityId == null || creatorId == _userId) return;
+    await _reportUserFromEvent(targetUserId: creatorId, activityId: activityId);
+  }
+
+  Future<void> _reportParticipantDialog(dynamic event) async {
+    final String? activityId = event['_id']?.toString();
+    if (activityId == null) return;
+    final List participants = event['participants'] as List? ?? [];
+    final candidates = participants.where((p) {
+      final pid = p is String ? p : (p is Map ? p['_id'] : null);
+      return pid != null && pid.toString() != _userId;
+    }).toList();
+    if (candidates.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Aucun participant à signaler')));
+      return;
+    }
+    final selectedId = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Signaler un participant'),
+        content: SizedBox(
+          width: MediaQuery.of(ctx).size.width * 0.8,
+          child: ListView.builder(
+            shrinkWrap: true,
+            itemCount: candidates.length,
+            itemBuilder: (_, i) {
+              final p = candidates[i];
+              final pid = p is String ? p : (p is Map ? p['_id']?.toString() : null);
+              final pname = p is Map && p['name'] != null ? p['name'] : 'Participant';
+              return ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: Text(pname.toString()),
+                trailing: const Icon(Icons.report, color: Colors.red),
+                onTap: () => Navigator.pop(ctx, pid),
+              );
+            },
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(ctx), child: const Text('Fermer'))],
+      ),
+    );
+    if (selectedId != null) {
+      await _reportUserFromEvent(targetUserId: selectedId, activityId: activityId);
+    }
+  }
 
   @override
   void initState() {
@@ -929,6 +1023,12 @@ class _HomeMainContentState extends State<HomeMainContent> {
                         );
                       },
                     ),
+                    if (!isCreator)
+                      IconButton(
+                        icon: const Icon(Icons.report, color: Colors.redAccent),
+                        tooltip: 'Signaler le créateur',
+                        onPressed: () => _reportCreator(event),
+                      ),
                   ],
                 ),
               ),
@@ -1205,7 +1305,20 @@ class _HomeMainContentState extends State<HomeMainContent> {
           if (snapshot.hasError) {
             return Center(child: Text('Erreur : ${snapshot.error}'));
           }
-          final events = snapshot.data ?? [];
+          final now = DateTime.now();
+          final eventsRaw = snapshot.data ?? [];
+          // Montrer uniquement les événements à venir où je suis déjà participant
+          final events = eventsRaw.where((e) {
+            final dateStr = e['date']?.toString();
+            final dt = dateStr != null ? DateTime.tryParse(dateStr) : null;
+            if (dt != null && dt.isBefore(now)) return false;
+            final participants = e['participants'] as List? ?? [];
+            return participants.any((p) {
+              if (p is String) return p == _userId;
+              if (p is Map && p['_id'] != null) return p['_id'] == _userId;
+              return false;
+            });
+          }).toList();
           if (events.isEmpty) {
             return Center(
               child: Column(

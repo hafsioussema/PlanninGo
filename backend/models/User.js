@@ -15,6 +15,17 @@ const userSchema = new mongoose.Schema({
       required: true
     }
   },
+  trustScore: { 
+    value: { type: Number, default: 50 }, // Score de base de 50/100
+    lastUpdated: { type: Date, default: Date.now },
+    factors: {
+      eventSuccessRate: { type: Number, default: 0 }, // Taux de succès des événements
+      participationRate: { type: Number, default: 0 }, // Taux de participation
+      reportCount: { type: Number, default: 0 }, // Nombre de signalements reçus
+      positiveReviews: { type: Number, default: 0 }, // Nombre d'avis positifs
+      eventCount: { type: Number, default: 0 } // Nombre total d'événements créés
+    }
+  },
   preferences: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Preference' }],
   availability: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Availability' }],
   role: { type: String, enum: ['user', 'admin', 'superadmin'], default: 'user' },

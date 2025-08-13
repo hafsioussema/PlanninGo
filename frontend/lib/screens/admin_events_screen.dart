@@ -58,8 +58,24 @@ class _AdminEventsScreenState extends State<AdminEventsScreen> {
       ),
     );
     if (confirm == true) {
-      await ActivityService.deleteActivity(id);
-      _refreshActivities();
+      try {
+        await ActivityService.deleteActivity(id);
+        _refreshActivities();
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Event deleted successfully')),
+          );
+        }
+      } catch (e) {
+        if (mounted) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            SnackBar(
+              content: Text('Error deleting event: ${e.toString()}'),
+              backgroundColor: Colors.red,
+            ),
+          );
+        }
+      }
     }
   }
 

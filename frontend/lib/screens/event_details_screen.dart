@@ -8,8 +8,10 @@ import 'package:http/http.dart' as http;
 import 'dart:ui';
 import '../services/activity_service.dart';
 import 'activity_chat_screen.dart';
+import 'package:image_picker/image_picker.dart';
 import 'user_profile_screen.dart';
 import 'join_request_screen.dart';
+import '../services/report_service.dart';
 
 class EventDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> event;
@@ -28,6 +30,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
   final TextEditingController _cityController = TextEditingController();
   final TextEditingController _addressController = TextEditingController();
   final TextEditingController _priceController = TextEditingController();
+  double? _avgRating;
+  int _ratingCount = 0;
+  bool _hasUserRated = false;
+  List<dynamic> _ratings = const [];
+  List<dynamic> _feedbacks = const [];
 
   @override
   void initState() {
@@ -45,6 +52,32 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     super.dispose();
   }
 
+  Future<void> _loadRatings() async {
+    try {
+      final String? activityId = widget.event['_id']?.toString();
+      if (activityId == null) return;
+      final list = await ActivityService.getRatings(activityId);
+      if (!mounted) return;
+      if (list.isEmpty) {
+        setState(() { _avgRating = null; _ratingCount = 0; _ratings = const []; });
+        return;
+      }
+      double sum = 0;
+      for (final r in list) {
+        final val = r['rating'] is num ? (r['rating'] as num).toDouble() : double.tryParse('${r['rating']}') ?? 0.0;
+        sum += val;
+      }
+      final count = list.length;
+      setState(() {
+        _avgRating = sum / count;
+        _ratingCount = count;
+        _ratings = list;
+        final String? uid = userId ?? widget.event['currentUserId']?.toString();
+        _hasUserRated = list.any((r) => r['user'] is String ? r['user'] == uid : (r['user'] is Map ? r['user']['_id']?.toString() == uid : false));
+      });
+    } catch (_) {}
+  }
+
   Future<void> _initUser() async {
     final user = await AuthService.getUser();
     setState(() {
@@ -56,6 +89,8 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         return false;
       }) ?? false;
     });
+    await _loadRatings();
+    await _loadFeedback();
   }
 
   Future<void> _deleteEvent() async {
@@ -72,16 +107,20 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     );
     if (confirm != true) return;
 
-    final id = widget.event['_id'];
-    final url = '${AppConfig.eventsApiUrl}/$id';
-    final response = await http.delete(Uri.parse(url));
-    if (response.statusCode == 200 || response.statusCode == 204) {
+    try {
+      final id = widget.event['_id'];
+      await ActivityService.deleteActivity(id);
       if (mounted) {
         Navigator.of(context).pop('deleted:$id'); // Return the deleted id
         ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Event deleted')));
       }
-    } else {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Error deleting event'), backgroundColor: Colors.red));
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+          content: Text('Error deleting event: ${e.toString()}'), 
+          backgroundColor: Colors.red
+        ));
+      }
     }
   }
 
@@ -90,6 +129,196 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     // Example: print(_titleController.text);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(content: Text('Changes saved (mock)'), backgroundColor: Colors.deepPurple),
+    );
+  }
+
+  void _showRateDialog(Map<String, dynamic> event) {
+    int selected = 0;
+    final commentCtrl = TextEditingController();
+    final rootContext = context;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (ctx, setStateDialog) => AlertDialog(
+          title: const Text('Noter l\'événement'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Row(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: List.generate(5, (i) {
+                  final idx = i + 1;
+                  return IconButton(
+                    icon: Icon(
+                      idx <= selected ? Icons.star : Icons.star_border,
+                      color: Colors.amber,
+                      size: 32,
+                    ),
+                    onPressed: () => setStateDialog(() => selected = idx),
+                  );
+                }),
+              ),
+              const SizedBox(height: 8),
+              TextField(
+                controller: commentCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  hintText: 'Commentaire (optionnel)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: selected == 0
+                  ? null
+                  : () async {
+                      Navigator.pop(dialogContext);
+                      try {
+                        final String? activityId = event['_id']?.toString();
+                        if (activityId == null) {
+                          ScaffoldMessenger.of(rootContext).showSnackBar(
+                            const SnackBar(content: Text('Événement invalide'), backgroundColor: Colors.red),
+                          );
+                          return;
+                        }
+                      await ActivityService.rateEvent(
+                          activityId: activityId,
+                          rating: selected,
+                          comment: commentCtrl.text.trim(),
+                        );
+                        if (!mounted) return;
+                        ScaffoldMessenger.of(rootContext).showSnackBar(
+                          const SnackBar(content: Text('Merci pour votre note !'), backgroundColor: Colors.green),
+                        );
+                      _hasUserRated = true;
+                      await _loadRatings();
+                      } catch (e) {
+                        if (!mounted) return;
+                        final msg = e.toString().replaceFirst('Exception: ', '');
+                        ScaffoldMessenger.of(rootContext).showSnackBar(
+                          SnackBar(content: Text(msg), backgroundColor: Colors.red),
+                        );
+                      }
+                    },
+              child: const Text('Envoyer'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Future<void> _loadFeedback() async {
+    try {
+      final String? activityId = widget.event['_id']?.toString();
+      if (activityId == null) return;
+      final list = await ActivityService.getFeedback(activityId);
+      if (!mounted) return;
+      setState(() { _feedbacks = list; });
+    } catch (_) {}
+  }
+
+  void _showFeedbackDialog(Map<String, dynamic> event) {
+    final textCtrl = TextEditingController();
+    List<XFile> picked = [];
+    final picker = ImagePicker();
+    final rootContext = context;
+    showDialog(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (ctx, setStateDialog) => AlertDialog(
+          title: const Text('Publier un feedback'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              TextField(
+                controller: textCtrl,
+                maxLines: 3,
+                decoration: const InputDecoration(
+                  hintText: 'Votre retour (optionnel)',
+                  border: OutlineInputBorder(),
+                ),
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: [
+                  ...picked.map((x) => Stack(
+                        alignment: Alignment.topRight,
+                        children: [
+                          Image.network(
+                            x.path,
+                            height: 64,
+                            width: 64,
+                            fit: BoxFit.cover,
+                          ),
+                          IconButton(
+                            icon: const Icon(Icons.close, size: 16),
+                            onPressed: () => setStateDialog(() { picked.remove(x); }),
+                          )
+                        ],
+                      )),
+                  OutlinedButton.icon(
+                    onPressed: () async {
+                      try {
+                        final files = await picker.pickMultiImage(imageQuality: 85);
+                        if (files.isNotEmpty) setStateDialog(() { picked.addAll(files); });
+                      } catch (_) {}
+                    },
+                    icon: const Icon(Icons.photo),
+                    label: const Text('Ajouter des photos'),
+                  ),
+                ],
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialogContext),
+              child: const Text('Annuler'),
+            ),
+            ElevatedButton(
+              onPressed: () async {
+                Navigator.pop(dialogContext);
+                try {
+                  final String? activityId = event['_id']?.toString();
+                  if (activityId == null) {
+                    ScaffoldMessenger.of(rootContext).showSnackBar(
+                      const SnackBar(content: Text('Événement invalide'), backgroundColor: Colors.red),
+                    );
+                    return;
+                  }
+                  await ActivityService.addFeedback(
+                    activityId: activityId,
+                    text: textCtrl.text.trim().isEmpty ? null : textCtrl.text.trim(),
+                    imagePaths: picked.map((x) => x.path).toList(),
+                  );
+                  if (!mounted) return;
+                  ScaffoldMessenger.of(rootContext).showSnackBar(
+                    const SnackBar(content: Text('Feedback publié'), backgroundColor: Colors.green),
+                  );
+                  await _loadFeedback();
+                } catch (e) {
+                  if (!mounted) return;
+                  final msg = e.toString().replaceFirst('Exception: ', '');
+                  ScaffoldMessenger.of(rootContext).showSnackBar(
+                    SnackBar(content: Text(msg), backgroundColor: Colors.red),
+                  );
+                }
+              },
+              child: const Text('Publier'),
+            ),
+          ],
+        ),
+      ),
     );
   }
 
@@ -219,9 +448,63 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                             ),
                           ),
                         ),
+                      if ((event['creator'] is String && event['creator'] == userId) || (event['creator'] is Map && event['creator']['_id'] == userId))
+                        Padding(
+                          padding: const EdgeInsets.only(left: 8.0),
+                          child: Row(
+                            children: [
+                              Icon(Icons.star, color: Colors.amber, size: 18),
+                              SizedBox(width: 4),
+                              Text(
+                                _ratingCount > 0 ?
+                                  '${(_avgRating ?? 0).toStringAsFixed(1)} (${_ratingCount})' :
+                                  'Aucune note',
+                                style: TextStyle(color: Colors.black54, fontSize: 13),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ),
                   SizedBox(height: 16),
+                  // Liste des commentaires (visible pour le créateur)
+                  if ((event['creator'] is String && event['creator'] == userId) || (event['creator'] is Map && event['creator']['_id'] == userId)) ...[
+                    const SizedBox(height: 8),
+                    const Text('Avis des participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
+                    const SizedBox(height: 8),
+                    if (_ratings.isEmpty)
+                      const Text('Aucun avis pour le moment', style: TextStyle(color: Colors.black54)),
+                    ..._ratings
+                        .where((r) => (r['comment']?.toString().trim().isNotEmpty ?? false))
+                        .map((r) {
+                          final user = r['user'];
+                          final name = user is Map && user['name'] != null ? user['name'] : 'Participant';
+                          final ratingVal = r['rating']?.toString() ?? '';
+                          final comment = r['comment']?.toString() ?? '';
+                          return Padding(
+                            padding: const EdgeInsets.only(bottom: 8.0),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Icon(Icons.comment, size: 16, color: Colors.black45),
+                                const SizedBox(width: 6),
+                                Expanded(
+                                  child: Column(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      Text('$name • $ratingVal/5', style: const TextStyle(fontWeight: FontWeight.w600)),
+                                      const SizedBox(height: 2),
+                                      Text(comment),
+                                    ],
+                                  ),
+                                ),
+                              ],
+                            ),
+                          );
+                        })
+                        .toList(),
+                    const SizedBox(height: 8),
+                  ],
                   if (creator != null)
                     Row(
                       children: [
@@ -279,8 +562,10 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                           ),
                           children: [
                             TileLayer(
-                              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              urlTemplate: 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',
+                              subdomains: const ['a', 'b', 'c'],
                               userAgentPackageName: 'com.example.frontend',
+                              errorTileCallback: (tile, err, stack) {},
                             ),
                             MarkerLayer(
                               markers: [
@@ -297,6 +582,60 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ),
                     ),
                   SizedBox(height: 24),
+                  // Feedbacks section (visible for everyone); creator sees all; participants can post after event
+                  const Text('Feedbacks', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2E2B5F))),
+                  const SizedBox(height: 8),
+                  if (_feedbacks.isEmpty)
+                    const Text('Aucun feedback pour le moment', style: TextStyle(color: Colors.black54)),
+                  ..._feedbacks.map((f) {
+                    final u = f['user'];
+                    final name = u is Map && u['name'] != null ? u['name'] : 'Utilisateur';
+                    final text = f['text']?.toString() ?? '';
+                    final images = (f['images'] as List?) ?? [];
+                    return Padding(
+                      padding: const EdgeInsets.only(bottom: 12.0),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(name, style: const TextStyle(fontWeight: FontWeight.w600)),
+                          if (text.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 4), child: Text(text)),
+                          if (images.isNotEmpty)
+                            Padding(
+                              padding: const EdgeInsets.only(top: 6.0),
+                              child: Wrap(
+                                spacing: 6,
+                                runSpacing: 6,
+                                children: images.map<Widget>((img) {
+                                  return ClipRRect(
+                                    borderRadius: BorderRadius.circular(8),
+                                    child: Image.network(
+                                      AppConfig.uploadsUrl + img.toString(),
+                                      height: 64,
+                                      width: 64,
+                                      fit: BoxFit.cover,
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                        ],
+                      ),
+                    );
+                  }).toList(),
+                  // Seuls les participants peuvent publier un feedback, et uniquement après l'événement
+                  if (isParticipant && ((event['status']?.toString() == 'completed') || (date != null && date.isBefore(DateTime.now()))))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: OutlinedButton.icon(
+                          onPressed: () => _showFeedbackDialog(event),
+                          icon: const Icon(Icons.add_a_photo),
+                          label: const Text('Publier un feedback'),
+                        ),
+                      ),
+                    ),
+                  SizedBox(height: 16),
                   Text(
                     event['description'] ?? '',
                     style: TextStyle(fontSize: 17, color: Colors.black87),
@@ -414,6 +753,76 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                               ),
                             ),
                           ),
+
+                        // Report Event Creator (for non-creators)
+                        if (!isCreator)
+                          Container(
+                            width: double.infinity,
+                            margin: const EdgeInsets.only(top: 12),
+                            child: OutlinedButton.icon(
+                              onPressed: () async {
+                                final TextEditingController reasonCtrl = TextEditingController();
+                                final confirmed = await showDialog<bool>(
+                                  context: context,
+                                  builder: (ctx) => AlertDialog(
+                                    title: const Text('Signaler le créateur'),
+                                    content: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        const Text('Expliquez la raison de votre signalement.'),
+                                        const SizedBox(height: 8),
+                                        TextField(
+                                          controller: reasonCtrl,
+                                          maxLines: 3,
+                                          decoration: const InputDecoration(
+                                            hintText: 'Raison du signalement',
+                                            border: OutlineInputBorder(),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                    actions: [
+                                      TextButton(onPressed: () => Navigator.pop(ctx, false), child: const Text('Annuler')),
+                                      TextButton(onPressed: () => Navigator.pop(ctx, true), child: const Text('Signaler')),
+                                    ],
+                                  ),
+                                );
+                                if (confirmed == true) {
+                                  try {
+                                    final String? creatorId = (event['creator'] is String)
+                                        ? event['creator']
+                                        : (event['creator'] is Map ? event['creator']['_id']?.toString() : null);
+                                    final String? activityId = event['_id']?.toString();
+                                    if (creatorId == null || activityId == null) {
+                                      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Créateur ou événement invalide'), backgroundColor: Colors.red));
+                                      return;
+                                    }
+                                    await ReportService.createUserReport(
+                                      targetUserId: creatorId,
+                                      reason: reasonCtrl.text.trim().isEmpty ? 'report' : reasonCtrl.text.trim(),
+                                      reportedContent: activityId,
+                                    );
+                                    if (!mounted) return;
+                                    ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Signalement envoyé'), backgroundColor: Colors.orange));
+                                  } catch (e) {
+                                    if (!mounted) return;
+                                    final msg = e.toString().contains('409')
+                                        ? 'Vous avez déjà signalé ce créateur pour cet événement'
+                                        : e.toString().replaceFirst('Exception: ', '');
+                                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(msg), backgroundColor: Colors.red));
+                                  }
+                                }
+                              },
+                              icon: const Icon(Icons.report, color: Colors.red),
+                              label: const Text('Signaler le créateur'),
+                              style: OutlinedButton.styleFrom(
+                                foregroundColor: Colors.red,
+                                side: const BorderSide(color: Colors.redAccent),
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                                padding: const EdgeInsets.symmetric(vertical: 16),
+                              ),
+                            ),
+                          ),
                       ],
                     ),
                   ),
@@ -484,6 +893,44 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       ],
                     ),
                   SizedBox(height: 24),
+                  // Rate event button: only for participants and when event is completed or date is past
+                  if (isParticipant && ((event['status']?.toString() == 'completed') || (date != null && date.isBefore(DateTime.now()))))
+                    Padding(
+                      padding: const EdgeInsets.only(top: 8.0),
+                      child: SizedBox(
+                        width: double.infinity,
+                        child: ElevatedButton.icon(
+                          onPressed: () async {
+                            if (_hasUserRated) {
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vous avez déjà noté cet événement')));
+                              return;
+                            }
+                            // Vérifier si l'utilisateur a déjà noté
+                            try {
+                              final list = await ActivityService.getRatings(event['_id']);
+                              final String? uid = userId ?? event['currentUserId']?.toString();
+                              final already = list.any((r) => r['user'] is String ? r['user'] == uid : (r['user'] is Map ? r['user']['_id']?.toString() == uid : false));
+                              if (already) {
+                                if (!mounted) return;
+                                ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Vous avez déjà noté cet événement')));
+                                setState(() { _hasUserRated = true; });
+                                return;
+                              }
+                            } catch (_) {}
+                            _showRateDialog(event);
+                          },
+                          icon: const Icon(Icons.star, color: Colors.white),
+                          label: const Text('Noter l\'événement'),
+                          style: ElevatedButton.styleFrom(
+                            backgroundColor: Colors.amber[700],
+                            foregroundColor: Colors.white,
+                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+                            padding: const EdgeInsets.symmetric(vertical: 14),
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),

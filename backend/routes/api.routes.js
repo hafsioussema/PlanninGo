@@ -18,6 +18,8 @@ router.use('/availability', require('./availability.routes'));
 router.use('/location', require('./location.routes'));
 router.use('/categories', require('./category.routes'));
 router.use('/friendships', require('./friendship.routes'));
+router.use('/trust-score', require('./trustScore.routes'));
+router.use('/event-publish-requests', require('./eventPublishRequest.routes'));
 
 // Génération de programme personnalisé
 router.post('/program/generate', protect, programController.generateProgram);

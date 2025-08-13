@@ -14,4 +14,5 @@ class AppConfig {
 
   static String get eventsApiUrl => apiBaseUrl + '/api/activities';
   static String get uploadsUrl => apiBaseUrl + '/uploads/';
+  static String get approvalsUrl => apiBaseUrl + '/api/event-publish-requests';
 } 

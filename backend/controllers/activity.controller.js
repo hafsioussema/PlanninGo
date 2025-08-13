@@ -1,8 +1,13 @@
 const activityService = require('../services/activity.service');
 const notificationService = require('../services/notification.service');
+const trustScoreService = require('../services/trustScore.service');
+const Activity = require('../models/Activity');
+const EventRating = require('../models/EventRating');
 
 exports.createActivity = async (req, res, next) => {
   try {
+    // La vérification du trust score est maintenant gérée par le middleware.
+    // Si le middleware a bloqué pour score bas, on peut avoir une option pour créer une demande d'approbation.
     // Champs texte/numérique
     const {
       title, description, category, date, timeZone, registrationEndDate,
@@ -67,6 +72,8 @@ exports.createActivity = async (req, res, next) => {
       status
     };
 
+    // Si une demande d'approbation est souhaitée (score bas), le middleware aura déjà renvoyé 403.
+    // Ici, nous créons l'activité normalement.
     const activity = await activityService.createActivity(activityData);
     res.status(201).json({ message: 'Activité créée', activity });
   } catch (err) {
@@ -86,6 +93,8 @@ exports.getAllActivities = async (req, res, next) => {
 exports.updateActivity = async (req, res, next) => {
   try {
     const id = req.params.id;
+    // Read current activity to detect transitions (e.g., to completed)
+    const existingActivity = await Activity.findById(id);
     const {
       title, description, category, date, timeZone, registrationEndDate,
       repeat, city, address, showAddress, price, currency, eventType,
@@ -150,6 +159,18 @@ exports.updateActivity = async (req, res, next) => {
 
     const updated = await activityService.updateActivity(id, updateData);
     if (!updated) return res.status(404).json({ error: 'Activité non trouvée' });
+    // If status transitioned to completed, update trust score stats
+    if (
+      existingActivity &&
+      existingActivity.status !== 'completed' &&
+      updated.status === 'completed'
+    ) {
+      try {
+        await trustScoreService.updateEventStats(updated._id);
+      } catch (err) {
+        console.error('Failed to update trust score stats for event completion:', err);
+      }
+    }
     res.json({ message: 'Activité modifiée', activity: updated });
   } catch (err) {
     next(err);
@@ -159,6 +180,19 @@ exports.updateActivity = async (req, res, next) => {
 exports.deleteActivity = async (req, res, next) => {
   try {
     const id = req.params.id;
+    const userId = req.user._id;
+    
+    // Check if activity exists and user is the creator
+    const activity = await Activity.findById(id);
+    if (!activity) {
+      return res.status(404).json({ error: 'Activité non trouvée' });
+    }
+    
+    // Only creator or admin can delete the activity
+    if (activity.creator.toString() !== userId.toString() && req.user.role !== 'admin' && req.user.role !== 'superadmin') {
+      return res.status(403).json({ error: 'Non autorisé à supprimer cette activité' });
+    }
+    
     const deleted = await activityService.deleteActivity(id);
     if (!deleted) return res.status(404).json({ error: 'Activité non trouvée' });
     res.status(204).send();
@@ -253,4 +287,62 @@ exports.getSuggestedActivities = async (req, res, next) => {
   } catch (err) {
     next(err);
   }
-}; 
+};
+
+exports.rateActivity = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const userId = req.user._id;
+    const { rating, comment } = req.body;
+    if (typeof rating !== 'number' || rating < 1 || rating > 5) {
+      return res.status(400).json({ error: 'Rating must be a number between 1 and 5' });
+    }
+    const doc = await activityService.rateActivity({ activityId, userId, rating, comment });
+    res.status(201).json({ message: 'Rating saved', data: doc });
+  } catch (err) {
+    if (err && err.code === 11000) {
+      return res.status(409).json({ error: 'You have already rated this event' });
+    }
+    if (err && (err.status === 409 || err.message === 'Already rated')) {
+      return res.status(409).json({ error: 'You have already rated this event' });
+    }
+    if (err && err.message) {
+      return res.status(400).json({ error: err.message });
+    }
+    next(err);
+  }
+};
+
+exports.getRatings = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const list = await activityService.getActivityRatings(activityId);
+    res.json({ data: list });
+  } catch (err) {
+    next(err);
+  }
+};
+
+exports.addFeedback = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const userId = req.user._id;
+    const { text } = req.body;
+    const images = (req.files?.images || []).map(f => f.filename);
+    const fb = await activityService.addFeedback({ activityId, userId, text, images });
+    res.status(201).json({ message: 'Feedback added', data: fb });
+  } catch (err) {
+    if (err && err.message) return res.status(400).json({ error: err.message });
+    next(err);
+  }
+};
+
+exports.getFeedback = async (req, res, next) => {
+  try {
+    const activityId = req.params.id;
+    const list = await activityService.getFeedback(activityId);
+    res.json({ data: list });
+  } catch (err) {
+    next(err);
+  }
+};
