@@ -447,7 +447,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                         runSpacing: 8,
                         children: [
                           _heroPill(Icons.verified_user_outlined, isAdmin ? 'Administrator' : 'Community member'),
-                          _heroPill(Icons.interests_outlined, selectedPreferences.length.toString() + ' interests'),
+                          _heroPill(isAdmin ? Icons.dashboard_outlined : Icons.interests_outlined, isAdmin ? 'Admin workspace' : selectedPreferences.length.toString() + ' interests'),
                         ],
                       ),
                     ],
@@ -874,12 +874,13 @@ class _ProfileScreenState extends State<ProfileScreen> {
                     LayoutBuilder(
                       builder: (context, constraints) {
                         final wide = constraints.maxWidth >= 850;
+                        final isAdmin = user?['role']?.toString().toLowerCase() == 'admin';
                         final primaryColumn = Column(
                           crossAxisAlignment: CrossAxisAlignment.stretch,
                           children: [
                             _buildProfileDetails(),
-                            const SizedBox(height: 18),
-                            _buildInterestsCard(),
+                            if (!isAdmin) const SizedBox(height: 18),
+                            if (!isAdmin) _buildInterestsCard(),
                           ],
                         );
                         final secondaryColumn = Column(
