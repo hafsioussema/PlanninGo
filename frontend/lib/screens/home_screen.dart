@@ -9,6 +9,7 @@ import 'requests_screen.dart';
 import 'conversations_screen.dart';
 import 'friendship_screen.dart';
 import 'share_demo_screen.dart';
+import '../widgets/catalyst_navigation.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({Key? key}) : super(key: key);
@@ -22,6 +23,12 @@ class _HomeScreenState extends State<HomeScreen> {
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
     
   Map<String, dynamic>? _currentUser;
+
+  @override
+  void dispose() {
+    CatalystNavigation.onOpenDrawer = null;
+    super.dispose();
+  }
 
   @override
   void initState() {
@@ -368,6 +375,9 @@ class _HomeScreenState extends State<HomeScreen> {
         child: LayoutBuilder(
           builder: (context, constraints) {
             final isWideLayout = constraints.maxWidth >= 1100;
+            CatalystNavigation.onOpenDrawer = isWideLayout
+                ? null
+                : () => _scaffoldKey.currentState?.openDrawer();
 
             if (isWideLayout) {
               return Row(
@@ -456,35 +466,7 @@ class _HomeScreenState extends State<HomeScreen> {
               );
             }
 
-            return Stack(
-              children: [
-                _getPage(_selectedIndex),
-                if (_selectedIndex != 0)
-                  Positioned(
-                    left: 14,
-                    top: 12,
-                    child: Material(
-                      color: Colors.white,
-                      elevation: 7,
-                      shadowColor: const Color(0x22123B5C),
-                      borderRadius: BorderRadius.circular(15),
-                      child: SizedBox(
-                        width: 46,
-                        height: 46,
-                        child: IconButton(
-                          tooltip: 'Open navigation menu',
-                          onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                          icon: const Icon(
-                            Icons.menu_rounded,
-                            color: Color(0xFF123B5C),
-                            size: 24,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
-              ],
-            );
+            return _getPage(_selectedIndex);
           },
         ),
       )
