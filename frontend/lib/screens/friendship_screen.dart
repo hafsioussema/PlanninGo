@@ -76,7 +76,7 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: Scaffold(
@@ -123,7 +123,7 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
                             label: Text('Réessayer'),
                             style: ElevatedButton.styleFrom(
                               backgroundColor: Colors.white,
-                              foregroundColor: Color(0xFF6C63FF),
+                              foregroundColor: Color(0xFF0F9D8A),
                             ),
                           ),
                         ],
@@ -464,7 +464,7 @@ class _UserCardState extends State<UserCard> with WidgetsBindingObserver {
                             backgroundColor: Colors.grey[300],
                           )
                         : CircleAvatar(
-                            backgroundColor: const Color(0xFF6C63FF),
+                            backgroundColor: const Color(0xFF0F9D8A),
                             radius: 28,
                             child: Text(
                               (widget.user['name'] ?? 'U').substring(0, 1).toUpperCase(),
