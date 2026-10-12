@@ -559,40 +559,60 @@ class _HomeMainContentState extends State<HomeMainContent> {
             _buildHeader(context),
             _buildDiscoveryHero(),
             _buildSearchBar(context),
-            _buildCategorySelector(),
-            const SizedBox(height: 22),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text(
-                _preferredCategories.isNotEmpty ? 'Picked for your interests' : 'Experiences worth discovering',
-                style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+            const SizedBox(height: 14),
+            Container(
+              width: double.infinity,
+              decoration: const BoxDecoration(
+                color: Color(0xFFF4F7FA),
+                borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
               ),
-            ),
-            const SizedBox(height: 12),
-            _buildEventsCarousel(),
-            const SizedBox(height: 32),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('More ways to connect', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
-            ),
-            const SizedBox(height: 12),
-            _buildEventsList(),
-            const SizedBox(height: 32),
-            _buildPopularEvents(),
-            const SizedBox(height: 32),
-            _buildMyEventsTab(),
-            const SizedBox(height: 32),
-            _buildFavoritesSection(),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-              child: Text(
-                'Good plans become great memories when they are shared.',
-                textAlign: TextAlign.center,
-                style: TextStyle(
-                  color: Colors.white.withOpacity(0.78),
-                  fontSize: 13,
-                  height: 1.4,
-                ),
+              padding: const EdgeInsets.only(top: 20, bottom: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  _buildCategorySelector(),
+                  const SizedBox(height: 12),
+                  _buildSectionHeading(
+                    _preferredCategories.isNotEmpty
+                        ? 'Picked for your interests'
+                        : 'Experiences worth discovering',
+                    _preferredCategories.isNotEmpty
+                        ? 'Ideas selected around the things you enjoy.'
+                        : 'Find an activity, then turn it into a shared experience.',
+                  ),
+                  const SizedBox(height: 12),
+                  _buildEventsCarousel(),
+                  const SizedBox(height: 28),
+                  _buildSectionHeading(
+                    'More ways to connect',
+                    'Discover other activities and meet people along the way.',
+                  ),
+                  const SizedBox(height: 12),
+                  _buildEventsList(),
+                  const SizedBox(height: 26),
+                  _buildPopularEvents(),
+                  const SizedBox(height: 4),
+                  _buildSectionHeading(
+                    'Your upcoming plans',
+                    'Activities you have already joined.',
+                  ),
+                  const SizedBox(height: 10),
+                  _buildMyEventsTab(),
+                  const SizedBox(height: 8),
+                  _buildFavoritesSection(),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 24),
+                    child: Text(
+                      'Good plans become great memories when they are shared.',
+                      textAlign: TextAlign.center,
+                      style: const TextStyle(
+                        color: Color(0xFF64748B),
+                        fontSize: 13,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
               ],
@@ -797,6 +817,36 @@ class _HomeMainContentState extends State<HomeMainContent> {
             );
           },
         ),
+      ),
+    );
+  }
+
+  Widget _buildSectionHeading(String title, String subtitle) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            title,
+            style: const TextStyle(
+              color: Color(0xFF123B5C),
+              fontSize: 20,
+              height: 1.2,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.25,
+            ),
+          ),
+          const SizedBox(height: 5),
+          Text(
+            subtitle,
+            style: const TextStyle(
+              color: Color(0xFF64748B),
+              fontSize: 13,
+              height: 1.4,
+            ),
+          ),
+        ],
       ),
     );
   }
