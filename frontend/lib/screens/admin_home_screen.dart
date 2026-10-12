@@ -50,7 +50,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
     );
     if (result == true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Admin created successfully!'), backgroundColor: Colors.deepPurple),
+        const SnackBar(content: Text('Admin created successfully!'), backgroundColor: Color(0xFF123B5C)),
       );
     }
   }
@@ -71,7 +71,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
               gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+                colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
               ),
               borderRadius: BorderRadius.only(
                 bottomLeft: Radius.circular(32),
@@ -90,7 +90,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                       radius: 36,
                       backgroundColor: Colors.white.withOpacity(0.7),
                       backgroundImage: adminAvatar != null ? NetworkImage(adminAvatar!) : null,
-                      child: adminAvatar == null ? const Icon(Icons.person, size: 36, color: Color(0xFF6C63FF)) : null,
+                      child: adminAvatar == null ? const Icon(Icons.person, size: 36, color: Color(0xFF0F9D8A)) : null,
                     ),
                     const SizedBox(width: 18),
                     Expanded(
