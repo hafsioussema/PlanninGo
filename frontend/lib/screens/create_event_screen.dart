@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
@@ -26,8 +26,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
   final _priceController = TextEditingController();
   bool _isSubmitting = false;
 
-  File? _thumbnail;
-  List<File> _images = [];
+  XFile? _thumbnail;
+  List<XFile> _images = [];
+  Uint8List? _thumbnailBytes;
+  List<Uint8List> _imageBytes = [];
   DateTime? _eventDate;
   TimeOfDay? _eventTime;
   String? _category;
@@ -60,12 +62,26 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
 
   Future<void> _pickThumbnail() async {
     final picked = await ImagePicker().pickImage(source: ImageSource.gallery);
-    if (picked != null) setState(() => _thumbnail = File(picked.path));
+    if (picked == null) return;
+
+    final bytes = await picked.readAsBytes();
+    if (!mounted) return;
+    setState(() {
+      _thumbnail = picked;
+      _thumbnailBytes = bytes;
+    });
   }
 
   Future<void> _pickImages() async {
     final picked = await ImagePicker().pickMultiImage();
-    if (picked != null) setState(() => _images = picked.map((e) => File(e.path)).toList());
+    if (picked.isEmpty) return;
+
+    final bytes = await Future.wait(picked.map((image) => image.readAsBytes()));
+    if (!mounted) return;
+    setState(() {
+      _images = picked;
+      _imageBytes = bytes;
+    });
   }
 
   Future<void> _pickDate() async {
@@ -154,10 +170,18 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
       print('FIELDS DEBUG: ' + request.fields.toString());
 
       if (_thumbnail != null) {
-        request.files.add(await http.MultipartFile.fromPath('thumbnail', _thumbnail!.path));
+        request.files.add(http.MultipartFile.fromBytes(
+          'thumbnail',
+          _thumbnailBytes!,
+          filename: _thumbnail!.name,
+        ));
       }
-      for (var img in _images) {
-        request.files.add(await http.MultipartFile.fromPath('images', img.path));
+      for (var i = 0; i < _images.length; i++) {
+        request.files.add(http.MultipartFile.fromBytes(
+          'images',
+          _imageBytes[i],
+          filename: _images[i].name,
+        ));
       }
 
       showDialog(context: context, barrierDismissible: false, builder: (_) => const Center(child: CircularProgressIndicator()));
@@ -346,7 +370,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                               color: Colors.grey[200],
                               child: Center(child: Text('Add a thumbnail')),
                             )
-                          : Image.file(_thumbnail!, height: 120),
+                          : Image.memory(_thumbnailBytes!, height: 120, fit: BoxFit.cover),
                     ),
                     SizedBox(height: 10),
                     ElevatedButton(
@@ -354,7 +378,10 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       child: Text('Add images'),
                     ),
                     Wrap(
-                      children: _images.map((img) => Image.file(img, width: 60, height: 60)).toList(),
+                      children: _imageBytes.map((bytes) => ClipRRect(
+                        borderRadius: BorderRadius.circular(8),
+                        child: Image.memory(bytes, width: 60, height: 60, fit: BoxFit.cover),
+                      )).toList(),
                     ),
                     TextFormField(
                       controller: _titleController,
