@@ -159,29 +159,78 @@ Come join us!
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
-        ),
-      ),
-      child: SafeArea(
-        child: Scaffold(
-          appBar: const CatalystAppBar(title: 'My Events'),
-          backgroundColor: Colors.transparent,
+    return Scaffold(
+          appBar: const CatalystAppBar(title: 'Your plans'),
+          backgroundColor: const Color(0xFFF4F7FA),
           floatingActionButton: FloatingActionButton(
             onPressed: _goToCreateEvent,
             backgroundColor: Colors.white,
             foregroundColor: Color(0xFF0F9D8A),
             child: Icon(Icons.add, size: 28),
             elevation: 8,
-            tooltip: 'Create an Event',
+            tooltip: 'Create an experience',
           ),
-          body: Column(
-            children: [
-              // TabBar for filters
+          body: Container(
+            decoration: const BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xFF123B5C), Color(0xFF0F766E), Color(0xFF65DCC8)],
+              ),
+            ),
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 12),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'MAKE IT HAPPEN',
+                              style: TextStyle(
+                                color: Colors.white.withOpacity(0.72),
+                                fontSize: 10,
+                                fontWeight: FontWeight.w800,
+                                letterSpacing: 1.8,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            const Text(
+                              'Your next experience starts here',
+                              style: TextStyle(
+                                color: Colors.white,
+                                fontSize: 20,
+                                height: 1.15,
+                                fontWeight: FontWeight.w800,
+                              ),
+                            ),
+                            const SizedBox(height: 5),
+                            Text(
+                              'Host a plan, meet people, and keep track of what you join.',
+                              style: TextStyle(color: Colors.white.withOpacity(0.8), fontSize: 12, height: 1.35),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Container(
+                        width: 48,
+                        height: 48,
+                        decoration: BoxDecoration(
+                          color: Colors.white.withOpacity(0.16),
+                          borderRadius: BorderRadius.circular(16),
+                          border: Border.all(color: Colors.white.withOpacity(0.24)),
+                        ),
+                        child: const Icon(Icons.explore_rounded, color: Colors.white, size: 26),
+                      ),
+                    ],
+                  ),
+                ),
+                // Your own activities, joined plans, and completed experiences.
+                // TabBar for filters
               Container(
                 margin: EdgeInsets.symmetric(horizontal: 16, vertical: 8),
                 decoration: BoxDecoration(
@@ -199,9 +248,9 @@ Come join us!
                   labelStyle: TextStyle(fontWeight: FontWeight.bold),
                   unselectedLabelStyle: TextStyle(fontWeight: FontWeight.normal),
                   tabs: [
-                    Tab(text: 'My Events'),
-                    Tab(text: 'Participations'),
-                    Tab(text: 'Finished'),
+                    Tab(text: 'Hosting'),
+                    Tab(text: 'Joined'),
+                    Tab(text: 'Past'),
                   ],
                 ),
               ),
@@ -907,7 +956,6 @@ Come join us!
             ],
           ),
         ),
-      ),
     );
   }
 
@@ -919,7 +967,7 @@ Come join us!
           Icon(Icons.event_busy, size: 120, color: Colors.white24),
           SizedBox(height: 24),
           Text(
-            "You haven't created any event yet!\nPlease click on Add new to create your first event.",
+            "No plans yet. Create your first experience and invite people who share your interests.",
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 18, color: Colors.white, height: 1.5),
           ),
