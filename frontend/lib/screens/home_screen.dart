@@ -73,7 +73,12 @@ class _HomeScreenState extends State<HomeScreen> {
     // Autres onglets
     switch (index) {
       case 0:
-        return HomeMainContent();
+        final isMobileLayout = MediaQuery.of(context).size.width < 1100;
+        return HomeMainContent(
+          onOpenMenu: isMobileLayout
+              ? () => _scaffoldKey.currentState?.openDrawer()
+              : null,
+        );
       case 1:
         return UserListScreen();
       case 3:
@@ -87,6 +92,112 @@ class _HomeScreenState extends State<HomeScreen> {
     setState(() {
       _selectedIndex = index;
     });
+  }
+
+  void _onDrawerItemTapped(int index) {
+    setState(() => _selectedIndex = index);
+    Navigator.of(context).pop();
+  }
+
+  Future<void> _signOut() async {
+    await AuthService.logout();
+    if (!mounted) return;
+    Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+  }
+
+  void _openShareDemo() {
+    Navigator.of(context).push(
+      MaterialPageRoute(builder: (_) => ShareDemoScreen()),
+    );
+  }
+
+  Widget _drawerSectionLabel(String label) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 18, 12, 7),
+      child: Text(
+        label.toUpperCase(),
+        style: const TextStyle(
+          color: Color(0xFF94A3B8),
+          fontSize: 10,
+          fontWeight: FontWeight.w800,
+          letterSpacing: 1.35,
+        ),
+      ),
+    );
+  }
+
+  Widget _drawerNavigationItem({
+    required int index,
+    required String title,
+    required IconData icon,
+  }) {
+    final selected = _selectedIndex == index;
+    const accent = Color(0xFF0F9D8A);
+
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 3),
+      child: Material(
+        color: selected ? const Color(0xFFE8F7F4) : Colors.transparent,
+        borderRadius: BorderRadius.circular(14),
+        child: InkWell(
+          borderRadius: BorderRadius.circular(14),
+          onTap: () => _onDrawerItemTapped(index),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            child: Row(
+              children: [
+                Container(
+                  width: 38,
+                  height: 38,
+                  decoration: BoxDecoration(
+                    color: selected ? Colors.white : const Color(0xFFF1F5F9),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 21,
+                    color: selected ? accent : const Color(0xFF64748B),
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: TextStyle(
+                      color: selected ? const Color(0xFF123B5C) : const Color(0xFF334155),
+                      fontSize: 14,
+                      fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                    ),
+                  ),
+                ),
+                if (selected)
+                  const Icon(Icons.circle, size: 8, color: accent),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildNavigationList({required bool inDrawer}) {
+    return ListView(
+      padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
+      children: [
+        _drawerSectionLabel('Discover'),
+        _drawerNavigationItem(index: 0, title: 'Home', icon: Icons.home_rounded),
+        _drawerNavigationItem(index: 1, title: 'Explore people', icon: Icons.explore_rounded),
+        _drawerSectionLabel('Your plans'),
+        _drawerNavigationItem(index: 2, title: 'My events', icon: Icons.event_available_rounded),
+        _drawerSectionLabel('Community'),
+        _drawerNavigationItem(index: 6, title: 'Friends', icon: Icons.people_alt_rounded),
+        _drawerNavigationItem(index: 3, title: 'Messages', icon: Icons.chat_bubble_rounded),
+        _drawerSectionLabel('Activity'),
+        _drawerNavigationItem(index: 4, title: 'Requests', icon: Icons.inbox_rounded),
+        _drawerSectionLabel('Account'),
+        _drawerNavigationItem(index: 5, title: 'Profile', icon: Icons.person_rounded),
+      ],
+    );
   }
 
   @override
@@ -103,152 +214,154 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       key: _scaffoldKey,
       drawer: Drawer(
-        child: ListView(
-          padding: EdgeInsets.zero,
-          children: [
-            DrawerHeader(
-              decoration: const BoxDecoration(
-                gradient: LinearGradient(
-                  colors: [Color(0xFF123B5C), Color(0xFF0F766E), Color(0xFF0F9D8A)],
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
+        width: 320,
+        backgroundColor: const Color(0xFFF8FAFC),
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 18, 14, 8),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 42,
+                      height: 42,
+                      decoration: BoxDecoration(
+                        gradient: const LinearGradient(
+                          colors: [Color(0xFF123B5C), Color(0xFF0F9D8A)],
+                          begin: Alignment.topLeft,
+                          end: Alignment.bottomRight,
+                        ),
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 26),
+                    ),
+                    const SizedBox(width: 12),
+                    const Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Catalyst',
+                            style: TextStyle(
+                              color: Color(0xFF123B5C),
+                              fontSize: 21,
+                              fontWeight: FontWeight.w800,
+                              letterSpacing: -0.45,
+                            ),
+                          ),
+                          SizedBox(height: 2),
+                          Text(
+                            'Discover more, together',
+                            style: TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                          ),
+                        ],
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: 'Close menu',
+                      onPressed: () => Navigator.of(context).pop(),
+                      icon: const Icon(Icons.close_rounded, color: Color(0xFF64748B)),
+                    ),
+                  ],
                 ),
               ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Row(
-                    children: [
-                      Container(
-                        width: 38,
-                        height: 38,
-                        decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(Icons.bolt_rounded, color: Color(0xFF0F9D8A), size: 24),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 14, 16, 6),
+                child: Material(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(18),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(18),
+                    onTap: () => _onDrawerItemTapped(5),
+                    child: Container(
+                      padding: const EdgeInsets.all(13),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(18),
+                        border: Border.all(color: const Color(0xFFE8EEF3)),
                       ),
-                      const SizedBox(width: 10),
-                      const Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              'Catalyst',
-                              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
+                      child: Row(
+                        children: [
+                          CircleAvatar(
+                            radius: 23,
+                            backgroundColor: const Color(0xFFE8F7F4),
+                            backgroundImage: currentPhotoUrl == null ? null : NetworkImage(currentPhotoUrl),
+                            child: currentPhotoUrl == null
+                                ? const Icon(Icons.person_rounded, color: Color(0xFF0F766E), size: 25)
+                                : null,
+                          ),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  _currentUser?['name']?.toString() ?? 'Catalyst member',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(
+                                    color: Color(0xFF123B5C),
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.w800,
+                                  ),
+                                ),
+                                const SizedBox(height: 3),
+                                Text(
+                                  _currentUser?['email']?.toString() ?? 'View your profile',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: const TextStyle(color: Color(0xFF64748B), fontSize: 11),
+                                ),
+                              ],
                             ),
-                            SizedBox(height: 2),
-                            Text(
-                              'Discover · Connect · Plan',
-                              style: TextStyle(color: Colors.white70, fontSize: 11),
-                            ),
-                          ],
-                        ),
+                          ),
+                          const Icon(Icons.arrow_forward_ios_rounded, size: 13, color: Color(0xFF94A3B8)),
+                        ],
                       ),
-                    ],
+                    ),
                   ),
-                  Row(
-                    children: [
-                      CircleAvatar(
-                        radius: 22,
-                        backgroundColor: Colors.white.withOpacity(0.20),
-                        backgroundImage: currentPhotoUrl == null ? null : NetworkImage(currentPhotoUrl),
-                        child: currentPhotoUrl == null
-                            ? const Icon(Icons.person_outline_rounded, size: 25, color: Colors.white)
-                            : null,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(
-                              _currentUser?['name']?.toString() ?? 'Catalyst member',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
-                            ),
-                            const SizedBox(height: 2),
-                            Text(
-                              _currentUser?['email']?.toString() ?? '',
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(color: Colors.white70, fontSize: 11),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
+                ),
               ),
-            ),
-            ListTile(
-              leading: Icon(Icons.home),
-              title: Text('Home'),
-              selected: _selectedIndex == 0,
-              onTap: () { setState(() { _selectedIndex = 0; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.explore),
-              title: Text('Discover'),
-              selected: _selectedIndex == 1,
-              onTap: () { setState(() { _selectedIndex = 1; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.event),
-              title: Text('My Events'),
-              selected: _selectedIndex == 2,
-              onTap: () { setState(() { _selectedIndex = 2; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.chat),
-              title: Text('Chat'),
-              selected: _selectedIndex == 3,
-              onTap: () { setState(() { _selectedIndex = 3; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.assignment_turned_in),
-              title: Text('Requests'),
-              selected: _selectedIndex == 4,
-              onTap: () { setState(() { _selectedIndex = 4; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.person),
-              title: Text('Profile'),
-              selected: _selectedIndex == 5,
-              onTap: () { setState(() { _selectedIndex = 5; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.people),
-              title: Text('Friends'),
-              selected: _selectedIndex == 6,
-              onTap: () { setState(() { _selectedIndex = 6; }); Navigator.pop(context); },
-            ),
-            ListTile(
-              leading: Icon(Icons.share, color: Color(0xFF0F9D8A)),
-              title: Text('Event Sharing', style: TextStyle(color: Color(0xFF0F9D8A))),
-              selected: _selectedIndex == 7,
-              onTap: () {
-                Navigator.pop(context);
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (context) => ShareDemoScreen()),
-                );
-              },
-            ),
-            Divider(),
-            ListTile(
-              leading: Icon(Icons.logout, color: Colors.red),
-              title: Text('Logout', style: TextStyle(color: Colors.red)),
-              onTap: () async {
-                await AuthService.logout();
-                if (mounted) {
-                  Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-                }
-              },
-            ),
-          ],
+              Expanded(child: _buildNavigationList(inDrawer: true)),
+              Container(
+                padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  border: Border(top: BorderSide(color: Color(0xFFE8EEF3))),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    FilledButton.icon(
+                      onPressed: () {
+                        Navigator.of(context).pop();
+                        _openShareDemo();
+                      },
+                      icon: const Icon(Icons.add_rounded, size: 20),
+                      label: const Text('Share an event'),
+                      style: FilledButton.styleFrom(
+                        backgroundColor: const Color(0xFF0F766E),
+                        foregroundColor: Colors.white,
+                        minimumSize: const Size.fromHeight(48),
+                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+                        textStyle: const TextStyle(fontWeight: FontWeight.w700),
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    TextButton.icon(
+                      onPressed: _signOut,
+                      icon: const Icon(Icons.logout_rounded, size: 18),
+                      label: const Text('Sign out'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFFDC2626),
+                        minimumSize: const Size.fromHeight(42),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
         ),
       ),
       body: SafeArea(
@@ -309,72 +422,27 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const Divider(height: 1),
                         Expanded(
-                          child: NavigationRail(
-                            extended: true,
-                            minExtendedWidth: 248,
-                            backgroundColor: Colors.white,
-                            selectedIndex: _selectedIndex,
-                            onDestinationSelected: _onItemTapped,
-                            destinations: const [
-                              NavigationRailDestination(
-                                icon: Icon(Icons.home_outlined),
-                                selectedIcon: Icon(Icons.home_rounded),
-                                label: Text('Home'),
-                              ),
-                              NavigationRailDestination(
-                                icon: Icon(Icons.explore_outlined),
-                                selectedIcon: Icon(Icons.explore_rounded),
-                                label: Text('Discover'),
-                              ),
-                              NavigationRailDestination(
-                                icon: Icon(Icons.event_outlined),
-                                selectedIcon: Icon(Icons.event_rounded),
-                                label: Text('My Events'),
-                              ),
-                              NavigationRailDestination(
-                                icon: Icon(Icons.chat_bubble_outline_rounded),
-                                selectedIcon: Icon(Icons.chat_bubble_rounded),
-                                label: Text('Messages'),
-                              ),
-                              NavigationRailDestination(
-                                icon: Icon(Icons.assignment_outlined),
-                                selectedIcon: Icon(Icons.assignment_rounded),
-                                label: Text('Requests'),
-                              ),
-                              NavigationRailDestination(
-                                icon: Icon(Icons.person_outline_rounded),
-                                selectedIcon: Icon(Icons.person_rounded),
-                                label: Text('Profile'),
-                              ),
-                              NavigationRailDestination(
-                                icon: Icon(Icons.people_outline_rounded),
-                                selectedIcon: Icon(Icons.people_rounded),
-                                label: Text('Friends'),
-                              ),
-                            ],
-                          ),
+                          child: _buildNavigationList(inDrawer: false),
                         ),
                         const Divider(height: 1),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                          child: OutlinedButton.icon(
-                            onPressed: () {
-                              Navigator.of(context).push(
-                                MaterialPageRoute(builder: (_) => ShareDemoScreen()),
-                              );
-                            },
-                            icon: const Icon(Icons.ios_share_rounded, size: 18),
+                          child: FilledButton.icon(
+                            onPressed: _openShareDemo,
+                            icon: const Icon(Icons.add_rounded, size: 18),
                             label: const Text('Share an event'),
+                            style: FilledButton.styleFrom(
+                              backgroundColor: const Color(0xFF0F766E),
+                              foregroundColor: Colors.white,
+                              minimumSize: const Size.fromHeight(46),
+                              shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+                            ),
                           ),
                         ),
                         Padding(
                           padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
                           child: TextButton.icon(
-                            onPressed: () async {
-                              await AuthService.logout();
-                              if (!mounted) return;
-                              Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
-                            },
+                            onPressed: _signOut,
                             icon: const Icon(Icons.logout_rounded, color: Color(0xFFDC2626)),
                             label: const Text('Sign out', style: TextStyle(color: Color(0xFFDC2626))),
                           ),
@@ -391,16 +459,30 @@ class _HomeScreenState extends State<HomeScreen> {
             return Stack(
               children: [
                 _getPage(_selectedIndex),
-                Positioned(
-                  right: 20,
-                  bottom: 20,
-                  child: FloatingActionButton.small(
-                    heroTag: 'catalyst-mobile-menu',
-                    tooltip: 'Open menu',
-                    onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-                    child: const Icon(Icons.menu_rounded),
+                if (_selectedIndex != 0)
+                  Positioned(
+                    left: 14,
+                    top: 12,
+                    child: Material(
+                      color: Colors.white,
+                      elevation: 7,
+                      shadowColor: const Color(0x22123B5C),
+                      borderRadius: BorderRadius.circular(15),
+                      child: SizedBox(
+                        width: 46,
+                        height: 46,
+                        child: IconButton(
+                          tooltip: 'Open navigation menu',
+                          onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                          icon: const Icon(
+                            Icons.menu_rounded,
+                            color: Color(0xFF123B5C),
+                            size: 24,
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
-                ),
               ],
             );
           },
