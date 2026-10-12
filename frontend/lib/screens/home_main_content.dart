@@ -1055,6 +1055,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
   }
 
   Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false, bool showPending = false}) {
+    final imageUrl = AppConfig.eventImageUrl(event);
     final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
     final isNew = date != null && DateTime.now().difference(date).inDays < 3;
     final creatorId = event['creator'] is String
@@ -1098,14 +1099,16 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     end: Alignment.bottomRight,
                   ),
                 ),
-                child: event['thumbnail'] != null
+                child: imageUrl != null
                     ? Image.network(
-                        AppConfig.uploadsUrl + (event['thumbnail'] ?? ''),
+                        imageUrl,
                         fit: BoxFit.cover,
                         width: double.infinity,
-                        errorBuilder: (context, error, stackTrace) => Icon(Icons.event, color: Colors.white24, size: 60),
+                        errorBuilder: (context, error, stackTrace) => const Center(
+                          child: Icon(Icons.image_not_supported_outlined, color: Colors.white70, size: 40),
+                        ),
                       )
-                    : Icon(Icons.event, color: Colors.white24, size: 60),
+                    : const Icon(Icons.event_available_rounded, color: Colors.white70, size: 46),
               ),
               Positioned(
                 top: 12,
