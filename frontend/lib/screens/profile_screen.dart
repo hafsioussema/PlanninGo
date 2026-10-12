@@ -1,4 +1,3 @@
-import 'dart:io';
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
@@ -25,7 +24,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
   Map<String, dynamic>? user;
   bool isLoading = true;
   bool isEditing = false;
-  File? _profileImage;
   final _formKey = GlobalKey<FormState>();
   late TextEditingController nameController;
   late TextEditingController emailController;
@@ -80,9 +78,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
     if (pickedFile != null) {
       setState(() { uploadingPhoto = true; });
       try {
-        final url = await UserService.uploadProfilePhoto(File(pickedFile.path));
+        final url = await UserService.uploadProfilePhoto(pickedFile);
         setState(() {
-          _profileImage = File(pickedFile.path);
           photoUrl = url;
           uploadingPhoto = false;
         });
