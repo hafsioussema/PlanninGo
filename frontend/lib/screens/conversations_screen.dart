@@ -166,7 +166,7 @@ class _ConversationsScreenState extends State<ConversationsScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: const PlanningoAppBar(title: 'Chat'),
+      appBar: const CatalystAppBar(title: 'Chat'),
       backgroundColor: Colors.transparent,
       body: Container(
         decoration: BoxDecoration(
