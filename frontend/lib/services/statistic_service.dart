@@ -1,6 +1,6 @@
 import 'dart:convert';
 import 'package:http/http.dart' as http;
-import '../../config.dart';
+import '../config.dart';
 
 class StatisticService {
   static String get baseUrl => AppConfig.apiBaseUrl + '/api/statistics';
