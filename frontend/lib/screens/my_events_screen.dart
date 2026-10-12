@@ -385,7 +385,7 @@ Come join us!
                        child: Column(
                          mainAxisAlignment: MainAxisAlignment.center,
                          children: [
-                           Icon(Icons.event_busy, size: 120, color: Colors.white24),
+                           Icon(Icons.event_busy, size: 96, color: Colors.white54),
                            SizedBox(height: 24),
                            Text(
                              "No upcoming events at the moment.\nUpcoming events will appear here.",
@@ -907,7 +907,7 @@ Come join us!
           Text(
             "You haven't created any event yet!\nPlease click on Add new to create your first event.",
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, color: Color(0xFF123B5C)),
+            style: TextStyle(fontSize: 18, color: Colors.white, height: 1.5),
           ),
         ],
       ),
