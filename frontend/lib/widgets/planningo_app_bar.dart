@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'catalyst_navigation.dart';
 
 class CatalystAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
@@ -34,7 +35,7 @@ class CatalystAppBar extends StatelessWidget implements PreferredSizeWidget {
       iconTheme: const IconThemeData(color: Color(0xFF123B5C)),
       centerTitle: centerTitle,
       automaticallyImplyLeading: true,
-      actions: actions,
+      actions: [CatalystNavigation.menuButton(), ...?actions],
       bottom: const PreferredSize(
         preferredSize: Size.fromHeight(1),
         child: Divider(height: 1, thickness: 1, color: Color(0xFFE6ECF2)),
