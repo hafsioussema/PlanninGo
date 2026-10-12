@@ -562,7 +562,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
             const SizedBox(height: 32),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('Coming up in the community', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
+              child: Text('More ways to connect', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(height: 12),
             _buildEventsList(),
@@ -573,11 +573,15 @@ class _HomeMainContentState extends State<HomeMainContent> {
             const SizedBox(height: 32),
             _buildFavoritesSection(),
             Padding(
-              padding: const EdgeInsets.all(8.0),
-              child: ElevatedButton.icon(
-                onPressed: _loadingPlanning ? null : _showDateSelectorAndGenerateProgram,
-                icon: Icon(Icons.auto_awesome),
-                label: Text(_loadingPlanning ? 'Planning your weekend...' : 'Build my weekend plan'),
+              padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
+              child: Text(
+                'Good plans become great memories when they are shared.',
+                textAlign: TextAlign.center,
+                style: TextStyle(
+                  color: Colors.white.withOpacity(0.78),
+                  fontSize: 13,
+                  height: 1.4,
+                ),
               ),
             ),
               ],
