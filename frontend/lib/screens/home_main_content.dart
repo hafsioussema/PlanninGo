@@ -1132,208 +1132,319 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false, bool showPending = false}) {
     final imageUrl = AppConfig.eventImageUrl(event);
-    final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
-    final isNew = date != null && DateTime.now().difference(date).inDays < 3;
+    final date = event['date'] != null ? DateTime.tryParse(event['date'].toString()) : null;
+    final isNew = date != null && DateTime.now().difference(date).inDays >= 0 && DateTime.now().difference(date).inDays < 3;
     final creatorId = event['creator'] is String
         ? event['creator']
         : (event['creator'] is Map && event['creator']['_id'] != null ? event['creator']['_id'] : null);
-    final isCreator = creatorId == _userId;
+    final isCreator = creatorId?.toString() == _userId;
     final participants = event['participants'] as List? ?? [];
     final pendingParticipants = event['pendingParticipants'] as List? ?? [];
     final isParticipant = participants.any((p) {
       if (p is String) return p == _userId;
-      if (p is Map && p['_id'] != null) return p['_id'] == _userId;
+      if (p is Map && p['_id'] != null) return p['_id'].toString() == _userId;
       return false;
     });
     final isPending = pendingParticipants.any((p) {
       if (p is String) return p == _userId;
-      if (p is Map && p['_id'] != null) return p['_id'] == _userId;
+      if (p is Map && p['_id'] != null) return p['_id'].toString() == _userId;
       return false;
     });
     final activityId = event['_id']?.toString() ?? '';
     final isFavorite = _favorites.contains(activityId);
-    return GestureDetector(
-      onTap: () => _showEventDetails(event),
-      child: Container(
-        width: highlight ? 320 : 220,
-        decoration: BoxDecoration(
-          color: Colors.white.withOpacity(0.18),
-          borderRadius: BorderRadius.circular(24),
-          boxShadow: [BoxShadow(color: Colors.black26, blurRadius: 12, offset: Offset(0, 6))],
-          border: Border.all(color: Colors.white.withOpacity(0.08)),
+    final title = (event['title'] ?? 'Untitled activity').toString();
+    final category = (event['category'] ?? 'Activity').toString();
+    final city = (event['city'] ?? '').toString().trim();
+    final dateLabel = date == null ? 'Date to be confirmed' : DateFormat('EEE, d MMM').format(date);
+    final cardHeight = highlight ? 302.0 : 288.0;
+    final imageHeight = highlight ? 128.0 : 108.0;
+
+    Widget circleAction({
+      required IconData icon,
+      required String tooltip,
+      required VoidCallback onPressed,
+      Color iconColor = const Color(0xFF123B5C),
+    }) {
+      return Padding(
+        padding: const EdgeInsets.only(left: 5),
+        child: Material(
+          color: Colors.white.withOpacity(0.95),
+          shape: const CircleBorder(),
+          child: SizedBox(
+            width: 34,
+            height: 34,
+            child: IconButton(
+              padding: EdgeInsets.zero,
+              constraints: const BoxConstraints.tightFor(width: 34, height: 34),
+              tooltip: tooltip,
+              onPressed: onPressed,
+              icon: Icon(icon, size: 18, color: iconColor),
+            ),
+          ),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.circular(24),
-          child: Stack(
+      );
+    }
+
+    return SizedBox(
+      width: highlight ? 316 : 268,
+      height: cardHeight,
+      child: Card(
+        margin: EdgeInsets.zero,
+        color: Colors.white,
+        elevation: 2,
+        shadowColor: const Color(0x14123B5C),
+        clipBehavior: Clip.antiAlias,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(22),
+          side: const BorderSide(color: Color(0xFFE7EDF3)),
+        ),
+        child: InkWell(
+          onTap: () => _showEventDetails(event),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Container(
-                height: highlight ? 140 : 100,
-                decoration: BoxDecoration(
-                  gradient: LinearGradient(
-                    colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
-                    begin: Alignment.topLeft,
-                    end: Alignment.bottomRight,
-                  ),
-                ),
-                child: imageUrl != null
-                    ? Image.network(
+              SizedBox(
+                height: imageHeight,
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    if (imageUrl != null)
+                      Image.network(
                         imageUrl,
                         fit: BoxFit.cover,
-                        width: double.infinity,
-                        errorBuilder: (context, error, stackTrace) => const Center(
-                          child: Icon(Icons.image_not_supported_outlined, color: Colors.white70, size: 40),
+                        errorBuilder: (_, __, ___) => Container(
+                          color: const Color(0xFFE8F7F4),
+                          child: const Icon(Icons.image_not_supported_outlined, color: Color(0xFF0F766E), size: 38),
                         ),
                       )
-                    : const Icon(Icons.event_available_rounded, color: Colors.white70, size: 46),
-              ),
-              Positioned(
-                top: 12,
-                right: 12,
-                child: Container(
-                  padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: highlight ? Color(0xFF123B5C) : Color(0xFF123B5C).withOpacity(0.7),
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Text(event['category'] ?? 'Event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                ),
-              ),
-              if (isNew)
-                Positioned(
-                  top: 12,
-                  left: 12,
-                  child: Container(
-                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(
-                      color: Colors.orange,
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Text('Nouveau', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
-                  ),
-                ),
-              if (showPopular)
-                Positioned(
-                  top: 12,
-                  right: 12,
-                  child: Icon(Icons.star, color: Colors.yellowAccent, size: 28),
-                ),
-              Positioned(
-                top: 12,
-                right: 12 + (showPopular ? 32 : 0),
-                child: Row(
-                  children: [
-                    IconButton(
-                      icon: Icon(
-                        isFavorite ? Icons.favorite : Icons.favorite_border,
-                        color: isFavorite ? Colors.red : Colors.white,
+                    else
+                      Container(
+                        decoration: const BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Color(0xFFE4F6F2), Color(0xFFF3F8FC)],
+                            begin: Alignment.topLeft,
+                            end: Alignment.bottomRight,
+                          ),
+                        ),
+                        child: const Center(
+                          child: Icon(Icons.event_available_rounded, color: Color(0xFF0F766E), size: 38),
+                        ),
                       ),
-                      onPressed: () async {
-                        await _toggleFavorite(activityId);
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris'), backgroundColor: Color(0xFF123B5C)),
-                        );
-                      },
-                    ),
-                    IconButton(
-                      icon: Icon(Icons.share, color: Colors.white),
-                      onPressed: () {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Lien copié (mock)'), backgroundColor: Color(0xFF123B5C)),
-                        );
-                      },
-                    ),
-                    if (!isCreator)
-                      IconButton(
-                        icon: const Icon(Icons.report, color: Colors.redAccent),
-                        tooltip: 'Signaler le créateur',
-                        onPressed: () => _reportCreator(event),
+                    Positioned(
+                      left: 10,
+                      right: 8,
+                      top: 8,
+                      child: Row(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          if (isNew || showPopular)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                              decoration: BoxDecoration(
+                                color: showPopular ? const Color(0xFFFFF3D7) : const Color(0xFFE8F7F4),
+                                borderRadius: BorderRadius.circular(30),
+                              ),
+                              child: Row(
+                                mainAxisSize: MainAxisSize.min,
+                                children: [
+                                  if (showPopular) const Icon(Icons.star_rounded, size: 13, color: Color(0xFFB7791F)),
+                                  if (showPopular && isNew) const SizedBox(width: 3),
+                                  if (!showPopular && isNew) const Icon(Icons.auto_awesome_rounded, size: 12, color: Color(0xFF0F766E)),
+                                  if (showPopular || isNew) const SizedBox(width: 4),
+                                  Text(
+                                    showPopular ? 'Popular' : 'New',
+                                    style: TextStyle(
+                                      color: showPopular ? const Color(0xFF8A5A10) : const Color(0xFF0F766E),
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.w800,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          const Spacer(),
+                          circleAction(
+                            icon: isFavorite ? Icons.favorite_rounded : Icons.favorite_border_rounded,
+                            tooltip: isFavorite ? 'Remove from saved' : 'Save activity',
+                            iconColor: isFavorite ? const Color(0xFFE54865) : const Color(0xFF123B5C),
+                            onPressed: () async {
+                              await _toggleFavorite(activityId);
+                              if (!mounted) return;
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(isFavorite ? 'Removed from saved activities' : 'Saved for later'),
+                                  backgroundColor: const Color(0xFF123B5C),
+                                ),
+                              );
+                            },
+                          ),
+                          circleAction(
+                            icon: Icons.ios_share_rounded,
+                            tooltip: 'Share activity',
+                            onPressed: () {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                const SnackBar(
+                                  content: Text('Share link copied'),
+                                  backgroundColor: Color(0xFF123B5C),
+                                ),
+                              );
+                            },
+                          ),
+                          if (!isCreator)
+                            circleAction(
+                              icon: Icons.flag_outlined,
+                              tooltip: 'Report organizer',
+                              iconColor: const Color(0xFFB42318),
+                              onPressed: () => _reportCreator(event),
+                            ),
+                        ],
                       ),
+                    ),
+                    Positioned(
+                      bottom: 9,
+                      left: 10,
+                      child: Container(
+                        constraints: const BoxConstraints(maxWidth: 170),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFF123B5C).withOpacity(0.92),
+                          borderRadius: BorderRadius.circular(30),
+                        ),
+                        child: Text(
+                          category,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
+                        ),
+                      ),
+                    ),
                   ],
                 ),
               ),
-              Positioned(
-                bottom: 0,
-                left: 0,
-                right: 0,
+              Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.all(16.0),
+                  padding: const EdgeInsets.fromLTRB(13, 11, 13, 10),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Text(event['title'] ?? 'No title', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: highlight ? 20 : 16)),
-                      const SizedBox(height: 4),
-                      if (date != null)
-                        Row(
-                          children: [
-                            Icon(Icons.calendar_today, color: Colors.white70, size: 16),
-                            const SizedBox(width: 4),
-                            Text('${date.day}/${date.month}/${date.year}', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                          ],
+                      Text(
+                        title,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: const Color(0xFF123B5C),
+                          fontSize: highlight ? 16 : 15,
+                          height: 1.18,
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: -0.15,
                         ),
-                      const SizedBox(height: 4),
-                      Row(
-                        children: [
-                          Icon(Icons.place, color: Colors.white70, size: 16),
-                          const SizedBox(width: 4),
-                          Text(event['city'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                        ],
                       ),
                       const SizedBox(height: 8),
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Icon(Icons.people, color: Colors.white70, size: 16),
-                              const SizedBox(width: 4),
-                              Text('${participants.length} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
-                            ],
+                          const Icon(Icons.calendar_today_rounded, size: 14, color: Color(0xFF0F766E)),
+                          const SizedBox(width: 6),
+                          Expanded(
+                            child: Text(
+                              dateLabel,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
                           ),
-                          SizedBox(height: 8),
-                          Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              if (isCreator && pendingParticipants.isNotEmpty && showPending)
-                                IconButton(
-                                  icon: Icon(Icons.group_add, color: Colors.orange),
-                                  tooltip: 'View pending requests',
-                                  onPressed: () => _showPendingDialog(event),
-                                ),
-                              if (!isCreator)
-                                ElevatedButton(
-                                  style: ElevatedButton.styleFrom(
-                                    backgroundColor: highlight ? Color(0xFF123B5C) : Colors.white,
-                                    foregroundColor: highlight ? Colors.white : Color(0xFF123B5C),
-                                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                                    elevation: 0,
-                                    padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                                  ),
-                                  onPressed: (isParticipant || isPending)
-                                      ? null
-                                      : () async {
-                                          try {
-                                            await ActivityService.joinActivity(event['_id']);
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              SnackBar(content: Text('Demande envoyée !'), backgroundColor: Colors.orange),
-                                            );
-                                            setState(() {
-                                              pendingParticipants.add(_userId);
-                                            });
-                                          } catch (e) {
-                                            ScaffoldMessenger.of(context).showSnackBar(
-                                              SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
-                                            );
-                                          }
-                                        },
-                                  child: Text(isParticipant
-                                      ? 'Participating'
-                                      : isPending
-                                          ? 'Pending...'
-                                          : 'Join'),
-                                ),
-                            ],
+                        ],
+                      ),
+                      if (city.isNotEmpty) ...[
+                        const SizedBox(height: 5),
+                        Row(
+                          children: [
+                            const Icon(Icons.place_outlined, size: 15, color: Color(0xFF0F766E)),
+                            const SizedBox(width: 5),
+                            Expanded(
+                              child: Text(
+                                city,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: const TextStyle(color: Color(0xFF64748B), fontSize: 12),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ],
+                      const Spacer(),
+                      Row(
+                        children: [
+                          const Icon(Icons.people_alt_outlined, size: 15, color: Color(0xFF64748B)),
+                          const SizedBox(width: 5),
+                          Expanded(
+                            child: Text(
+                              '${participants.length} going',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Color(0xFF64748B), fontSize: 12, fontWeight: FontWeight.w600),
+                            ),
                           ),
+                          if (isCreator && pendingParticipants.isNotEmpty && showPending)
+                            IconButton(
+                              tooltip: 'View join requests',
+                              visualDensity: VisualDensity.compact,
+                              onPressed: () => _showPendingDialog(event),
+                              icon: const Icon(Icons.group_add_rounded, color: Color(0xFFB7791F), size: 20),
+                            )
+                          else if (isCreator)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE8F7F4),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: const Text('Hosting', style: TextStyle(color: Color(0xFF0F766E), fontSize: 11, fontWeight: FontWeight.w800)),
+                            )
+                          else if (isParticipant || isPending)
+                            Container(
+                              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 7),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFE8F7F4),
+                                borderRadius: BorderRadius.circular(11),
+                              ),
+                              child: Text(
+                                isParticipant ? 'Joined' : 'Pending',
+                                style: const TextStyle(color: Color(0xFF0F766E), fontSize: 11, fontWeight: FontWeight.w800),
+                              ),
+                            )
+                          else
+                            FilledButton(
+                              onPressed: () async {
+                                try {
+                                  await ActivityService.joinActivity(event['_id']);
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    const SnackBar(
+                                      content: Text('Your request has been sent'),
+                                      backgroundColor: Color(0xFF0F766E),
+                                    ),
+                                  );
+                                  setState(() {
+                                    pendingParticipants.add(_userId);
+                                  });
+                                } catch (e) {
+                                  if (!mounted) return;
+                                  ScaffoldMessenger.of(context).showSnackBar(
+                                    SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
+                                  );
+                                }
+                              },
+                              style: FilledButton.styleFrom(
+                                backgroundColor: const Color(0xFF123B5C),
+                                foregroundColor: Colors.white,
+                                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                                minimumSize: const Size(0, 34),
+                                tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(11)),
+                                textStyle: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800),
+                              ),
+                              child: const Text('Join'),
+                            ),
                         ],
                       ),
                     ],
