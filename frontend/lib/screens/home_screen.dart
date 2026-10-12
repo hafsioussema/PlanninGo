@@ -281,7 +281,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             extended: true,
                             minExtendedWidth: 248,
                             backgroundColor: Colors.white,
-                            selectedIndex: _selectedIndex.clamp(0, 6),
+                            selectedIndex: _selectedIndex,
                             onDestinationSelected: _onItemTapped,
                             destinations: const [
                               NavigationRailDestination(
