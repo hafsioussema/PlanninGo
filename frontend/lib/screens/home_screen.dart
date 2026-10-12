@@ -4,6 +4,7 @@ import 'profile_screen.dart';
 import 'home_main_content.dart';
 import 'my_events_screen.dart';
 import '../services/auth_service.dart';
+import '../config.dart';
 import 'requests_screen.dart';
 import 'conversations_screen.dart';
 import 'friendship_screen.dart';
@@ -90,6 +91,15 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final rawPhoto = _currentUser?['photo']?.toString();
+    final currentPhotoUrl = rawPhoto == null || rawPhoto.isEmpty
+        ? null
+        : rawPhoto.startsWith('http://') || rawPhoto.startsWith('https://')
+            ? rawPhoto
+            : rawPhoto.startsWith('/')
+                ? AppConfig.apiBaseUrl + rawPhoto
+                : AppConfig.uploadsUrl + rawPhoto;
+
     return Scaffold(
       key: _scaffoldKey,
       drawer: Drawer(
@@ -97,58 +107,80 @@ class _HomeScreenState extends State<HomeScreen> {
           padding: EdgeInsets.zero,
           children: [
             DrawerHeader(
-              decoration: BoxDecoration(
+              decoration: const BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
+                  colors: [Color(0xFF123B5C), Color(0xFF0F766E), Color(0xFF0F9D8A)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   Row(
                     children: [
-                      CircleAvatar(
-                        radius: 24,
-                        backgroundColor: Colors.white.withOpacity(0.3),
-                        backgroundImage: _currentUser?['photo'] != null 
-                            ? NetworkImage(_currentUser!['photo']) 
-                            : null,
-                        child: _currentUser?['photo'] == null 
-                            ? Icon(Icons.person, size: 28, color: Colors.white) 
-                            : null,
+                      Container(
+                        width: 38,
+                        height: 38,
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                        child: const Icon(Icons.bolt_rounded, color: Color(0xFF0F9D8A), size: 24),
                       ),
-                      SizedBox(width: 12),
-                      Expanded(
+                      const SizedBox(width: 10),
+                      const Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              _currentUser?['name'] ?? 'User',
-                              style: TextStyle(
-                                color: Colors.white,
-                                fontWeight: FontWeight.bold,
-                                fontSize: 18,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                              'Catalyst',
+                              style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.w800),
                             ),
                             SizedBox(height: 2),
                             Text(
-                              _currentUser?['email'] ?? '',
-                              style: TextStyle(
-                                color: Colors.white70,
-                                fontSize: 14,
-                              ),
-                              overflow: TextOverflow.ellipsis,
+                              'Discover · Connect · Plan',
+                              style: TextStyle(color: Colors.white70, fontSize: 11),
                             ),
                           ],
                         ),
                       ),
                     ],
                   ),
-                  SizedBox(height: 8),
-                  Text('Main Menu', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                  Row(
+                    children: [
+                      CircleAvatar(
+                        radius: 22,
+                        backgroundColor: Colors.white.withOpacity(0.20),
+                        backgroundImage: currentPhotoUrl == null ? null : NetworkImage(currentPhotoUrl),
+                        child: currentPhotoUrl == null
+                            ? const Icon(Icons.person_outline_rounded, size: 25, color: Colors.white)
+                            : null,
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              _currentUser?['name']?.toString() ?? 'Catalyst member',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w700, fontSize: 14),
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              _currentUser?['email']?.toString() ?? '',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(color: Colors.white70, fontSize: 11),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
                 ],
               ),
             ),
