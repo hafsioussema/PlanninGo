@@ -1,11 +1,11 @@
 {
-    "name": "frontend",
-    "short_name": "frontend",
+    "name": "Catalyst — Discover Experiences",
+    "short_name": "Catalyst",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#123B5C",
+    "theme_color": "#0F9D8A",
+    "description": "Discover activities, connect with people, and plan experiences with Catalyst.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
