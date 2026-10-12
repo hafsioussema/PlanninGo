@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'dart:typed_data';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
 import '../config.dart';
@@ -254,11 +255,35 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   ...picked.map((x) => Stack(
                         alignment: Alignment.topRight,
                         children: [
-                          Image.network(
-                            x.path,
-                            height: 64,
-                            width: 64,
-                            fit: BoxFit.cover,
+                          FutureBuilder<Uint8List>(
+                            future: x.readAsBytes(),
+                            builder: (context, snapshot) {
+                              if (snapshot.hasData) {
+                                return ClipRRect(
+                                  borderRadius: BorderRadius.circular(8),
+                                  child: Image.memory(
+                                    snapshot.data!,
+                                    height: 64,
+                                    width: 64,
+                                    fit: BoxFit.cover,
+                                  ),
+                                );
+                              }
+                              return Container(
+                                height: 64,
+                                width: 64,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFE5F7F4),
+                                  borderRadius: BorderRadius.circular(8),
+                                ),
+                                alignment: Alignment.center,
+                                child: const SizedBox(
+                                  width: 18,
+                                  height: 18,
+                                  child: CircularProgressIndicator(strokeWidth: 2),
+                                ),
+                              );
+                            },
                           ),
                           IconButton(
                             icon: const Icon(Icons.close, size: 16),
@@ -299,7 +324,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   await ActivityService.addFeedback(
                     activityId: activityId,
                     text: textCtrl.text.trim().isEmpty ? null : textCtrl.text.trim(),
-                    imagePaths: picked.map((x) => x.path).toList(),
+                    images: picked,
                   );
                   if (!mounted) return;
                   ScaffoldMessenger.of(rootContext).showSnackBar(
