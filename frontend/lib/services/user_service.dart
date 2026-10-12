@@ -1,7 +1,7 @@
 import 'dart:convert';
 import '../models/user.dart';
-import 'dart:io';
 import 'package:http/http.dart' as http;
+import 'package:image_picker/image_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../config.dart';
@@ -120,7 +120,7 @@ class UserService {
   }
 
   // PATCH upload profile photo
-  static Future<String> uploadProfilePhoto(File imageFile) async {
+  static Future<String> uploadProfilePhoto(XFile imageFile) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
     final uri = Uri.parse('$baseUrl/me/photo');
@@ -128,7 +128,11 @@ class UserService {
     if (token != null) {
       request.headers['Authorization'] = 'Bearer $token';
     }
-    request.files.add(await http.MultipartFile.fromPath('photo', imageFile.path));
+    request.files.add(http.MultipartFile.fromBytes(
+      'photo',
+      await imageFile.readAsBytes(),
+      filename: imageFile.name,
+    ));
     final streamedResponse = await request.send();
     final response = await http.Response.fromStream(streamedResponse);
     if (response.statusCode == 200) {
