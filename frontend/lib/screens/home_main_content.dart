@@ -366,7 +366,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
     if (_userId == null) return [];
     final now = DateTime.now();
     
-    return _allActivities.where((a) {
+    final filtered = _allActivities.where((a) {
       // Filtrer par date (exclure les événements passés)
       if (a['date'] != null) {
         final eventDate = DateTime.tryParse(a['date']);
@@ -404,6 +404,14 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
       return true;
     }).toList();
+
+    // Show the soonest activities first so users can plan ahead.
+    filtered.sort((a, b) {
+      final dateA = DateTime.tryParse(a['date']?.toString() ?? '') ?? DateTime(2100);
+      final dateB = DateTime.tryParse(b['date']?.toString() ?? '') ?? DateTime(2100);
+      return dateA.compareTo(dateB);
+    });
+    return filtered;
   }
 
   Future<List<dynamic>> fetchActivities() async {
