@@ -187,9 +187,18 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           validator: (v) {
                             final value = v?.trim() ?? '';
                             if (value.isEmpty) return 'Email is required';
-                            if (!RegExp(r'^[^@\\s]+@[^@\\s]+\\.[^@\\s]+
+                            final at = value.indexOf('@');
+                            if (at <= 0 ||
+                                at != value.lastIndexOf('@') ||
+                                at >= value.length - 1 ||
+                                !value.substring(at + 1).contains('.')) {
+                              return 'Enter a valid email address';
+                            }
+                            return null;
+                          },
                         ),
                         SizedBox(height: 16),
+
                         // Password Field
                         TextFormField(
                           controller: _passwordController,
