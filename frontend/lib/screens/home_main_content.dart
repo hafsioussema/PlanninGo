@@ -540,7 +540,6 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Container(
       decoration: const BoxDecoration(
         gradient: LinearGradient(
