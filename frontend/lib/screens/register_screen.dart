@@ -110,8 +110,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
           child: Center(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(24.0),
-              child: Card(
-                color: Colors.white.withOpacity(0.18),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 560),
+                  child: Card(
+                color: Colors.white,
                 elevation: 8,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -126,7 +129,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Icon(
                           Icons.person_add,
                           size: 80,
-                          color: Color(0xFF123B5C),
+                          color: Color(0xFF0F9D8A),
                         ),
                         SizedBox(height: 16),
                         Text(
@@ -142,7 +145,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           'Join Catalyst',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.white70,
+                            color: Colors.black54,
                           ),
                         ),
                         SizedBox(height: 32),
@@ -154,7 +157,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             labelText: 'Name',
                             prefixIcon: Icon(Icons.person, color: Color(0xFF123B5C)),
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.7),
+                            fillColor: Color(0xFFF4F7FA),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -170,7 +173,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email, color: Color(0xFF123B5C)),
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.7),
+                            fillColor: Color(0xFFF4F7FA),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -191,7 +194,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.7),
+                            fillColor: Color(0xFFF4F7FA),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -212,7 +215,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
                             ),
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.7),
+                            fillColor: Color(0xFFF4F7FA),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -301,6 +304,8 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         ),
                       ],
                     ),
+                  ),
+                ),
                   ),
                 ),
               ),
