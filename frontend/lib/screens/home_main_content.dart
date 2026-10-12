@@ -707,10 +707,10 @@ class _HomeMainContentState extends State<HomeMainContent> {
   { "_id": "", "name": "All activities", "icon": "🌐" },
   { "_id": "Sports", "name": "Sports", "icon": "⚽" },
   { "_id": "Music", "name": "Music", "icon": "🎵" },
-  { "_id": "Arts", "name": "Art", "icon": "🎨" },
+  { "_id": "Art", "name": "Arts", "icon": "🎨" },
   { "_id": "Culture", "name": "Culture", "icon": "🏛️" },
-  { "_id": "Networking", "name": "Business", "icon": "💼" },
-  { "_id": "Workshops", "name": "Education", "icon": "📚" }
+  { "_id": "Business", "name": "Networking", "icon": "💼" },
+  { "_id": "Education", "name": "Workshops", "icon": "📚" }
 ]
 ;
     
