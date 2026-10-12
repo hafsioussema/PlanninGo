@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 
-class PlanningoAppBar extends StatelessWidget implements PreferredSizeWidget {
+class CatalystAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
   final bool centerTitle;
 
-  const PlanningoAppBar({
+  const CatalystAppBar({
     Key? key,
     required this.title,
     this.actions,
@@ -19,7 +19,7 @@ class PlanningoAppBar extends StatelessWidget implements PreferredSizeWidget {
       child: Container(
         decoration: BoxDecoration(
           gradient: LinearGradient(
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
           ),
@@ -52,7 +52,7 @@ class PlanningoAppBar extends StatelessWidget implements PreferredSizeWidget {
           flexibleSpace: Container(
             decoration: BoxDecoration(
               gradient: LinearGradient(
-                colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+                colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
               ),
