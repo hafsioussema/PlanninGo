@@ -897,66 +897,85 @@ class _HomeMainContentState extends State<HomeMainContent> {
     );
   }
 
-  // Méthode pour construire le sélecteur de catégorie
   Widget _buildCategorySelector() {
-    // Catégories utilisées lors de la création d'événements
     final categoryItems = [
-  { "_id": "", "name": "All activities", "icon": "🌐" },
-  { "_id": "Sports", "name": "Sports", "icon": "⚽" },
-  { "_id": "Music", "name": "Music", "icon": "🎵" },
-  { "_id": "Art", "name": "Arts", "icon": "🎨" },
-  { "_id": "Culture", "name": "Culture", "icon": "🏛️" },
-  { "_id": "Business", "name": "Networking", "icon": "💼" },
-  { "_id": "Education", "name": "Workshops", "icon": "📚" }
-]
-;
-    
+      {"_id": "", "name": "All activities", "icon": "🌐"},
+      {"_id": "Sports", "name": "Sports", "icon": "⚽"},
+      {"_id": "Music", "name": "Music", "icon": "🎵"},
+      {"_id": "Art", "name": "Arts", "icon": "🎨"},
+      {"_id": "Culture", "name": "Culture", "icon": "🏛️"},
+      {"_id": "Business", "name": "Networking", "icon": "💼"},
+      {"_id": "Education", "name": "Workshops", "icon": "📚"},
+    ];
+
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 8.0),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16.0),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 8, sigmaY: 8),
-          child: Container(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Explore by category',
+            style: TextStyle(
+              color: Color(0xFF123B5C),
+              fontSize: 18,
+              fontWeight: FontWeight.w800,
+              letterSpacing: -0.2,
+            ),
+          ),
+          const SizedBox(height: 9),
+          Container(
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.25),
-              borderRadius: BorderRadius.circular(16.0),
-              border: Border.all(color: Colors.white.withOpacity(0.2), width: 1.0),
+              color: Colors.white,
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: const Color(0xFFE2E8F0)),
+              boxShadow: const [
+                BoxShadow(
+                  color: Color(0x080F2940),
+                  blurRadius: 12,
+                  offset: Offset(0, 4),
+                ),
+              ],
             ),
             child: DropdownButtonFormField<String>(
               value: _selectedCategory ?? '',
               isExpanded: true,
-              dropdownColor: Colors.white.withOpacity(0.9),
-              style: TextStyle(
+              dropdownColor: Colors.white,
+              icon: const Icon(Icons.keyboard_arrow_down_rounded, color: Color(0xFF0F766E)),
+              style: const TextStyle(
                 color: Color(0xFF123B5C),
-                fontWeight: FontWeight.w500,
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
               ),
-              icon: Icon(Icons.arrow_drop_down, color: Color(0xFF0F9D8A)),
               decoration: InputDecoration(
-                labelText: 'Explore by category',
-                labelStyle: TextStyle(
-                  color: Color(0xFF123B5C),
-                  fontWeight: FontWeight.w500,
+                hintText: 'Choose an activity type',
+                filled: true,
+                fillColor: Colors.white,
+                prefixIcon: const Icon(Icons.tune_rounded, color: Color(0xFF0F766E)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
+                border: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
                 ),
-                border: InputBorder.none,
-                contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                prefixIcon: Icon(Icons.category_outlined, color: Color(0xFF0F9D8A)),
+                enabledBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: BorderSide.none,
+                ),
+                focusedBorder: OutlineInputBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  borderSide: const BorderSide(color: Color(0xFF0F9D8A), width: 1.4),
+                ),
               ),
               items: categoryItems.map<DropdownMenuItem<String>>((category) {
                 return DropdownMenuItem<String>(
                   value: category['_id']?.toString() ?? '',
                   child: Row(
                     children: [
-                      if (category['icon'] != null) 
-                        Padding(
-                          padding: const EdgeInsets.only(right: 8.0),
-                          child: Text(category['icon'] ?? '📌'),
-                        ),
-                      Text(
-                        category['name'] ?? 'No category',
-                        style: TextStyle(
-                          color: Color(0xFF123B5C),
-                          fontWeight: FontWeight.w500,
+                      Text(category['icon']?.toString() ?? '📌'),
+                      const SizedBox(width: 10),
+                      Flexible(
+                        child: Text(
+                          category['name']?.toString() ?? 'Other',
+                          overflow: TextOverflow.ellipsis,
                         ),
                       ),
                     ],
@@ -970,7 +989,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
               },
             ),
           ),
-        ),
+        ],
       ),
     );
   }
