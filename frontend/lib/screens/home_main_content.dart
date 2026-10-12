@@ -142,40 +142,49 @@ class _HomeMainContentState extends State<HomeMainContent> {
   }
 
   Future<void> _loadPersonalization() async {
+    Map<String, dynamic> profile = {};
+    List<dynamic> allPreferences = [];
+
     try {
-      final results = await Future.wait([
-        UserService.getProfile(),
-        UserService.getAllPreferences(),
-      ]);
-      final profile = results[0] as Map<String, dynamic>;
-      final allPreferences = results[1] as List<dynamic>;
-      final names = <String>[];
-      final selected = profile['preferences'];
-      if (selected is List) {
-        for (final value in selected) {
-          if (value is Map && value['name'] != null) {
-            names.add(value['name'].toString());
-          } else {
-            final id = value.toString();
-            for (final preference in allPreferences) {
-              if (preference is Map && preference['_id']?.toString() == id) {
-                final name = preference['name']?.toString();
-                if (name != null && name.isNotEmpty) names.add(name);
-              }
+      profile = await UserService.getProfile();
+    } catch (_) {
+      // Keep the page usable even if profile details are temporarily unavailable.
+    }
+
+    try {
+      allPreferences = await UserService.getAllPreferences();
+    } catch (_) {
+      // Activity discovery still works without personalized ranking.
+    }
+
+    final names = <String>[];
+    final selected = profile['preferences'];
+    if (selected is List) {
+      for (final value in selected) {
+        if (value is Map && value['name'] != null) {
+          names.add(value['name'].toString());
+        } else {
+          final id = value.toString();
+          for (final preference in allPreferences) {
+            if (preference is Map && preference['_id']?.toString() == id) {
+              final name = preference['name']?.toString();
+              if (name != null && name.isNotEmpty) names.add(name);
             }
           }
         }
       }
-      if (!mounted) return;
-      setState(() {
-        _homeUserName = profile['name']?.toString() ?? '';
-        _homeUserPhoto = profile['photo']?.toString();
-        _preferredCategories = names.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet().toList();
-      });
-    } catch (_) {
-      if (!mounted) return;
-      setState(() {});
     }
+
+    if (!mounted) return;
+    setState(() {
+      _homeUserName = profile['name']?.toString() ?? '';
+      _homeUserPhoto = profile['photo']?.toString();
+      _preferredCategories = names
+          .map((value) => value.trim().toLowerCase())
+          .where((value) => value.isNotEmpty)
+          .toSet()
+          .toList();
+    });
   }
 
   Future<void> _loadUserId() async {
