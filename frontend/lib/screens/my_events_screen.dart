@@ -129,7 +129,7 @@ Participants: ${event['participants'] != null ? (event['participants'] as List).
 ${event['description'] != null && event['description'].toString().isNotEmpty ? 'Description: ${event['description']}\n\n' : ''}
 Come join us! 
 
-#Planningo #Event #Community''';
+#Catalyst #Event #Community''';
 
       // Share the event
       await Share.share(
@@ -164,17 +164,17 @@ Come join us!
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+          colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
         ),
       ),
       child: SafeArea(
         child: Scaffold(
-          appBar: const PlanningoAppBar(title: 'My Events'),
+          appBar: const CatalystAppBar(title: 'My Events'),
           backgroundColor: Colors.transparent,
           floatingActionButton: FloatingActionButton(
             onPressed: _goToCreateEvent,
             backgroundColor: Colors.white,
-            foregroundColor: Color(0xFF6C63FF),
+            foregroundColor: Color(0xFF0F9D8A),
             child: Icon(Icons.add, size: 28),
             elevation: 8,
             tooltip: 'Create an Event',
@@ -307,7 +307,7 @@ Come join us!
                                       child: Container(
                                         padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                         decoration: BoxDecoration(
-                                          color: Color(0xFF6C63FF),
+                                          color: Color(0xFF0F9D8A),
                                           borderRadius: BorderRadius.circular(12),
                                         ),
                                         child: Text(event['category'], style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
@@ -457,7 +457,7 @@ Come join us!
                                              height: 120,
                                              decoration: BoxDecoration(
                                                gradient: LinearGradient(
-                                                 colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+                                                 colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
                                                  begin: Alignment.topLeft,
                                                  end: Alignment.bottomRight,
                                                ),
@@ -498,7 +498,7 @@ Come join us!
                                        child: Container(
                                          padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                                          decoration: BoxDecoration(
-                                           color: Color(0xFF6C63FF),
+                                           color: Color(0xFF0F9D8A),
                                            borderRadius: BorderRadius.circular(12),
                                          ),
                                          child: Text(event['category'], style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
@@ -907,7 +907,7 @@ Come join us!
           Text(
             "You haven't created any event yet!\nPlease click on Add new to create your first event.",
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 18, color: Colors.deepPurple),
+            style: TextStyle(fontSize: 18, color: Color(0xFF123B5C)),
           ),
         ],
       ),
