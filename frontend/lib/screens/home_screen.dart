@@ -100,7 +100,7 @@ class _HomeScreenState extends State<HomeScreen> {
             DrawerHeader(
               decoration: BoxDecoration(
                 gradient: LinearGradient(
-                  colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+                  colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
                 ),
@@ -196,8 +196,8 @@ class _HomeScreenState extends State<HomeScreen> {
               onTap: () { setState(() { _selectedIndex = 6; }); Navigator.pop(context); },
             ),
             ListTile(
-              leading: Icon(Icons.share, color: Color(0xFF6C63FF)),
-              title: Text('Event Sharing', style: TextStyle(color: Color(0xFF6C63FF))),
+              leading: Icon(Icons.share, color: Color(0xFF0F9D8A)),
+              title: Text('Event Sharing', style: TextStyle(color: Color(0xFF0F9D8A))),
               selected: _selectedIndex == 7,
               onTap: () {
                 Navigator.pop(context);
@@ -233,8 +233,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFF6C63FF).withOpacity(0.7),
-                        Color(0xFFB993FF).withOpacity(0.6),
+                        Color(0xFF0F9D8A).withOpacity(0.7),
+                        Color(0xFF65DCC8).withOpacity(0.6),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -242,7 +242,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0xFF6C63FF).withOpacity(0.4),
+                        color: Color(0xFF0F9D8A).withOpacity(0.4),
                         blurRadius: 16,
                         offset: Offset(0, 6),
                       ),
@@ -261,8 +261,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFF6C63FF).withOpacity(0.3),
-                        Color(0xFFB993FF).withOpacity(0.2),
+                        Color(0xFF0F9D8A).withOpacity(0.3),
+                        Color(0xFF65DCC8).withOpacity(0.2),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -302,8 +302,8 @@ class _HomeScreenState extends State<HomeScreen> {
                   decoration: BoxDecoration(
                     gradient: LinearGradient(
                       colors: [
-                        Color(0xFF6C63FF).withOpacity(0.9),
-                        Color(0xFFB993FF).withOpacity(0.8),
+                        Color(0xFF0F9D8A).withOpacity(0.9),
+                        Color(0xFF65DCC8).withOpacity(0.8),
                       ],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
@@ -311,7 +311,7 @@ class _HomeScreenState extends State<HomeScreen> {
                     borderRadius: BorderRadius.circular(16),
                     boxShadow: [
                       BoxShadow(
-                        color: Color(0xFF6C63FF).withOpacity(0.3),
+                        color: Color(0xFF0F9D8A).withOpacity(0.3),
                         blurRadius: 12,
                         offset: Offset(0, 4),
                       ),
@@ -330,7 +330,7 @@ class _HomeScreenState extends State<HomeScreen> {
                           SnackBar(
                             content: Text('Long press and drag to move the menu button'),
                             duration: Duration(seconds: 2),
-                            backgroundColor: Color(0xFF6C63FF),
+                            backgroundColor: Color(0xFF0F9D8A),
                           ),
                         );
                       },
