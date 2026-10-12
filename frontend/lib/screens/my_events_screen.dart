@@ -305,7 +305,7 @@ Come join us!
                         child: Container(
                           margin: EdgeInsets.only(bottom: 20),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.18),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(24),
                             boxShadow: [
                               BoxShadow(
@@ -376,25 +376,25 @@ Come join us!
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                    Text(event['title'] ?? '', style: const TextStyle(color: Color(0xFF123B5C), fontWeight: FontWeight.w800, fontSize: 18)),
                                     SizedBox(height: 6),
                                     Row(
                                       children: [
-                                        Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                        Icon(Icons.calendar_today, color: Color(0xFF0F766E), size: 16),
                                         SizedBox(width: 4),
-                                        Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                        Text(formattedDate, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                         SizedBox(width: 12),
-                                        Icon(Icons.place, color: Colors.white70, size: 16),
+                                        Icon(Icons.place, color: Color(0xFF0F766E), size: 16),
                                         SizedBox(width: 4),
-                                        Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                        Text(event['city'] ?? '', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                       ],
                                     ),
                                     SizedBox(height: 8),
                                     Row(
                                       children: [
-                                        Icon(Icons.people, color: Colors.white70, size: 16),
+                                        Icon(Icons.people, color: Color(0xFF0F766E), size: 16),
                                         SizedBox(width: 4),
-                                        Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                        Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                       ],
                                     ),
                                     if (event['description'] != null && event['description'].toString().isNotEmpty)
@@ -402,7 +402,7 @@ Come join us!
                                         padding: const EdgeInsets.only(top: 8.0),
                                         child: Text(
                                           event['description'],
-                                          style: TextStyle(fontSize: 15, color: Colors.white70),
+                                          style: const TextStyle(fontSize: 15, color: Color(0xFF475569)),
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                         ),
@@ -485,7 +485,7 @@ Come join us!
                          child: Container(
                            margin: EdgeInsets.only(bottom: 16),
                            decoration: BoxDecoration(
-                             color: Colors.white.withOpacity(0.12),
+                             color: Colors.white,
                              borderRadius: BorderRadius.circular(16),
                              border: Border.all(color: Colors.white.withOpacity(0.1)),
                              boxShadow: [
@@ -574,27 +574,27 @@ Come join us!
                                  child: Column(
                                    crossAxisAlignment: CrossAxisAlignment.start,
                                    children: [
-                                     Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                     Text(event['title'] ?? '', style: const TextStyle(color: Color(0xFF123B5C), fontWeight: FontWeight.w800, fontSize: 18)),
                                      SizedBox(height: 6),
                                      Row(
                                        children: [
-                                         Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                         Icon(Icons.calendar_today, color: Color(0xFF0F766E), size: 16),
                                          SizedBox(width: 4),
-                                         Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                         Text(formattedDate, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                          SizedBox(width: 12),
-                                         Icon(Icons.place, color: Colors.white70, size: 16),
+                                         Icon(Icons.place, color: Color(0xFF0F766E), size: 16),
                                          SizedBox(width: 4),
-                                         Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                         Text(event['city'] ?? '', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                        ],
                                      ),
                                      SizedBox(height: 8),
                                      Row(
                                        children: [
-                                         Icon(Icons.people, color: Colors.white70, size: 16),
+                                         Icon(Icons.people, color: Color(0xFF0F766E), size: 16),
                                          SizedBox(width: 4),
-                                         Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                         Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                          Spacer(),
-                                         Icon(Icons.schedule, color: Colors.white70, size: 16),
+                                         Icon(Icons.schedule, color: Color(0xFF0F766E), size: 16),
                                          SizedBox(width: 4),
                                          Text('${date != null ? '${date.hour.toString().padLeft(2, '0')}:${date.minute.toString().padLeft(2, '0')}' : ''}', style: TextStyle(color: Colors.white70, fontSize: 13)),
                                        ],
@@ -604,7 +604,7 @@ Come join us!
                                          padding: const EdgeInsets.only(top: 8.0),
                                          child: Text(
                                            event['description'],
-                                           style: TextStyle(fontSize: 15, color: Colors.white70),
+                                           style: const TextStyle(fontSize: 15, color: Color(0xFF475569)),
                                            maxLines: 2,
                                            overflow: TextOverflow.ellipsis,
                                          ),
@@ -646,6 +646,7 @@ Come join us!
                     itemCount: events.length,
                     itemBuilder: (context, index) {
                       final event = events[index];
+                      final imageUrl = AppConfig.eventImageUrl(event);
                       final date = event['date'] != null
                           ? DateTime.tryParse(event['date'])
                           : null;
@@ -670,32 +671,48 @@ Come join us!
                           }
                         },
                         child: Card(
-                          color: Colors.white.withOpacity(0.12),
+                          color: Colors.white,
                           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                           child: Padding(
                             padding: const EdgeInsets.all(16.0),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(event['title'] ?? '', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 18)),
+                                if (imageUrl != null)
+                                  ClipRRect(
+                                    borderRadius: BorderRadius.circular(12),
+                                    child: Image.network(
+                                      imageUrl,
+                                      height: 136,
+                                      width: double.infinity,
+                                      fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        height: 136,
+                                        color: const Color(0xFFE8F7F4),
+                                        child: const Icon(Icons.image_not_supported_outlined, color: Color(0xFF0F766E), size: 36),
+                                      ),
+                                    ),
+                                  ),
+                                if (imageUrl != null) const SizedBox(height: 14),
+                                Text(event['title'] ?? '', style: const TextStyle(color: Color(0xFF123B5C), fontWeight: FontWeight.w800, fontSize: 18)),
                                 SizedBox(height: 6),
                                 Row(
                                   children: [
-                                    Icon(Icons.calendar_today, color: Colors.white70, size: 16),
+                                    Icon(Icons.calendar_today, color: Color(0xFF0F766E), size: 16),
                                     SizedBox(width: 4),
-                                    Text(formattedDate, style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    Text(formattedDate, style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                     SizedBox(width: 12),
-                                    Icon(Icons.place, color: Colors.white70, size: 16),
+                                    Icon(Icons.place, color: Color(0xFF0F766E), size: 16),
                                     SizedBox(width: 4),
-                                    Text(event['city'] ?? '', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    Text(event['city'] ?? '', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                   ],
                                 ),
                                 SizedBox(height: 8),
                                 Row(
                                   children: [
-                                    Icon(Icons.people, color: Colors.white70, size: 16),
+                                    Icon(Icons.people, color: Color(0xFF0F766E), size: 16),
                                     SizedBox(width: 4),
-                                    Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                                    Text('${event['participants'] != null ? (event['participants'] as List).length : 0} participants', style: const TextStyle(color: Color(0xFF64748B), fontSize: 13)),
                                   ],
                                 ),
                                 if (event['description'] != null && event['description'].toString().isNotEmpty)
@@ -703,7 +720,7 @@ Come join us!
                                     padding: const EdgeInsets.only(top: 8.0),
                                     child: Text(
                                       event['description'],
-                                      style: TextStyle(fontSize: 15, color: Colors.white70),
+                                      style: const TextStyle(fontSize: 15, color: Color(0xFF475569)),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
                                     ),
