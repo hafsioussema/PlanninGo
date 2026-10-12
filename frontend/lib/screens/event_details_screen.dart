@@ -128,7 +128,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     // TODO: Add save edit logic here
     // Example: print(_titleController.text);
     ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text('Changes saved (mock)'), backgroundColor: Colors.deepPurple),
+      SnackBar(content: Text('Changes saved (mock)'), backgroundColor: Color(0xFF123B5C)),
     );
   }
 
@@ -340,7 +340,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text(event['title'] ?? 'Event details'),
-        backgroundColor: Color(0xFF2E2B5F),
+        backgroundColor: Color(0xFF123B5C),
         actions: [
           if (isCreator)
             IconButton(
@@ -391,20 +391,20 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       Expanded(
                         child: Text(
                           event['title'] ?? '',
-                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF2E2B5F)),
+                          style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
                         ),
                       ),
                       if (event['category'] != null)
                         Container(
                           padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                           decoration: BoxDecoration(
-                            color: Color(0xFF6C63FF).withOpacity(0.15),
+                            color: Color(0xFF0F9D8A).withOpacity(0.15),
                             borderRadius: BorderRadius.circular(16),
                           ),
                           child: Text(
                             event['category'],
                             style: TextStyle(
-                              color: Color(0xFF6C63FF),
+                              color: Color(0xFF0F9D8A),
                               fontWeight: FontWeight.w600,
                               fontSize: 15,
                             ),
@@ -508,7 +508,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   if (creator != null)
                     Row(
                       children: [
-                        Icon(Icons.person, color: Color(0xFF6C63FF)),
+                        Icon(Icons.person, color: Color(0xFF0F9D8A)),
                         SizedBox(width: 8),
                         Text(
                           creator['name'] ?? '',
@@ -524,12 +524,12 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   if (formattedDate.isNotEmpty)
                     Row(
                       children: [
-                        Icon(Icons.calendar_today, size: 20, color: Color(0xFF6C63FF)),
+                        Icon(Icons.calendar_today, size: 20, color: Color(0xFF0F9D8A)),
                         SizedBox(width: 8),
                         Text(
                           formattedDate,
                           style: TextStyle(
-                            color: Color(0xFF6C63FF),
+                            color: Color(0xFF0F9D8A),
                             fontWeight: FontWeight.w500,
                             fontSize: 16,
                           ),
@@ -541,11 +541,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       padding: const EdgeInsets.only(top: 12.0),
                       child: Row(
                         children: [
-                          Icon(Icons.location_on, size: 20, color: Color(0xFF6C63FF)),
+                          Icon(Icons.location_on, size: 20, color: Color(0xFF0F9D8A)),
                           SizedBox(width: 8),
                           Text(
                             event['city'],
-                            style: TextStyle(fontSize: 16, color: Color(0xFF6C63FF)),
+                            style: TextStyle(fontSize: 16, color: Color(0xFF0F9D8A)),
                           ),
                         ],
                       ),
@@ -583,7 +583,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     ),
                   SizedBox(height: 24),
                   // Feedbacks section (visible for everyone); creator sees all; participants can post after event
-                  const Text('Feedbacks', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2E2B5F))),
+                  const Text('Feedbacks', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF123B5C))),
                   const SizedBox(height: 8),
                   if (_feedbacks.isEmpty)
                     const Text('Aucun feedback pour le moment', style: TextStyle(color: Colors.black54)),
@@ -644,11 +644,11 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                   if (event['price'] != null && event['price'].toString().isNotEmpty)
                     Row(
                       children: [
-                        Icon(Icons.attach_money, size: 20, color: Color(0xFF6C63FF)),
+                        Icon(Icons.attach_money, size: 20, color: Color(0xFF0F9D8A)),
                         SizedBox(width: 8),
                         Text(
                           '${event['price']} ${event['currency'] ?? ''}',
-                          style: TextStyle(fontSize: 16, color: Color(0xFF6C63FF)),
+                          style: TextStyle(fontSize: 16, color: Color(0xFF0F9D8A)),
                         ),
                       ],
                     ),
@@ -659,7 +659,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 24),
-                        const Text('Participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF2E2B5F))),
+                        const Text('Participants', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF123B5C))),
                         const SizedBox(height: 8),
                         ...((event['participants'] as List).map((p) {
                           final userName = p is Map && p['name'] != null ? p['name'] : 'User';
@@ -717,7 +717,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                               icon: Icon(Icons.chat_bubble_outline),
                               label: Text('Chat with participants'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xFF6C63FF),
+                                backgroundColor: Color(0xFF0F9D8A),
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
@@ -743,7 +743,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                               icon: Icon(Icons.person_add),
                               label: Text('Request to Join'),
                               style: ElevatedButton.styleFrom(
-                                backgroundColor: Color(0xFF2E2B5F),
+                                backgroundColor: Color(0xFF123B5C),
                                 foregroundColor: Colors.white,
                                 shape: RoundedRectangleBorder(
                                   borderRadius: BorderRadius.circular(16),
@@ -832,7 +832,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         const SizedBox(height: 24),
-                        const Text('Pending Requests', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Colors.deepPurple)),
+                        const Text('Pending Requests', style: TextStyle(fontWeight: FontWeight.bold, fontSize: 18, color: Color(0xFF123B5C))),
                         const SizedBox(height: 8),
                         if ((event['pendingParticipants'] as List?)?.isEmpty != false)
                           const Text('No pending requests.', style: TextStyle(color: Colors.black54)),
@@ -946,7 +946,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+          colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
         ),
       ),
       child: SafeArea(
@@ -964,22 +964,22 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                     controller: _titleController,
                     decoration: InputDecoration(
                       labelText: 'Title',
-                      labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+                      labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                       filled: true,
                       fillColor: Colors.white.withOpacity(0.7),
                       border: OutlineInputBorder(
                         borderRadius: BorderRadius.circular(16),
                       ),
-                      prefixIcon: Icon(Icons.title, color: Color(0xFF6C63FF)),
+                      prefixIcon: Icon(Icons.title, color: Color(0xFF0F9D8A)),
                     ),
-                    style: TextStyle(color: Colors.deepPurple),
+                    style: TextStyle(color: Color(0xFF123B5C)),
                   ),
                   SizedBox(height: 24),
                   ElevatedButton(
                     onPressed: _submitEdit,
                     child: Text('Save Changes'),
                     style: ElevatedButton.styleFrom(
-                      backgroundColor: Color(0xFF6C63FF),
+                      backgroundColor: Color(0xFF0F9D8A),
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                       elevation: 4,
