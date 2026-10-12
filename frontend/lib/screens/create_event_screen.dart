@@ -327,18 +327,28 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
     return Scaffold(
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        foregroundColor: Color(0xFF123B5C),
         elevation: 0,
+        scrolledUnderElevation: 1,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF0F9D8A)),
+          icon: const Icon(Icons.arrow_back),
           onPressed: () => Navigator.of(context).pop(),
           tooltip: 'Cancel',
         ),
         title: Text(
           widget.event != null ? 'Edit Event' : 'Create Event',
-          style: TextStyle(color: Color(0xFF0F9D8A)),
+          style: const TextStyle(
+            color: Color(0xFF123B5C),
+            fontWeight: FontWeight.w700,
+          ),
         ),
         centerTitle: true,
+        bottom: const PreferredSize(
+          preferredSize: Size.fromHeight(1),
+          child: Divider(height: 1, thickness: 1, color: Color(0xFFE6ECF2)),
+        ),
       ),
       body: Container(
         decoration: const BoxDecoration(
