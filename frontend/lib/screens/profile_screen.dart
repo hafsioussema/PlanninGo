@@ -6,6 +6,7 @@ import '../config.dart';
 import 'interest_selection_screen.dart';
 import '../services/auth_service.dart';
 import '../widgets/planningo_app_bar.dart';
+import '../widgets/user_status_indicator.dart';
 import 'trust_score_detail_screen.dart';
 import 'user_list_screen.dart';
 import 'my_approval_requests_screen.dart';
@@ -368,6 +369,17 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 : null,
           ),
         ),
+        if (user?['_id'] != null)
+          Positioned(
+            left: 4,
+            bottom: 7,
+            child: UserStatusIndicator(
+              userId: user!['_id'].toString(),
+              size: 17,
+              showBorder: true,
+              borderColor: Colors.white,
+            ),
+          ),
         Positioned(
           right: 0,
           bottom: 0,
