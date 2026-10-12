@@ -1132,7 +1132,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
     );
   }
 
-  Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false, bool showPending = false}) {
+  Widget _eventCard(dynamic event, {bool highlight = false, bool showPopular = false, bool showPending = false, bool fillWidth = false}) {
     final imageUrl = AppConfig.eventImageUrl(event);
     final date = event['date'] != null ? DateTime.tryParse(event['date'].toString()) : null;
     final isNew = date != null && DateTime.now().difference(date).inDays >= 0 && DateTime.now().difference(date).inDays < 3;
@@ -1188,7 +1188,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
     }
 
     return SizedBox(
-      width: highlight ? 316 : 268,
+      width: fillWidth ? double.infinity : (highlight ? 316 : 268),
       height: cardHeight,
       child: Card(
         margin: EdgeInsets.zero,
@@ -1689,7 +1689,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     ),
                   );
                 },
-                child: _eventCard(event, highlight: true, showPopular: false, showPending: isCreator),
+                child: _eventCard(event, highlight: true, showPopular: false, showPending: isCreator, fillWidth: true),
               );
             },
           );
