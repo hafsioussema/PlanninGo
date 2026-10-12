@@ -4,7 +4,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../services/friendship_service.dart';
 import '../services/activity_service.dart';
-import '../../config.dart';
+import '../config.dart';
 
 class TrustScoreService {
   static final String baseUrl = '${AppConfig.apiBaseUrl}/api';
