@@ -80,7 +80,7 @@ class _FriendshipScreenState extends State<FriendshipScreen> {
           ),
         ),
         child: Scaffold(
-          appBar: const PlanningoAppBar(title: 'Amis & Invitations'),
+          appBar: const CatalystAppBar(title: 'Amis & Invitations'),
           backgroundColor: Colors.transparent,
           body: loading
               ? Center(
