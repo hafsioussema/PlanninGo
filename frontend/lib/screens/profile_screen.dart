@@ -5,9 +5,7 @@ import '../services/user_service.dart';
 import '../config.dart';
 import 'interest_selection_screen.dart';
 import '../services/auth_service.dart';
-import 'login_screen.dart';
 import '../widgets/planningo_app_bar.dart';
-import '../widgets/user_status_indicator.dart';
 import 'trust_score_detail_screen.dart';
 import 'user_list_screen.dart';
 import 'my_approval_requests_screen.dart';
@@ -343,7 +341,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   Widget _buildProfileAvatar() {
     final name = user?['name']?.toString().trim() ?? '';
-    final initial = name.isEmpty ? 'C' : name.characters.first.toUpperCase();
+    final initial = name.isEmpty ? 'C' : name.substring(0, 1).toUpperCase();
     final resolvedPhoto = getFullPhotoUrl(photoUrl ?? user?['photo']?.toString());
 
     return Stack(
