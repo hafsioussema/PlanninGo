@@ -128,22 +128,22 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             width: 120,
             height: 120,
             decoration: BoxDecoration(
-              color: Color(0xFF6C63FF).withOpacity(0.1),
+              color: Color(0xFF0F9D8A).withOpacity(0.1),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.celebration,
               size: 60,
-              color: Color(0xFF6C63FF),
+              color: Color(0xFF0F9D8A),
             ),
           ),
           const SizedBox(height: 32),
           Text(
-            'Welcome to Planningo!',
+            'Welcome to Catalyst!',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2E2B5F),
+              color: Color(0xFF123B5C),
             ),
             textAlign: TextAlign.center,
           ),
@@ -161,7 +161,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ElevatedButton(
             onPressed: _nextStep,
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF6C63FF),
+              backgroundColor: Color(0xFF0F9D8A),
               foregroundColor: Colors.white,
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -189,7 +189,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2E2B5F),
+              color: Color(0xFF123B5C),
             ),
           ),
           const SizedBox(height: 8),
@@ -226,10 +226,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? Color(0xFF6C63FF) : Colors.white,
+                      color: isSelected ? Color(0xFF0F9D8A) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? Color(0xFF6C63FF) : Colors.grey[300]!,
+                        color: isSelected ? Color(0xFF0F9D8A) : Colors.grey[300]!,
                         width: 2,
                       ),
                       boxShadow: [
@@ -286,7 +286,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: ElevatedButton(
                   onPressed: _selectedCategories.length >= 3 ? _nextStep : null,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF6C63FF),
+                    backgroundColor: Color(0xFF0F9D8A),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -314,7 +314,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
-              color: Color(0xFF2E2B5F),
+              color: Color(0xFF123B5C),
             ),
           ),
           const SizedBox(height: 8),
@@ -351,10 +351,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? Color(0xFF2E2B5F) : Colors.white,
+                      color: isSelected ? Color(0xFF123B5C) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? Color(0xFF2E2B5F) : Colors.grey[300]!,
+                        color: isSelected ? Color(0xFF123B5C) : Colors.grey[300]!,
                         width: 2,
                       ),
                       boxShadow: [
@@ -411,7 +411,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 child: ElevatedButton(
                   onPressed: _isLoading ? null : _completeOnboarding,
                   style: ElevatedButton.styleFrom(
-                    backgroundColor: Color(0xFF6C63FF),
+                    backgroundColor: Color(0xFF0F9D8A),
                     foregroundColor: Colors.white,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
@@ -446,9 +446,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              Color(0xFF2E2B5F),
-              Color(0xFF6C63FF),
-              Color(0xFFB993FF),
+              Color(0xFF123B5C),
+              Color(0xFF0F9D8A),
+              Color(0xFF65DCC8),
             ],
           ),
         ),
