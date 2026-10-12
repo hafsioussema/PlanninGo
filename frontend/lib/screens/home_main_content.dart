@@ -632,14 +632,21 @@ class _HomeMainContentState extends State<HomeMainContent> {
               width: 44,
               height: 44,
               decoration: BoxDecoration(
-                color: Colors.white.withOpacity(0.16),
+                color: Colors.white,
                 borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withOpacity(0.20)),
+                border: Border.all(color: const Color(0xFFE2E8F0)),
+                boxShadow: const [
+                  BoxShadow(
+                    color: Color(0x22123B5C),
+                    blurRadius: 10,
+                    offset: Offset(0, 3),
+                  ),
+                ],
               ),
               child: IconButton(
                 tooltip: 'Open navigation menu',
                 onPressed: widget.onOpenMenu,
-                icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
+                icon: const Icon(Icons.menu_rounded, color: Color(0xFF123B5C), size: 24),
               ),
             ),
             const SizedBox(width: 12),
