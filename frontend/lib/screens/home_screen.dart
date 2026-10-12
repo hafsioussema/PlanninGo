@@ -94,9 +94,9 @@ class _HomeScreenState extends State<HomeScreen> {
     });
   }
 
-  void _onDrawerItemTapped(int index) {
+  void _onDrawerItemTapped(int index, {required bool closeDrawer}) {
     setState(() => _selectedIndex = index);
-    Navigator.of(context).pop();
+    if (closeDrawer) Navigator.of(context).pop();
   }
 
   Future<void> _signOut() async {
@@ -130,6 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
     required int index,
     required String title,
     required IconData icon,
+    required bool closeDrawer,
   }) {
     final selected = _selectedIndex == index;
     const accent = Color(0xFF0F9D8A);
@@ -141,7 +142,7 @@ class _HomeScreenState extends State<HomeScreen> {
         borderRadius: BorderRadius.circular(14),
         child: InkWell(
           borderRadius: BorderRadius.circular(14),
-          onTap: () => _onDrawerItemTapped(index),
+          onTap: () => _onDrawerItemTapped(index, closeDrawer: closeDrawer),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             child: Row(
@@ -180,22 +181,22 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildNavigationList() {
+  Widget _buildNavigationList({required bool inDrawer}) {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
       children: [
         _drawerSectionLabel('Discover'),
-        _drawerNavigationItem(index: 0, title: 'Home', icon: Icons.home_rounded),
-        _drawerNavigationItem(index: 1, title: 'Explore people', icon: Icons.explore_rounded),
+        _drawerNavigationItem(index: 0, title: 'Home', icon: Icons.home_rounded, closeDrawer: inDrawer),
+        _drawerNavigationItem(index: 1, title: 'Explore people', icon: Icons.explore_rounded, closeDrawer: inDrawer),
         _drawerSectionLabel('Your plans'),
-        _drawerNavigationItem(index: 2, title: 'My events', icon: Icons.event_available_rounded),
+        _drawerNavigationItem(index: 2, title: 'My events', icon: Icons.event_available_rounded, closeDrawer: inDrawer),
         _drawerSectionLabel('Community'),
-        _drawerNavigationItem(index: 6, title: 'Friends', icon: Icons.people_alt_rounded),
-        _drawerNavigationItem(index: 3, title: 'Messages', icon: Icons.chat_bubble_rounded),
+        _drawerNavigationItem(index: 6, title: 'Friends', icon: Icons.people_alt_rounded, closeDrawer: inDrawer),
+        _drawerNavigationItem(index: 3, title: 'Messages', icon: Icons.chat_bubble_rounded, closeDrawer: inDrawer),
         _drawerSectionLabel('Activity'),
-        _drawerNavigationItem(index: 4, title: 'Requests', icon: Icons.inbox_rounded),
+        _drawerNavigationItem(index: 4, title: 'Requests', icon: Icons.inbox_rounded, closeDrawer: inDrawer),
         _drawerSectionLabel('Account'),
-        _drawerNavigationItem(index: 5, title: 'Profile', icon: Icons.person_rounded),
+        _drawerNavigationItem(index: 5, title: 'Profile', icon: Icons.person_rounded, closeDrawer: inDrawer),
       ],
     );
   }
@@ -273,7 +274,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   borderRadius: BorderRadius.circular(18),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(18),
-                    onTap: () => _onDrawerItemTapped(5),
+                    onTap: () => _onDrawerItemTapped(5, closeDrawer: true),
                     child: Container(
                       padding: const EdgeInsets.all(13),
                       decoration: BoxDecoration(
@@ -322,7 +323,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              Expanded(child: _buildNavigationList()),
+              Expanded(child: _buildNavigationList(inDrawer: true)),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                 decoration: const BoxDecoration(
@@ -422,7 +423,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const Divider(height: 1),
                         Expanded(
-                          child: _buildNavigationList(),
+                          child: _buildNavigationList(inDrawer: false),
                         ),
                         const Divider(height: 1),
                         Padding(
