@@ -87,13 +87,13 @@ class _SocketServiceProviderState extends State<SocketServiceProvider> with Widg
 }
 
 class MyApp extends StatelessWidget {
-  final Color primaryColor = Colors.deepPurple;
-  final Color accentColor = Color(0xFF6C63FF);
+  final Color primaryColor = Color(0xFF123B5C);
+  final Color accentColor = Color(0xFF0F9D8A);
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
-      title: 'Planningo',
+      title: 'Catalyst',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(
@@ -101,7 +101,7 @@ class MyApp extends StatelessWidget {
           primary: primaryColor,
           secondary: accentColor,
         ),
-        scaffoldBackgroundColor: Colors.grey[100],
+        scaffoldBackgroundColor: const Color(0xFFF4F7FA),
         appBarTheme: AppBarTheme(
           backgroundColor: primaryColor,
           foregroundColor: Colors.white,
@@ -247,9 +247,9 @@ class _AuthWrapperState extends State<AuthWrapper> {
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [
-                Colors.blue.shade800,
-                Colors.blue.shade600,
-                Colors.blue.shade400,
+                Color(0xFF123B5C),
+                Color(0xFF0F9D8A),
+                Color(0xFF65DCC8),
               ],
             ),
           ),
@@ -258,13 +258,13 @@ class _AuthWrapperState extends State<AuthWrapper> {
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Icon(
-                  Icons.people,
+                  Icons.bolt_rounded,
                   size: 100,
                   color: Colors.white,
                 ),
                 SizedBox(height: 24),
                 Text(
-                  'Planningo',
+                  'Catalyst',
                   style: TextStyle(
                     fontSize: 32,
                     fontWeight: FontWeight.bold,
