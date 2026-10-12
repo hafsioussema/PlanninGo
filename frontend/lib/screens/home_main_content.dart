@@ -996,7 +996,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   Widget _buildEventsCarousel() {
     return SizedBox(
-      height: 240,
+      height: 322,
       child: FutureBuilder<List<dynamic>>(
         future: _activitiesFuture,
         builder: (context, snapshot) {
@@ -1027,7 +1027,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   Widget _buildEventsList() {
     return SizedBox(
-      height: 200,
+      height: 308,
       child: FutureBuilder<List<dynamic>>(
         future: _activitiesFuture,
         builder: (context, snapshot) {
@@ -1562,8 +1562,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
         ),
         SizedBox(height: 12),
         SizedBox(
-          height: 200,
-          child: ListView.separated(
+          height: 308,
+          child: ListView.separated,
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: popular.length,
@@ -1719,8 +1719,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
             ),
             SizedBox(height: 12),
             SizedBox(
-              height: 220,
-              child: ListView.separated(
+              height: 308,
+              child: ListView.separated,
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: favorites.length,
