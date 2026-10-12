@@ -108,7 +108,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: SingleChildScrollView(
               padding: EdgeInsets.all(24.0),
               child: Card(
-                color: Colors.white.withOpacity(0.18),
+                color: Colors.white,
                 elevation: 8,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
@@ -123,7 +123,7 @@ class _LoginScreenState extends State<LoginScreen> {
                         Icon(
                           Icons.bolt_rounded,
                           size: 80,
-                          color: Color(0xFF123B5C),
+                          color: Color(0xFF0F9D8A),
                         ),
                         SizedBox(height: 16),
                         Text(
@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           'Discover events. Connect with people.',
                           style: TextStyle(
                             fontSize: 16,
-                            color: Colors.white70,
+                            color: Colors.black54,
                           ),
                         ),
                         SizedBox(height: 32),
@@ -151,7 +151,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             labelText: 'Email',
                             prefixIcon: Icon(Icons.email, color: Color(0xFF123B5C)),
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.7),
+                            fillColor: Color(0xFFF4F7FA),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -172,7 +172,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
                             filled: true,
-                            fillColor: Colors.white.withOpacity(0.7),
+                            fillColor: Color(0xFFF4F7FA),
                             border: OutlineInputBorder(
                               borderRadius: BorderRadius.circular(12),
                             ),
@@ -217,7 +217,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           children: [
                             Text(
                               'Don\'t have an account? ',
-                              style: TextStyle(color: Colors.white70),
+                              style: TextStyle(color: Colors.black54),
                             ),
                             TextButton(
                               onPressed: () {
