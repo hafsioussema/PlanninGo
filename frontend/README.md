@@ -1,16 +1,44 @@
-# frontend
+# Catalyst — Flutter client
 
-A new Flutter project.
+Catalyst is a Flutter application for discovering activities, connecting with people, managing events, and organizing participation. This client is maintained on the `catalyst-v1` branch.
 
-## Getting Started
+## Requirements
 
-This project is a starting point for a Flutter application.
+- Flutter SDK compatible with Dart `^3.8.1`
+- The Catalyst backend running locally
+- A configured MongoDB connection for the backend
 
-A few resources to get you started if this is your first Flutter project:
+## Run Catalyst in Chrome
 
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
+From this directory:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+```bash
+flutter pub get
+flutter analyze
+flutter run -d chrome
+```
+
+To create a production web build:
+
+```bash
+flutter build web --release
+```
+
+The generated site is written to `build/web`.
+
+## Backend configuration
+
+Review `lib/config.dart` before running the app. For Flutter Web on the same computer as the backend, the API URL normally uses `http://localhost:5050`. Start the backend before testing sign-in, activities, messaging, or image uploads.
+
+## Testing checklist
+
+1. Open the app in Chrome and check sign-in/sign-up.
+2. Browse activities and open an activity details page.
+3. Test event creation, including thumbnail/gallery upload.
+4. Test profile editing and profile photo upload.
+5. Check messaging, requests, friends, and sign-out.
+6. Test the layout at desktop and narrow browser widths.
+
+## Project history
+
+Catalyst is an adapted version of the earlier PlanninGo application. The `catalyst-v1` branch contains the Catalyst branding and interface updates; it does not replace the original branches.
