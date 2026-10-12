@@ -95,8 +95,12 @@ class _InterestSelectionScreenState extends State<InterestSelectionScreen> {
                       return FilterChip(
                         label: Text(name),
                         selected: isSelected,
-                        selectedColor: Color(0xFF123B5C),
-                        checkmarkColor: Color(0xFF123B5C),
+                        selectedColor: Color(0xFF0F9D8A),
+                        checkmarkColor: Colors.white,
+                        labelStyle: TextStyle(
+                          color: isSelected ? Colors.white : Colors.black87,
+                          fontWeight: FontWeight.w500,
+                        ),
                         onSelected: (val) {
                           setState(() {
                             if (val) {
