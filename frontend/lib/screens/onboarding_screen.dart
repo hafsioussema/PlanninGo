@@ -472,9 +472,12 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                     ],
                   ),
                 )
-              : Container(
-                  margin: EdgeInsets.all(16),
-                  decoration: BoxDecoration(
+              : Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 950),
+                    child: Container(
+                      margin: EdgeInsets.all(16),
+                      decoration: BoxDecoration(
                     color: Colors.white,
                     borderRadius: BorderRadius.circular(24),
                     boxShadow: [
@@ -490,6 +493,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       : _currentStep == 1
                           ? _buildCategoriesStep()
                           : _buildPreferencesStep(),
+                    ),
+                  ),
                 ),
         ),
       ),
