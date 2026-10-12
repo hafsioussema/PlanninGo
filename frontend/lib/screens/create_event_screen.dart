@@ -9,6 +9,7 @@ import '../config.dart';
 import '../services/auth_service.dart';
 import 'dart:convert';
 import '../services/activity_service.dart';
+import '../widgets/catalyst_navigation.dart';
 import 'dart:ui';
 import 'trust_score_help_screen.dart';
 
@@ -345,6 +346,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           ),
         ),
         centerTitle: true,
+        actions: [CatalystNavigation.menuButton()],
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),
           child: Divider(height: 1, thickness: 1, color: Color(0xFFE6ECF2)),
