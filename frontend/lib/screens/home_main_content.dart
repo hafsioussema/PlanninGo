@@ -1128,7 +1128,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
 
   Widget _emptyWidget(String message) {
     return Center(
-      child: Text(message, style: TextStyle(color: Colors.white70)),
+      child: Text(message, style: const TextStyle(color: Color(0xFF64748B))),
     );
   }
 
@@ -1565,7 +1565,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
         SizedBox(height: 12),
         SizedBox(
           height: 308,
-          child: ListView.separated,
+          child: ListView.separated(
             scrollDirection: Axis.horizontal,
             padding: const EdgeInsets.symmetric(horizontal: 20),
             itemCount: popular.length,
@@ -1722,7 +1722,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
             SizedBox(height: 12),
             SizedBox(
               height: 308,
-              child: ListView.separated,
+              child: ListView.separated(
                 scrollDirection: Axis.horizontal,
                 padding: const EdgeInsets.symmetric(horizontal: 20),
                 itemCount: favorites.length,
