@@ -205,7 +205,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF6C63FF)),
+          icon: Icon(Icons.arrow_back, color: Color(0xFF0F9D8A)),
           onPressed: () => Navigator.of(context).pop(),
         ),
         title: Column(
@@ -214,7 +214,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
             Text(
               widget.activity['title'] ?? 'Chat',
               style: TextStyle(
-                color: Color(0xFF6C63FF),
+                color: Color(0xFF0F9D8A),
                 fontWeight: FontWeight.bold,
               ),
             ),
@@ -231,7 +231,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
         ),
         actions: [
           IconButton(
-            icon: Icon(Icons.refresh, color: Color(0xFF6C63FF)),
+            icon: Icon(Icons.refresh, color: Color(0xFF0F9D8A)),
             onPressed: _loadMessages,
           ),
         ],
@@ -241,7 +241,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: Column(
@@ -297,7 +297,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                   if (!isMyMessage) ...[
                                     CircleAvatar(
                                       radius: 16,
-                                      backgroundColor: Color(0xFF6C63FF),
+                                      backgroundColor: Color(0xFF0F9D8A),
                                       child: Text(
                                         (message['sender']['name'] ?? 'U')[0].toUpperCase(),
                                         style: TextStyle(
@@ -315,7 +315,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                       ),
                                       decoration: BoxDecoration(
                                         color: isMyMessage
-                                            ? Color(0xFF6C63FF)
+                                            ? Color(0xFF0F9D8A)
                                             : Colors.white.withOpacity(0.2),
                                         borderRadius: BorderRadius.circular(20),
                                         boxShadow: [
@@ -341,7 +341,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                                       style: TextStyle(
                                                         color: isMyMessage
                                                             ? Colors.white
-                                                            : Color(0xFF6C63FF),
+                                                            : Color(0xFF0F9D8A),
                                                         fontWeight: FontWeight.bold,
                                                         fontSize: 12,
                                                       ),
@@ -424,7 +424,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                                     SizedBox(width: 8),
                                     CircleAvatar(
                                       radius: 16,
-                                      backgroundColor: Color(0xFF6C63FF),
+                                      backgroundColor: Color(0xFF0F9D8A),
                                       child: Text(
                                         (message['sender']['name'] ?? 'U')[0].toUpperCase(),
                                         style: TextStyle(
@@ -483,7 +483,7 @@ class _ActivityChatScreenState extends State<ActivityChatScreen> {
                   SizedBox(width: 12),
                   Container(
                     decoration: BoxDecoration(
-                      color: Color(0xFF6C63FF),
+                      color: Color(0xFF0F9D8A),
                       borderRadius: BorderRadius.circular(25),
                       boxShadow: [
                         BoxShadow(
