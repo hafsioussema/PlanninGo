@@ -327,8 +327,11 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         child: SafeArea(
           child: SingleChildScrollView(
             padding: EdgeInsets.all(24),
-            child: Card(
-              color: Colors.white.withOpacity(0.18),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 900),
+                child: Card(
+              color: Colors.white,
               elevation: 8,
               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
               child: Padding(
@@ -359,7 +362,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         labelText: 'Title',
                         labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.7),
+                        fillColor: Color(0xFFF4F7FA),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -375,7 +378,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         labelText: 'Description',
                         labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.7),
+                        fillColor: Color(0xFFF4F7FA),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -391,7 +394,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         labelText: 'Price (optional)',
                         labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.7),
+                        fillColor: Color(0xFFF4F7FA),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -411,7 +414,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         labelText: 'Category',
                         labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
-                        fillColor: Colors.white.withOpacity(0.7),
+                        fillColor: Color(0xFFF4F7FA),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
@@ -458,7 +461,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     Container(
                       padding: EdgeInsets.all(16),
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.7),
+                        color: Color(0xFFF4F7FA),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: Color(0xFF0F9D8A).withOpacity(0.3)),
                       ),
@@ -502,7 +505,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                     SizedBox(height: 20),
                     Container(
                       decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.7),
+                        color: Color(0xFFF4F7FA),
                         borderRadius: BorderRadius.circular(16),
                         border: Border.all(color: Color(0xFF0F9D8A).withOpacity(0.3)),
                       ),
@@ -553,7 +556,9 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                   ],
                 ),
               ),
-            ),
+                  ),
+                ),
+              ),
           ),
         ),
       ),
