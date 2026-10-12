@@ -306,13 +306,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         leading: IconButton(
-          icon: Icon(Icons.arrow_back, color: Color(0xFF6C63FF)),
+          icon: Icon(Icons.arrow_back, color: Color(0xFF0F9D8A)),
           onPressed: () => Navigator.of(context).pop(),
           tooltip: 'Cancel',
         ),
         title: Text(
           widget.event != null ? 'Edit Event' : 'Create Event',
-          style: TextStyle(color: Color(0xFF6C63FF)),
+          style: TextStyle(color: Color(0xFF0F9D8A)),
         ),
         centerTitle: true,
       ),
@@ -321,7 +321,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: SafeArea(
@@ -357,15 +357,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       controller: _titleController,
                       decoration: InputDecoration(
                         labelText: 'Title',
-                        labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+                        labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        prefixIcon: Icon(Icons.title, color: Color(0xFF6C63FF)),
+                        prefixIcon: Icon(Icons.title, color: Color(0xFF0F9D8A)),
                       ),
-                      style: TextStyle(color: Colors.deepPurple),
+                      style: TextStyle(color: Color(0xFF123B5C)),
                     ),
                     SizedBox(height: 16),
                     TextFormField(
@@ -373,15 +373,15 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       maxLines: 3,
                       decoration: InputDecoration(
                         labelText: 'Description',
-                        labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+                        labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        prefixIcon: Icon(Icons.description, color: Color(0xFF6C63FF)),
+                        prefixIcon: Icon(Icons.description, color: Color(0xFF0F9D8A)),
                       ),
-                      style: TextStyle(color: Colors.deepPurple),
+                      style: TextStyle(color: Color(0xFF123B5C)),
                     ),
                     SizedBox(height: 16),
                     TextFormField(
@@ -389,16 +389,16 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       keyboardType: TextInputType.number,
                       decoration: InputDecoration(
                         labelText: 'Price (optional)',
-                        labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+                        labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        prefixIcon: Icon(Icons.attach_money, color: Color(0xFF6C63FF)),
+                        prefixIcon: Icon(Icons.attach_money, color: Color(0xFF0F9D8A)),
                         hintText: '0 for free',
                       ),
-                      style: TextStyle(color: Colors.deepPurple),
+                      style: TextStyle(color: Color(0xFF123B5C)),
                     ),
                     SizedBox(height: 16),
                     DropdownButtonFormField<String>(
@@ -409,13 +409,13 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       onChanged: (v) => setState(() => _category = v),
                       decoration: InputDecoration(
                         labelText: 'Category',
-                        labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+                        labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                         filled: true,
                         fillColor: Colors.white.withOpacity(0.7),
                         border: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(16),
                         ),
-                        prefixIcon: Icon(Icons.category, color: Color(0xFF6C63FF)),
+                        prefixIcon: Icon(Icons.category, color: Color(0xFF0F9D8A)),
                       ),
                     ),
                     SizedBox(height: 16),
@@ -429,7 +429,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                 ? 'Select date'
                                 : DateFormat('dd/MM/yyyy').format(_eventDate!)),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF6C63FF),
+                              backgroundColor: Color(0xFF0F9D8A),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               padding: EdgeInsets.symmetric(vertical: 12),
@@ -445,7 +445,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                                 ? 'Select time'
                                 : _eventTime!.format(context)),
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Color(0xFF6C63FF),
+                              backgroundColor: Color(0xFF0F9D8A),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                               padding: EdgeInsets.symmetric(vertical: 12),
@@ -460,7 +460,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.7),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.3)),
+                        border: Border.all(color: Color(0xFF0F9D8A).withOpacity(0.3)),
                       ),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -468,7 +468,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                           Text(
                             'Event Type',
                             style: TextStyle(
-                              color: Color(0xFF6C63FF),
+                              color: Color(0xFF0F9D8A),
                               fontWeight: FontWeight.w600,
                               fontSize: 16,
                             ),
@@ -478,20 +478,20 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                             children: [
                               Expanded(
                                 child: RadioListTile<String>(
-                                  title: Text('Public', style: TextStyle(color: Colors.deepPurple)),
+                                  title: Text('Public', style: TextStyle(color: Color(0xFF123B5C))),
                                   value: 'public',
                                   groupValue: _eventType,
                                   onChanged: (v) => setState(() => _eventType = v as String),
-                                  activeColor: Color(0xFF6C63FF),
+                                  activeColor: Color(0xFF0F9D8A),
                                 ),
                               ),
                               Expanded(
                                 child: RadioListTile<String>(
-                                  title: Text('Private', style: TextStyle(color: Colors.deepPurple)),
+                                  title: Text('Private', style: TextStyle(color: Color(0xFF123B5C))),
                                   value: 'private',
                                   groupValue: _eventType,
                                   onChanged: (v) => setState(() => _eventType = v as String),
-                                  activeColor: Color(0xFF6C63FF),
+                                  activeColor: Color(0xFF0F9D8A),
                                 ),
                               ),
                             ],
@@ -504,16 +504,16 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white.withOpacity(0.7),
                         borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.3)),
+                        border: Border.all(color: Color(0xFF0F9D8A).withOpacity(0.3)),
                       ),
                       child: ListTile(
-                        leading: Icon(Icons.location_on, color: Color(0xFF6C63FF), size: 28),
+                        leading: Icon(Icons.location_on, color: Color(0xFF0F9D8A), size: 28),
                         title: Text(
                           _selectedLocation == null
                               ? 'Select location on map'
                               : 'Selected location',
                           style: TextStyle(
-                            color: Colors.deepPurple,
+                            color: Color(0xFF123B5C),
                             fontWeight: FontWeight.w600,
                             fontSize: 16,
                           ),
@@ -521,19 +521,19 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                         subtitle: _selectedLocation != null
                             ? Text(
                                 '${_selectedLocation!.latitude.toStringAsFixed(5)}, ${_selectedLocation!.longitude.toStringAsFixed(5)}',
-                                style: TextStyle(color: Colors.deepPurple.withOpacity(0.7)),
+                                style: TextStyle(color: Color(0xFF123B5C).withOpacity(0.7)),
                               )
                             : Text(
                                 'Click to choose your event location',
-                                style: TextStyle(color: Colors.deepPurple.withOpacity(0.7)),
+                                style: TextStyle(color: Color(0xFF123B5C).withOpacity(0.7)),
                               ),
                         trailing: Container(
                           padding: EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: Color(0xFF6C63FF).withOpacity(0.1),
+                            color: Color(0xFF0F9D8A).withOpacity(0.1),
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(Icons.map, color: Color(0xFF6C63FF)),
+                          child: Icon(Icons.map, color: Color(0xFF0F9D8A)),
                         ),
                         onTap: _pickLocation,
                       ),
@@ -543,7 +543,7 @@ class _CreateEventScreenState extends State<CreateEventScreen> {
                       onPressed: _isSubmitting ? null : _submit,
                       child: Text('Create Event'),
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: Color(0xFF6C63FF),
+                        backgroundColor: Color(0xFF0F9D8A),
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
                         elevation: 4,
