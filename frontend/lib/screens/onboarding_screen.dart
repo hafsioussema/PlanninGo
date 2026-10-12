@@ -139,7 +139,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 32),
           Text(
-            'Welcome to Catalyst!',
+            'Make every free moment count.',
             style: TextStyle(
               fontSize: 28,
               fontWeight: FontWeight.bold,
@@ -149,7 +149,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 16),
           Text(
-            'Help us personalize your experience by selecting your interests.',
+            'Discover activities, meet people and turn shared interests into real experiences.',
             style: TextStyle(
               fontSize: 16,
               color: Colors.black54,
@@ -169,7 +169,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
             ),
             child: Text(
-              'Get Started',
+              'Get started',
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
             ),
           ),
@@ -185,7 +185,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Which event categories interest you?',
+            'What do you want to explore?',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -194,7 +194,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Select at least 3 categories to receive personalized suggestions.',
+            'Choose at least three categories so Catalyst can surface activities you’ll actually enjoy.',
             style: TextStyle(
               fontSize: 16,
               color: Colors.black54,
@@ -310,7 +310,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'What types of activities do you prefer?',
+            'What brings you together?',
             style: TextStyle(
               fontSize: 24,
               fontWeight: FontWeight.bold,
@@ -319,7 +319,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           ),
           const SizedBox(height: 8),
           Text(
-            'Select your interests for more accurate suggestions.',
+            'Choose the interests you would love to share with your community.',
             style: TextStyle(
               fontSize: 16,
               color: Colors.black54,
@@ -351,10 +351,10 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   },
                   child: Container(
                     decoration: BoxDecoration(
-                      color: isSelected ? Color(0xFF123B5C) : Colors.white,
+                      color: isSelected ? Color(0xFF0F9D8A) : Colors.white,
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: isSelected ? Color(0xFF123B5C) : Colors.grey[300]!,
+                        color: isSelected ? Color(0xFF0F9D8A) : Colors.grey[300]!,
                         width: 2,
                       ),
                       boxShadow: [
@@ -427,7 +427,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                             valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
                           ),
                         )
-                      : Text('Finish'),
+                      : Text('Start discovering'),
                 ),
               ),
             ],
