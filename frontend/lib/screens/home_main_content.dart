@@ -1080,8 +1080,10 @@ class _HomeMainContentState extends State<HomeMainContent> {
     return Container(
       width: highlight ? 320 : 220,
       decoration: BoxDecoration(
-        color: Colors.white.withOpacity(0.13),
-        borderRadius: BorderRadius.circular(24),
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: const Color(0xFFE7EDF3)),
+        boxShadow: const [BoxShadow(color: Color(0x0C123B5C), blurRadius: 12, offset: Offset(0, 4))],
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -1089,8 +1091,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
           Container(
             height: highlight ? 140 : 100,
             decoration: BoxDecoration(
-              color: Colors.white.withOpacity(0.18),
-              borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
+              color: const Color(0xFFE8F7F4),
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(22)),
             ),
           ),
           Padding(
@@ -1098,11 +1100,11 @@ class _HomeMainContentState extends State<HomeMainContent> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Container(height: 18, width: 120, color: Colors.white24),
+                Container(height: 18, width: 120, decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(5))),
                 SizedBox(height: 8),
-                Container(height: 14, width: 80, color: Colors.white24),
+                Container(height: 14, width: 80, decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(5))),
                 SizedBox(height: 8),
-                Container(height: 14, width: 60, color: Colors.white24),
+                Container(height: 14, width: 60, decoration: BoxDecoration(color: const Color(0xFFE2E8F0), borderRadius: BorderRadius.circular(5))),
               ],
             ),
           ),
@@ -1116,9 +1118,9 @@ class _HomeMainContentState extends State<HomeMainContent> {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Icon(Icons.error_outline, color: Colors.white70, size: 40),
+          const Icon(Icons.error_outline, color: Color(0xFF0F766E), size: 40),
           SizedBox(height: 8),
-          Text(message, style: TextStyle(color: Colors.white70)),
+          Text(message, style: const TextStyle(color: Color(0xFF64748B))),
         ],
       ),
     );
@@ -1558,7 +1560,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
       children: [
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20.0),
-          child: Text('Popular events', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+          child: const Text('Popular events', style: TextStyle(color: Color(0xFF123B5C), fontWeight: FontWeight.w800, fontSize: 20)),
         ),
         SizedBox(height: 12),
         SizedBox(
@@ -1654,7 +1656,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text('Aucun événement trouvé', style: TextStyle(color: Colors.white70)),
+                  const Text('No joined activities yet', style: TextStyle(color: Color(0xFF64748B))),
                   SizedBox(height: 16),
                   ElevatedButton.icon(
                     onPressed: () {
@@ -1704,18 +1706,18 @@ class _HomeMainContentState extends State<HomeMainContent> {
           return Center(child: CircularProgressIndicator());
         }
         if (snapshot.hasError) {
-          return Center(child: Text('Erreur lors du chargement des favoris', style: TextStyle(color: Colors.white70)));
+          return Center(child: const Text('Could not load saved activities', style: TextStyle(color: Color(0xFF64748B))));
         }
         final favorites = snapshot.data ?? [];
         if (favorites.isEmpty) {
-          return Center(child: Text('Aucun favori pour le moment', style: TextStyle(color: Colors.white70)));
+          return Center(child: const Text('No saved activities yet', style: TextStyle(color: Color(0xFF64748B))));
         }
         return Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('Mes favoris', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
+              child: const Text('Saved for later', style: TextStyle(color: Color(0xFF123B5C), fontWeight: FontWeight.w800, fontSize: 20)),
             ),
             SizedBox(height: 12),
             SizedBox(
