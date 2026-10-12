@@ -6,7 +6,7 @@
     "background_color": "#123B5C",
     "theme_color": "#0F9D8A",
     "description": "Discover activities, connect with people, and plan experiences with Catalyst.",
-    "orientation": "portrait-primary",
+    "orientation": "any",
     "prefer_related_applications": false,
     "icons": [
         {
