@@ -475,8 +475,11 @@ class _HomeMainContentState extends State<HomeMainContent> {
         ),
       ),
       child: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: ListView(
+              padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
           children: [
             _buildHeader(context),
             _buildSearchBar(context),
@@ -509,7 +512,9 @@ class _HomeMainContentState extends State<HomeMainContent> {
                 label: Text(_loadingPlanning ? 'Chargement...' : 'Build my weekend plan'),
               ),
             ),
-          ],
+              ],
+            ),
+          ),
         ),
       ),
     );
