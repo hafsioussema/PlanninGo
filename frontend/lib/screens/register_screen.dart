@@ -87,7 +87,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('Location selected!'),
-          backgroundColor: Colors.deepPurple,
+          backgroundColor: Color(0xFF123B5C),
         ),
       );
     }
@@ -103,7 +103,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: SafeArea(
@@ -126,7 +126,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         Icon(
                           Icons.person_add,
                           size: 80,
-                          color: Colors.deepPurple,
+                          color: Color(0xFF123B5C),
                         ),
                         SizedBox(height: 16),
                         Text(
@@ -134,12 +134,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            color: Colors.deepPurple,
+                            color: Color(0xFF123B5C),
                           ),
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Join Planningo',
+                          'Join Catalyst',
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white70,
@@ -149,10 +149,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         // Name Field
                         TextFormField(
                           controller: _nameController,
-                          style: TextStyle(color: Colors.deepPurple),
+                          style: TextStyle(color: Color(0xFF123B5C)),
                           decoration: InputDecoration(
                             labelText: 'Name',
-                            prefixIcon: Icon(Icons.person, color: Colors.deepPurple),
+                            prefixIcon: Icon(Icons.person, color: Color(0xFF123B5C)),
                             filled: true,
                             fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
@@ -165,10 +165,10 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         // Email Field
                         TextFormField(
                           controller: _emailController,
-                          style: TextStyle(color: Colors.deepPurple),
+                          style: TextStyle(color: Color(0xFF123B5C)),
                           decoration: InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.email, color: Colors.deepPurple),
+                            prefixIcon: Icon(Icons.email, color: Color(0xFF123B5C)),
                             filled: true,
                             fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
@@ -182,12 +182,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
-                          style: TextStyle(color: Colors.deepPurple),
+                          style: TextStyle(color: Color(0xFF123B5C)),
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
+                            prefixIcon: Icon(Icons.lock, color: Color(0xFF123B5C)),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
+                              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Color(0xFF123B5C)),
                               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
                             filled: true,
@@ -203,12 +203,12 @@ class _RegisterScreenState extends State<RegisterScreen> {
                         TextFormField(
                           controller: _confirmPasswordController,
                           obscureText: _obscureConfirmPassword,
-                          style: TextStyle(color: Colors.deepPurple),
+                          style: TextStyle(color: Color(0xFF123B5C)),
                           decoration: InputDecoration(
                             labelText: 'Confirm Password',
-                            prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
+                            prefixIcon: Icon(Icons.lock, color: Color(0xFF123B5C)),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscureConfirmPassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
+                              icon: Icon(_obscureConfirmPassword ? Icons.visibility : Icons.visibility_off, color: Color(0xFF123B5C)),
                               onPressed: () => setState(() => _obscureConfirmPassword = !_obscureConfirmPassword),
                             ),
                             filled: true,
@@ -225,15 +225,15 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           width: double.infinity,
                           child: OutlinedButton.icon(
                             onPressed: _selectLocation,
-                            icon: Icon(Icons.location_on, color: Colors.deepPurple),
+                            icon: Icon(Icons.location_on, color: Color(0xFF123B5C)),
                             label: Text(
                               _selectedLocation != null
                                   ? 'Location selected (${_selectedLocation!.latitude.toStringAsFixed(4)}, ${_selectedLocation!.longitude.toStringAsFixed(4)})'
                                   : 'Choose my location',
-                              style: TextStyle(color: Colors.deepPurple),
+                              style: TextStyle(color: Color(0xFF123B5C)),
                             ),
                             style: OutlinedButton.styleFrom(
-                              side: BorderSide(color: Colors.deepPurple),
+                              side: BorderSide(color: Color(0xFF123B5C)),
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -248,7 +248,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _register,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.deepPurple,
+                              backgroundColor: Color(0xFF123B5C),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
@@ -292,7 +292,7 @@ class _RegisterScreenState extends State<RegisterScreen> {
                               child: Text(
                                 'Sign In',
                                 style: TextStyle(
-                                  color: Colors.deepPurple,
+                                  color: Color(0xFF123B5C),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
