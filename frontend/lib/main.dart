@@ -96,67 +96,169 @@ class MyApp extends StatelessWidget {
       title: 'Catalyst',
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
+        useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
           seedColor: primaryColor,
           primary: primaryColor,
           secondary: accentColor,
+          surface: const Color(0xFFF8FAFC),
         ),
         scaffoldBackgroundColor: const Color(0xFFF4F7FA),
         appBarTheme: AppBarTheme(
-          backgroundColor: primaryColor,
-          foregroundColor: Colors.white,
-          elevation: 2,
+          backgroundColor: Colors.white,
+          foregroundColor: primaryColor,
+          elevation: 0,
+          scrolledUnderElevation: 1,
+          surfaceTintColor: Colors.white,
+          titleTextStyle: const TextStyle(
+            color: Color(0xFF123B5C),
+            fontSize: 20,
+            fontWeight: FontWeight.w700,
+          ),
+          iconTheme: IconThemeData(color: primaryColor),
+        ),
+        textTheme: const TextTheme(
+          headlineLarge: TextStyle(
+            color: Color(0xFF123B5C),
+            fontWeight: FontWeight.w800,
+            letterSpacing: -0.5,
+          ),
+          headlineMedium: TextStyle(
+            color: Color(0xFF123B5C),
+            fontWeight: FontWeight.w700,
+          ),
+          titleLarge: TextStyle(
+            color: Color(0xFF123B5C),
+            fontWeight: FontWeight.w700,
+          ),
+          titleMedium: TextStyle(
+            color: Color(0xFF123B5C),
+            fontWeight: FontWeight.w600,
+          ),
+          bodyLarge: TextStyle(color: Color(0xFF243447)),
+          bodyMedium: TextStyle(color: Color(0xFF475569)),
         ),
         elevatedButtonTheme: ElevatedButtonThemeData(
           style: ElevatedButton.styleFrom(
             backgroundColor: primaryColor,
             foregroundColor: Colors.white,
+            disabledBackgroundColor: const Color(0xFFCBD5E1),
+            disabledForegroundColor: Colors.white,
+            minimumSize: const Size(44, 46),
+            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 13),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            elevation: 2,
-            textStyle: TextStyle(fontWeight: FontWeight.bold),
+            elevation: 0,
+            textStyle: const TextStyle(fontWeight: FontWeight.w700),
           ),
         ),
         outlinedButtonTheme: OutlinedButtonThemeData(
           style: OutlinedButton.styleFrom(
             foregroundColor: primaryColor,
-            side: BorderSide(color: primaryColor),
+            minimumSize: const Size(44, 46),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+            side: const BorderSide(color: Color(0xFFD7E1EA)),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(12),
             ),
-            textStyle: TextStyle(fontWeight: FontWeight.bold),
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
+          ),
+        ),
+        textButtonTheme: TextButtonThemeData(
+          style: TextButton.styleFrom(
+            foregroundColor: accentColor,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(10),
+            ),
+            textStyle: const TextStyle(fontWeight: FontWeight.w600),
           ),
         ),
         inputDecorationTheme: InputDecorationTheme(
           filled: true,
           fillColor: Colors.white,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFD7E1EA)),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFD7E1EA)),
           ),
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(12),
-            borderSide: BorderSide(color: primaryColor, width: 2),
+            borderSide: BorderSide(color: accentColor, width: 1.6),
           ),
-          labelStyle: TextStyle(color: primaryColor),
+          errorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFDC2626)),
+          ),
+          focusedErrorBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(12),
+            borderSide: const BorderSide(color: Color(0xFFDC2626), width: 1.6),
+          ),
+          labelStyle: const TextStyle(color: Color(0xFF526579)),
+          hintStyle: const TextStyle(color: Color(0xFF94A3B8)),
+          prefixIconColor: primaryColor,
         ),
         floatingActionButtonTheme: FloatingActionButtonThemeData(
           backgroundColor: accentColor,
           foregroundColor: Colors.white,
-        ),
-        cardTheme: CardThemeData(
-          color: Colors.white,
-          elevation: 4,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),
           ),
         ),
+        cardTheme: CardThemeData(
+          color: Colors.white,
+          elevation: 1,
+          shadowColor: const Color(0x120F172A),
+          surfaceTintColor: Colors.white,
+          margin: const EdgeInsets.all(8),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(18),
+            side: const BorderSide(color: Color(0xFFE6ECF2)),
+          ),
+        ),
+        chipTheme: ChipThemeData(
+          backgroundColor: Colors.white,
+          selectedColor: const Color(0xFFE5F7F4),
+          checkmarkColor: accentColor,
+          labelStyle: const TextStyle(color: Color(0xFF334155)),
+          secondaryLabelStyle: const TextStyle(color: Color(0xFF123B5C)),
+          side: const BorderSide(color: Color(0xFFE2E8F0)),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 5),
+        ),
+        navigationRailTheme: NavigationRailThemeData(
+          backgroundColor: Colors.white,
+          indicatorColor: const Color(0xFFE5F7F4),
+          selectedIconTheme: IconThemeData(color: accentColor),
+          unselectedIconTheme: const IconThemeData(color: Color(0xFF64748B)),
+          selectedLabelTextStyle: TextStyle(
+            color: primaryColor,
+            fontWeight: FontWeight.w700,
+          ),
+          unselectedLabelTextStyle: const TextStyle(color: Color(0xFF64748B)),
+        ),
+        dividerTheme: const DividerThemeData(
+          color: Color(0xFFE6ECF2),
+          thickness: 1,
+          space: 1,
+        ),
         snackBarTheme: SnackBarThemeData(
+          behavior: SnackBarBehavior.floating,
           backgroundColor: primaryColor,
-          contentTextStyle: TextStyle(color: Colors.white),
+          contentTextStyle: const TextStyle(color: Colors.white),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(12),
+          ),
         ),
         progressIndicatorTheme: ProgressIndicatorThemeData(
-          color: primaryColor,
+          color: accentColor,
+          linearTrackColor: const Color(0xFFE5E7EB),
         ),
         visualDensity: VisualDensity.adaptivePlatformDensity,
       ),
