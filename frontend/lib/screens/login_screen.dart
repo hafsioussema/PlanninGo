@@ -107,7 +107,10 @@ class _LoginScreenState extends State<LoginScreen> {
           child: Center(
             child: SingleChildScrollView(
               padding: EdgeInsets.all(24.0),
-              child: Card(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Card(
                 color: Colors.white,
                 elevation: 8,
                 shape: RoundedRectangleBorder(
@@ -239,6 +242,8 @@ class _LoginScreenState extends State<LoginScreen> {
                         ),
                       ],
                     ),
+                  ),
+                ),
                   ),
                 ),
               ),
