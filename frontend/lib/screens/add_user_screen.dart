@@ -19,7 +19,7 @@ class _AddUserScreenState extends State<AddUserScreen> {
     if (_formKey.currentState!.validate()) {
       if (_selectedLocation == null) {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Veuillez choisir une localisation sur la carte'), backgroundColor: Colors.deepPurple),
+          SnackBar(content: Text('Veuillez choisir une localisation sur la carte'), backgroundColor: Color(0xFF123B5C)),
         );
         return;
       }
