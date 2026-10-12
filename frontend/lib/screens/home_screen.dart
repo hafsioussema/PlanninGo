@@ -73,9 +73,8 @@ class _HomeScreenState extends State<HomeScreen> {
     // Autres onglets
     switch (index) {
       case 0:
-        final isMobileLayout = MediaQuery.of(context).size.width < 1100;
         return HomeMainContent(
-          onOpenMenu: isMobileLayout
+          onOpenMenu: MediaQuery.of(context).size.width < 1100
               ? () => _scaffoldKey.currentState?.openDrawer()
               : null,
         );
