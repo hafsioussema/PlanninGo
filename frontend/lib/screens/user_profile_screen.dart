@@ -157,7 +157,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             padding: EdgeInsets.all(16),
             child: ElevatedButton.icon(
               icon: Icon(Icons.verified_user),
-              label: Text('Voir le score de confiance'),
+              label: Text('View trust score'),
               style: ElevatedButton.styleFrom(
                 backgroundColor: Color(0xFF0F9D8A),
                 foregroundColor: Colors.white,
@@ -308,8 +308,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: EdgeInsets.all(16),
       child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Column(
@@ -397,15 +397,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: EdgeInsets.all(16),
       child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Préférences',
+                'Shared interests',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 12),
@@ -414,7 +414,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 runSpacing: 8,
                 children: preferences.map<Widget>((pref) {
                   return Chip(
-                    label: Text(pref['name']?.toString() ?? 'Préférence'),
+                    label: Text(pref is Map ? (pref['name']?.toString() ?? 'Interest') : pref.toString()),
                     backgroundColor: Color(0xFF0F9D8A).withOpacity(0.1),
                     labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                   );
@@ -433,15 +433,15 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: EdgeInsets.all(16),
       child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Disponibilités',
+                'Availability',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 12),
@@ -453,7 +453,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                       Icon(Icons.schedule, color: Color(0xFF0F9D8A), size: 16),
                       SizedBox(width: 8),
                       Text(
-                        '${avail['dayOfWeek']?.toString() ?? 'Jour'} ${avail['startTime']?.toString() ?? '00:00'} - ${avail['endTime']?.toString() ?? '00:00'}',
+                        '${avail['dayOfWeek']?.toString() ?? 'Day'} ${avail['startTime']?.toString() ?? '00:00'} - ${avail['endTime']?.toString() ?? '00:00'}',
                         style: TextStyle(fontSize: 14),
                       ),
                     ],
@@ -473,30 +473,30 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Padding(
       padding: EdgeInsets.all(16),
       child: Card(
-        elevation: 4,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 1,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         child: Padding(
           padding: EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Activités récentes',
+                'Recent activity',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 12),
               if (activities.isEmpty)
                 Text(
-                  'Aucune activité récente',
+                  'No recent activity yet',
                   style: TextStyle(color: Colors.grey[600], fontStyle: FontStyle.italic),
                 )
               else
                 ...activities.map<Widget>((activity) {
                   return ListTile(
                     leading: Icon(Icons.event, color: Color(0xFF0F9D8A)),
-                    title: Text(activity['title']?.toString() ?? 'Activité'),
+                    title: Text(activity['title']?.toString() ?? 'Activity'),
                     subtitle: Text(
-                      '${activity['category']?.toString() ?? 'Catégorie'} • ${DateFormat('dd/MM/yyyy').format(DateTime.parse(activity['date']?.toString() ?? DateTime.now().toIso8601String()))}',
+                      '${activity['category']?.toString() ?? 'Category'} • ${DateFormat('dd/MM/yyyy').format(DateTime.parse(activity['date']?.toString() ?? DateTime.now().toIso8601String()))}',
                     ),
                     dense: true,
                   );
