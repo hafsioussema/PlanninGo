@@ -71,7 +71,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Participation Request'),
-        backgroundColor: Color(0xFF6C63FF),
+        backgroundColor: Color(0xFF0F9D8A),
         foregroundColor: Colors.white,
         elevation: 0,
       ),
@@ -94,7 +94,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E2B5F),
+                        color: Color(0xFF123B5C),
                       ),
                     ),
                     SizedBox(height: 12),
@@ -103,7 +103,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                       style: TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF6C63FF),
+                        color: Color(0xFF0F9D8A),
                       ),
                     ),
                     SizedBox(height: 8),
@@ -116,13 +116,13 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                       Container(
                         padding: EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                         decoration: BoxDecoration(
-                          color: Color(0xFF6C63FF).withOpacity(0.1),
+                          color: Color(0xFF0F9D8A).withOpacity(0.1),
                           borderRadius: BorderRadius.circular(16),
                         ),
                         child: Text(
                           activity['category'],
                           style: TextStyle(
-                            color: Color(0xFF6C63FF),
+                            color: Color(0xFF0F9D8A),
                             fontWeight: FontWeight.w600,
                           ),
                         ),
@@ -149,7 +149,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                         style: TextStyle(
                           fontSize: 18,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 12),
@@ -165,7 +165,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                                   style: TextStyle(
                                     fontSize: 18,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF6C63FF),
+                                    color: Color(0xFF0F9D8A),
                                   ),
                                 )
                               : null,
@@ -208,7 +208,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                       style: TextStyle(
                         fontSize: 18,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF2E2B5F),
+                        color: Color(0xFF123B5C),
                       ),
                     ),
                     SizedBox(height: 12),
@@ -222,7 +222,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                         ),
                         focusedBorder: OutlineInputBorder(
                           borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(color: Color(0xFF6C63FF), width: 2),
+                          borderSide: BorderSide(color: Color(0xFF0F9D8A), width: 2),
                         ),
                       ),
                     ),
@@ -265,7 +265,7 @@ class _JoinRequestScreenState extends State<JoinRequestScreen> {
                       )
                     : Text('Send Request'),
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Color(0xFF6C63FF),
+                  backgroundColor: Color(0xFF0F9D8A),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
