@@ -149,6 +149,10 @@ class _LoginScreenState extends State<LoginScreen> {
                             // Email Field
                             TextFormField(
                               controller: _emailController,
+                              keyboardType: TextInputType.emailAddress,
+                              textInputAction: TextInputAction.next,
+                              autofillHints: const [AutofillHints.username, AutofillHints.email],
+                              autocorrect: false,
                               style: TextStyle(color: Color(0xFF123B5C)),
                               decoration: InputDecoration(
                                 labelText: 'Email',
@@ -159,12 +163,25 @@ class _LoginScreenState extends State<LoginScreen> {
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                               ),
-                              validator: (v) => v == null || v.isEmpty ? 'Email is required' : null,
+                              validator: (v) {
+                                final value = v?.trim() ?? '';
+                                if (value.isEmpty) return 'Email is required';
+                                final at = value.indexOf('@');
+                                if (at <= 0 ||
+                                    at != value.lastIndexOf('@') ||
+                                    at >= value.length - 1 ||
+                                    !value.substring(at + 1).contains('.')) {
+                                  return 'Enter a valid email address';
+                                }
+                                return null;
+                              },
                             ),
                             SizedBox(height: 16),
                             // Password Field
                             TextFormField(
                               controller: _passwordController,
+                              autofillHints: const [AutofillHints.password],
+                              textInputAction: TextInputAction.done,
                               obscureText: _obscurePassword,
                               style: TextStyle(color: Color(0xFF123B5C)),
                               decoration: InputDecoration(
