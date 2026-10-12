@@ -19,8 +19,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   int _selectedIndex = 0;
   final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-  Offset _menuButtonPosition = Offset(20, 20); // Position initiale du bouton menu
-  
+    
   Map<String, dynamic>? _currentUser;
 
   @override
@@ -221,135 +220,160 @@ class _HomeScreenState extends State<HomeScreen> {
         ),
       ),
       body: SafeArea(
-        child: Stack(
-          children: [
-            _getPage(_selectedIndex),
-            // Menu button draggable avec position personnalisable
-            Positioned(
-              top: _menuButtonPosition.dy,
-              left: _menuButtonPosition.dx,
-              child: Draggable(
-                feedback: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFF0F9D8A).withOpacity(0.7),
-                        Color(0xFF65DCC8).withOpacity(0.6),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0xFF0F9D8A).withOpacity(0.4),
-                        blurRadius: 16,
-                        offset: Offset(0, 6),
-                      ),
-                    ],
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Icon(
-                      Icons.menu_rounded,
-                      color: Colors.white,
-                      size: 22,
-                    ),
-                  ),
-                ),
-                childWhenDragging: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFF0F9D8A).withOpacity(0.3),
-                        Color(0xFF65DCC8).withOpacity(0.2),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(14),
-                    child: Icon(
-                      Icons.menu_rounded,
-                      color: Colors.white.withOpacity(0.5),
-                      size: 22,
-                    ),
-                  ),
-                ),
-                onDragEnd: (details) {
-                  setState(() {
-                    // Contraindre la position dans les limites de l'écran
-                    final screenSize = MediaQuery.of(context).size;
-                    final buttonSize = 50.0; // Taille approximative du bouton
-                    
-                    double newX = details.offset.dx;
-                    double newY = details.offset.dy;
-                    
-                    // Limites horizontales
-                    if (newX < 0) newX = 0;
-                    if (newX > screenSize.width - buttonSize) newX = screenSize.width - buttonSize;
-                    
-                    // Limites verticales (en tenant compte de la SafeArea)
-                    if (newY < 0) newY = 0;
-                    if (newY > screenSize.height - buttonSize - 100) newY = screenSize.height - buttonSize - 100;
-                    
-                    _menuButtonPosition = Offset(newX, newY);
-                  });
-                },
-                child: Container(
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      colors: [
-                        Color(0xFF0F9D8A).withOpacity(0.9),
-                        Color(0xFF65DCC8).withOpacity(0.8),
-                      ],
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                    ),
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: [
-                      BoxShadow(
-                        color: Color(0xFF0F9D8A).withOpacity(0.3),
-                        blurRadius: 12,
-                        offset: Offset(0, 4),
-                      ),
-                    ],
-                  ),
-                  child: Material(
-                    color: Colors.transparent,
-                    child: InkWell(
-                      borderRadius: BorderRadius.circular(16),
-                      onTap: () {
-                        _scaffoldKey.currentState?.openDrawer();
-                      },
-                      onLongPress: () {
-                        // Feedback haptique pour indiquer que le bouton peut être déplacé
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(
-                            content: Text('Long press and drag to move the menu button'),
-                            duration: Duration(seconds: 2),
-                            backgroundColor: Color(0xFF0F9D8A),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final isWideLayout = constraints.maxWidth >= 1100;
+
+            if (isWideLayout) {
+              return Row(
+                children: [
+                  Container(
+                    width: 260,
+                    color: Colors.white,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(22, 24, 16, 20),
+                          child: Row(
+                            children: [
+                              Container(
+                                width: 44,
+                                height: 44,
+                                decoration: BoxDecoration(
+                                  gradient: const LinearGradient(
+                                    colors: [Color(0xFF123B5C), Color(0xFF0F9D8A)],
+                                    begin: Alignment.topLeft,
+                                    end: Alignment.bottomRight,
+                                  ),
+                                  borderRadius: BorderRadius.circular(14),
+                                ),
+                                child: const Icon(Icons.bolt_rounded, color: Colors.white, size: 27),
+                              ),
+                              const SizedBox(width: 12),
+                              const Expanded(
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Text(
+                                      'Catalyst',
+                                      style: TextStyle(
+                                        color: Color(0xFF123B5C),
+                                        fontSize: 22,
+                                        fontWeight: FontWeight.w800,
+                                        letterSpacing: -0.4,
+                                      ),
+                                    ),
+                                    SizedBox(height: 2),
+                                    Text(
+                                      'Discover • Connect • Plan',
+                                      style: TextStyle(color: Color(0xFF64748B), fontSize: 10),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        );
-                      },
-                      child: Padding(
-                        padding: EdgeInsets.all(14),
-                        child: Icon(
-                          Icons.menu_rounded,
-                          color: Colors.white,
-                          size: 22,
                         ),
-                      ),
+                        const Divider(height: 1),
+                        Expanded(
+                          child: NavigationRail(
+                            extended: true,
+                            minExtendedWidth: 248,
+                            backgroundColor: Colors.white,
+                            selectedIndex: _selectedIndex.clamp(0, 6),
+                            onDestinationSelected: _onItemTapped,
+                            destinations: const [
+                              NavigationRailDestination(
+                                icon: Icon(Icons.home_outlined),
+                                selectedIcon: Icon(Icons.home_rounded),
+                                label: Text('Home'),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.explore_outlined),
+                                selectedIcon: Icon(Icons.explore_rounded),
+                                label: Text('Discover'),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.event_outlined),
+                                selectedIcon: Icon(Icons.event_rounded),
+                                label: Text('My Events'),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.chat_bubble_outline_rounded),
+                                selectedIcon: Icon(Icons.chat_bubble_rounded),
+                                label: Text('Messages'),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.assignment_outlined),
+                                selectedIcon: Icon(Icons.assignment_rounded),
+                                label: Text('Requests'),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.person_outline_rounded),
+                                selectedIcon: Icon(Icons.person_rounded),
+                                label: Text('Profile'),
+                              ),
+                              NavigationRailDestination(
+                                icon: Icon(Icons.people_outline_rounded),
+                                selectedIcon: Icon(Icons.people_rounded),
+                                label: Text('Friends'),
+                              ),
+                            ],
+                          ),
+                        ),
+                        const Divider(height: 1),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
+                          child: OutlinedButton.icon(
+                            onPressed: () {
+                              Navigator.of(context).push(
+                                MaterialPageRoute(builder: (_) => ShareDemoScreen()),
+                              );
+                            },
+                            icon: const Icon(Icons.ios_share_rounded, size: 18),
+                            label: const Text('Share an event'),
+                          ),
+                        ),
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
+                          child: TextButton.icon(
+                            onPressed: () async {
+                              await AuthService.logout();
+                              if (!mounted) return;
+                              Navigator.of(context).pushNamedAndRemoveUntil('/', (route) => false);
+                            },
+                            icon: const Icon(Icons.logout_rounded, color: Color(0xFFDC2626)),
+                            label: const Text('Sign out', style: TextStyle(color: Color(0xFFDC2626))),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  const VerticalDivider(width: 1, thickness: 1),
+                  Expanded(child: _getPage(_selectedIndex)),
+                ],
+              );
+            }
+
+            return Stack(
+              children: [
+                _getPage(_selectedIndex),
+                Positioned(
+                  right: 20,
+                  bottom: 20,
+                  child: FloatingActionButton.small(
+                    heroTag: 'catalyst-mobile-menu',
+                    tooltip: 'Open menu',
+                    onPressed: () => _scaffoldKey.currentState?.openDrawer(),
+                    child: const Icon(Icons.menu_rounded),
+                  ),
                 ),
-              ),
-            ),
-          ],
+              ],
+            );
+          },
         ),
-      ),
+      )
     );
   }
 } 
