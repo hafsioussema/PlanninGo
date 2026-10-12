@@ -104,7 +104,7 @@ class _DayProgramScreenState extends State<DayProgramScreen> with SingleTickerPr
     return Scaffold(
       appBar: AppBar(
         title: const Text('Programme détaillé'),
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: Color(0xFF123B5C),
         bottom: dates.length > 1
             ? TabBar(
                 controller: _tabController,
@@ -112,9 +112,9 @@ class _DayProgramScreenState extends State<DayProgramScreen> with SingleTickerPr
                 indicator: BoxDecoration(
                   color: Colors.white,
                   borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: Colors.deepPurple, width: 2),
+                  border: Border.all(color: Color(0xFF123B5C), width: 2),
                 ),
-                labelColor: Colors.deepPurple,
+                labelColor: Color(0xFF123B5C),
                 unselectedLabelColor: Colors.white,
                 labelStyle: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
                 unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.normal, fontSize: 14),
@@ -154,7 +154,7 @@ class _DayProgramScreenState extends State<DayProgramScreen> with SingleTickerPr
                     border: Border.all(color: checkedBlock ? Colors.green : Colors.transparent, width: 2),
                   ),
                   child: ListTile(
-                    leading: Icon(_iconForBlock(block['title'] ?? ''), color: Colors.deepPurple),
+                    leading: Icon(_iconForBlock(block['title'] ?? ''), color: Color(0xFF123B5C)),
                     title: Text(block['title'] ?? '', style: TextStyle(fontWeight: FontWeight.bold)),
                     subtitle: Text('${block['start'] ?? block['hour'] ?? ''} - ${block['end'] ?? ''}'),
                     trailing: Checkbox(
@@ -186,7 +186,7 @@ class _DayProgramScreenState extends State<DayProgramScreen> with SingleTickerPr
         },
         icon: Icon(Icons.chat),
         label: Text('Discuter/Modifier mon programme'),
-        backgroundColor: Colors.deepPurple,
+        backgroundColor: Color(0xFF123B5C),
       ),
     );
   }
