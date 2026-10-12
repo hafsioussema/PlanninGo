@@ -180,7 +180,7 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildNavigationList({required bool inDrawer}) {
+  Widget _buildNavigationList() {
     return ListView(
       padding: const EdgeInsets.fromLTRB(14, 4, 14, 16),
       children: [
@@ -322,7 +322,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   ),
                 ),
               ),
-              Expanded(child: _buildNavigationList(inDrawer: true)),
+              Expanded(child: _buildNavigationList()),
               Container(
                 padding: const EdgeInsets.fromLTRB(16, 12, 16, 14),
                 decoration: const BoxDecoration(
@@ -422,7 +422,7 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                         const Divider(height: 1),
                         Expanded(
-                          child: _buildNavigationList(inDrawer: false),
+                          child: _buildNavigationList(),
                         ),
                         const Divider(height: 1),
                         Padding(
