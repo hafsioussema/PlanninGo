@@ -289,10 +289,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
         ),
         child: SafeArea(
           child: SingleChildScrollView(
-            child: ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - kToolbarHeight,
-              ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  maxWidth: 1200,
+                  minHeight: MediaQuery.of(context).size.height - MediaQuery.of(context).padding.top - kToolbarHeight,
+                ),
               child: Column(
                 children: [
                   SizedBox(height: 24),
@@ -653,6 +655,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 ], // <-- Ce crochet ferme la liste children de la grande Column
               ), // <-- Cette parenthèse ferme la grande Column
             ),
+              ),
           ),
         ),
       ),
