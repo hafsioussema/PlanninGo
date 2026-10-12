@@ -34,6 +34,9 @@ class _HomeMainContentState extends State<HomeMainContent> {
   List<dynamic> _planning = [];
   bool _loadingPlanning = false;
   List<String> _favorites = [];
+  List<String> _preferredCategories = [];
+  String _homeUserName = '';
+  bool _personalizationLoaded = false;
 
   Future<void> _reportUserFromEvent({required String targetUserId, required String activityId}) async {
     final TextEditingController reasonCtrl = TextEditingController();
@@ -136,6 +139,44 @@ class _HomeMainContentState extends State<HomeMainContent> {
     _loadUserId();
     _loadPendingRequests();
     _loadFavorites();
+    _loadPersonalization();
+  }
+
+  Future<void> _loadPersonalization() async {
+    try {
+      final results = await Future.wait([
+        UserService.getProfile(),
+        UserService.getAllPreferences(),
+      ]);
+      final profile = results[0] as Map<String, dynamic>;
+      final allPreferences = results[1] as List<dynamic>;
+      final names = <String>[];
+      final selected = profile['preferences'];
+      if (selected is List) {
+        for (final value in selected) {
+          if (value is Map && value['name'] != null) {
+            names.add(value['name'].toString());
+          } else {
+            final id = value.toString();
+            for (final preference in allPreferences) {
+              if (preference is Map && preference['_id']?.toString() == id) {
+                final name = preference['name']?.toString();
+                if (name != null && name.isNotEmpty) names.add(name);
+              }
+            }
+          }
+        }
+      }
+      if (!mounted) return;
+      setState(() {
+        _homeUserName = profile['name']?.toString() ?? '';
+        _preferredCategories = names.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet().toList();
+        _personalizationLoaded = true;
+      });
+    } catch (_) {
+      if (!mounted) return;
+      setState(() => _personalizationLoaded = true);
+    }
   }
 
   Future<void> _loadUserId() async {
@@ -405,8 +446,23 @@ class _HomeMainContentState extends State<HomeMainContent> {
       return true;
     }).toList();
 
-    // Show the soonest activities first so users can plan ahead.
+    // Personalize discovery by placing interest-matched categories first,
+    // while keeping every other upcoming activity available below them.
     filtered.sort((a, b) {
+      int interestRank(dynamic activity) {
+        final category = activity['category']?.toString().trim().toLowerCase() ?? '';
+        if (category.isEmpty || _preferredCategories.isEmpty) return 1;
+        return _preferredCategories.any((interest) =>
+            interest == category ||
+            interest.contains(category) ||
+            category.contains(interest))
+            ? 0
+            : 1;
+      }
+
+      final rankDifference = interestRank(a).compareTo(interestRank(b));
+      if (rankDifference != 0) return rankDifference;
+
       final dateA = DateTime.tryParse(a['date']?.toString() ?? '') ?? DateTime(2100);
       final dateB = DateTime.tryParse(b['date']?.toString() ?? '') ?? DateTime(2100);
       return dateA.compareTo(dateB);
@@ -482,19 +538,23 @@ class _HomeMainContentState extends State<HomeMainContent> {
               padding: const EdgeInsets.symmetric(horizontal: 0, vertical: 0),
           children: [
             _buildHeader(context),
+            _buildDiscoveryHero(),
             _buildSearchBar(context),
             _buildCategorySelector(),
-            const SizedBox(height: 16),
+            const SizedBox(height: 22),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('Discover your next experience', style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: Text(
+                _preferredCategories.isNotEmpty ? 'Picked for your interests' : 'Experiences worth discovering',
+                style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.w800),
+              ),
             ),
             const SizedBox(height: 12),
             _buildEventsCarousel(),
             const SizedBox(height: 32),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('Recently added', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white70, fontWeight: FontWeight.bold)),
+              child: Text('Coming up in the community', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white, fontWeight: FontWeight.w700)),
             ),
             const SizedBox(height: 12),
             _buildEventsList(),
@@ -509,7 +569,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
               child: ElevatedButton.icon(
                 onPressed: _loadingPlanning ? null : _showDateSelectorAndGenerateProgram,
                 icon: Icon(Icons.auto_awesome),
-                label: Text(_loadingPlanning ? 'Chargement...' : 'Build my weekend plan'),
+                label: Text(_loadingPlanning ? 'Planning your weekend...' : 'Build my weekend plan'),
               ),
             ),
               ],
@@ -525,137 +585,90 @@ class _HomeMainContentState extends State<HomeMainContent> {
       future: UserService.getProfile(),
       builder: (context, snapshot) {
         final now = DateTime.now();
-        String greeting;
-        if (now.hour < 12) {
-          greeting = 'Good morning';
-        } else if (now.hour < 18) {
-          greeting = 'Good afternoon';
-        } else {
-          greeting = 'Good evening';
-        }
-        final weather = [
-          {'icon': Icons.wb_sunny, 'label': 'Sunny', 'temp': '28°C'},
-          {'icon': Icons.cloud, 'label': 'Cloudy', 'temp': '22°C'},
-          {'icon': Icons.grain, 'label': 'Windy', 'temp': '25°C'},
-          {'icon': Icons.beach_access, 'label': 'Rainy', 'temp': '19°C'},
-        ];
-        final w = weather[now.day % weather.length];
-        if (!snapshot.hasData) {
-          return Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
-            child: Row(
-              children: [
-                CircleAvatar(radius: 28, backgroundColor: Colors.white24),
-                const SizedBox(width: 16),
-                Expanded(child: Container(height: 32, color: Colors.white24)),
-                Stack(
-                  children: [
-                    Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white.withOpacity(0.15),
-                        borderRadius: BorderRadius.circular(16),
-                        boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
-                      ),
-                      child: IconButton(
-                        icon: Icon(Icons.notifications, color: Colors.white),
-                        onPressed: _showPendingRequestsDialog,
-                      ),
-                    ),
-                    if (_pendingRequestsCount > 0)
-                      Positioned(
-                        right: 6,
-                        top: 6,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(
-                            color: Colors.red,
-                            shape: BoxShape.circle,
-                          ),
-                          child: Text('$_pendingRequestsCount', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
-                        ),
-                      ),
-                  ],
-                ),
-              ],
-            ),
-          );
-        }
-        final user = snapshot.data!;
-        final name = user['name'] ?? '';
-        final city = user['location'] != null && user['location']['coordinates'] != null ? 'Tunis' : '';
-        String? photoPath = user['photo'];
-        String? photoUrl;
-        if (photoPath != null && photoPath.isNotEmpty) {
-          if (photoPath.startsWith('http')) {
-            photoUrl = photoPath;
-          } else if (photoPath.startsWith('/uploads/')) {
-            photoUrl = AppConfig.apiBaseUrl + photoPath;
+        final greeting = now.hour < 12
+            ? 'Good morning'
+            : now.hour < 18
+                ? 'Good afternoon'
+                : 'Good evening';
+        final profile = snapshot.data ?? <String, dynamic>{};
+        final name = profile['name']?.toString().trim().isNotEmpty == true
+            ? profile['name'].toString().trim()
+            : _homeUserName;
+        final photo = profile['photo']?.toString();
+        String photoUrl = '';
+        if (photo != null && photo.isNotEmpty) {
+          if (photo.startsWith('http://') || photo.startsWith('https://')) {
+            photoUrl = photo;
+          } else if (photo.startsWith('/')) {
+            photoUrl = AppConfig.apiBaseUrl + photo;
           } else {
-            photoUrl = AppConfig.uploadsUrl + photoPath;
+            photoUrl = AppConfig.uploadsUrl + photo;
           }
         }
-        print('PHOTO DEBUG: ' + (photoPath ?? 'null'));
+
         return Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20.0, vertical: 16),
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
           child: Row(
             children: [
               CircleAvatar(
-                radius: 28,
-                backgroundImage: photoUrl != null ? NetworkImage(photoUrl) : null,
-                backgroundColor: photoUrl == null ? Colors.white.withOpacity(0.2) : null,
-                child: photoUrl == null ? Icon(Icons.person, color: Colors.white, size: 28) : null,
+                radius: 27,
+                backgroundColor: Colors.white.withOpacity(0.18),
+                backgroundImage: photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+                child: photoUrl.isEmpty
+                    ? const Icon(Icons.person_outline_rounded, color: Colors.white, size: 27)
+                    : null,
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(greeting, style: TextStyle(color: Colors.white70, fontSize: 16)),
-                    Row(
-                      children: [
-                        Text(name, style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
-                        const SizedBox(width: 6),
-                        Text('👋', style: TextStyle(fontSize: 20)),
-                      ],
+                    Text(greeting, style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 14)),
+                    const SizedBox(height: 3),
+                    Text(
+                      name.isEmpty ? 'Welcome to Catalyst' : name,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
                     ),
-                    Row(
-                      children: [
-                        Icon(Icons.location_on, color: Colors.white70, size: 18),
-                        const SizedBox(width: 4),
-                        Text(city, style: TextStyle(color: Colors.white70)),
-                        const SizedBox(width: 12),
-                        Icon(w['icon'] as IconData, color: Colors.yellowAccent, size: 18),
-                        const SizedBox(width: 2),
-                        Text(w['temp'] as String, style: TextStyle(color: Colors.white70)),
-                      ],
+                    const SizedBox(height: 4),
+                    Text(
+                      _preferredCategories.isEmpty
+                          ? 'Find your next shared experience'
+                          : 'Discover more of what you love',
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 12),
                     ),
                   ],
                 ),
               ),
+              const SizedBox(width: 8),
               Stack(
+                clipBehavior: Clip.none,
                 children: [
                   Container(
                     decoration: BoxDecoration(
                       color: Colors.white.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(16),
-                      boxShadow: [BoxShadow(color: Colors.black12, blurRadius: 8)],
+                      borderRadius: BorderRadius.circular(15),
                     ),
                     child: IconButton(
-                      icon: Icon(Icons.notifications, color: Colors.white),
+                      tooltip: 'Pending requests',
+                      icon: const Icon(Icons.notifications_none_rounded, color: Colors.white),
                       onPressed: _showPendingRequestsDialog,
                     ),
                   ),
                   if (_pendingRequestsCount > 0)
                     Positioned(
-                      right: 6,
-                      top: 6,
+                      right: 4,
+                      top: 4,
                       child: Container(
-                        padding: const EdgeInsets.all(4),
-                        decoration: BoxDecoration(
-                          color: Colors.red,
-                          shape: BoxShape.circle,
+                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                        decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle),
+                        child: Text(
+                          _pendingRequestsCount.toString(),
+                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
                         ),
-                        child: Text('$_pendingRequestsCount', style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold)),
                       ),
                     ),
                 ],
@@ -664,6 +677,88 @@ class _HomeMainContentState extends State<HomeMainContent> {
           ),
         );
       },
+    );
+  }
+
+  Widget _buildDiscoveryHero() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 2, 20, 18),
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.all(22),
+        decoration: BoxDecoration(
+          gradient: const LinearGradient(
+            colors: [Color(0xFFF9FFFE), Color(0xFFE5F7F4)],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+          ),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: Colors.white.withOpacity(0.65)),
+          boxShadow: const [
+            BoxShadow(color: Color(0x18000000), blurRadius: 18, offset: Offset(0, 7)),
+          ],
+        ),
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            final compact = constraints.maxWidth < 540;
+            final message = Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFF0F9D8A).withOpacity(0.10),
+                    borderRadius: BorderRadius.circular(30),
+                  ),
+                  child: const Text(
+                    'DISCOVER · CONNECT · EXPERIENCE',
+                    style: TextStyle(color: Color(0xFF0F766E), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.0),
+                  ),
+                ),
+                const SizedBox(height: 13),
+                const Text(
+                  'Your interests are the start of something great.',
+                  style: TextStyle(color: Color(0xFF123B5C), fontSize: 24, height: 1.15, fontWeight: FontWeight.w800, letterSpacing: -0.45),
+                ),
+                const SizedBox(height: 9),
+                Text(
+                  _preferredCategories.isEmpty
+                      ? 'Explore activities, meet new people and turn free time into shared memories.'
+                      : 'We’ll bring your favourite kinds of activities closer, with more ways to meet people who enjoy them too.',
+                  style: const TextStyle(color: Color(0xFF526579), fontSize: 14, height: 1.5),
+                ),
+              ],
+            );
+            final planButton = FilledButton.icon(
+              onPressed: _loadingPlanning ? null : _showDateSelectorAndGenerateProgram,
+              icon: const Icon(Icons.auto_awesome_rounded, size: 18),
+              label: const Text('Plan my weekend'),
+              style: FilledButton.styleFrom(
+                backgroundColor: const Color(0xFF0F9D8A),
+                foregroundColor: Colors.white,
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+              ),
+            );
+            if (compact) {
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  message,
+                  const SizedBox(height: 18),
+                  SizedBox(width: double.infinity, child: planButton),
+                ],
+              );
+            }
+            return Row(
+              children: [
+                Expanded(flex: 7, child: message),
+                const SizedBox(width: 22),
+                Expanded(flex: 3, child: Align(alignment: Alignment.centerRight, child: planButton)),
+              ],
+            );
+          },
+        ),
+      ),
     );
   }
 
