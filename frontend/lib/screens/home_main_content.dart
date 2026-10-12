@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
-import '../services/preference_service.dart';
 import '../services/user_service.dart';
 import 'dart:math';
 import 'dart:convert';
@@ -36,7 +35,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
   List<String> _favorites = [];
   List<String> _preferredCategories = [];
   String _homeUserName = '';
-  bool _personalizationLoaded = false;
+  String? _homeUserPhoto;
 
   Future<void> _reportUserFromEvent({required String targetUserId, required String activityId}) async {
     final TextEditingController reasonCtrl = TextEditingController();
@@ -170,12 +169,12 @@ class _HomeMainContentState extends State<HomeMainContent> {
       if (!mounted) return;
       setState(() {
         _homeUserName = profile['name']?.toString() ?? '';
+        _homeUserPhoto = profile['photo']?.toString();
         _preferredCategories = names.map((e) => e.trim().toLowerCase()).where((e) => e.isNotEmpty).toSet().toList();
-        _personalizationLoaded = true;
       });
     } catch (_) {
       if (!mounted) return;
-      setState(() => _personalizationLoaded = true);
+      setState(() {});
     }
   }
 
@@ -581,102 +580,94 @@ class _HomeMainContentState extends State<HomeMainContent> {
   }
 
   Widget _buildHeader(BuildContext context) {
-    return FutureBuilder<Map<String, dynamic>>(
-      future: UserService.getProfile(),
-      builder: (context, snapshot) {
-        final now = DateTime.now();
-        final greeting = now.hour < 12
-            ? 'Good morning'
-            : now.hour < 18
-                ? 'Good afternoon'
-                : 'Good evening';
-        final profile = snapshot.data ?? <String, dynamic>{};
-        final name = profile['name']?.toString().trim().isNotEmpty == true
-            ? profile['name'].toString().trim()
-            : _homeUserName;
-        final photo = profile['photo']?.toString();
-        String photoUrl = '';
-        if (photo != null && photo.isNotEmpty) {
-          if (photo.startsWith('http://') || photo.startsWith('https://')) {
-            photoUrl = photo;
-          } else if (photo.startsWith('/')) {
-            photoUrl = AppConfig.apiBaseUrl + photo;
-          } else {
-            photoUrl = AppConfig.uploadsUrl + photo;
-          }
-        }
+    final now = DateTime.now();
+    final greeting = now.hour < 12
+        ? 'Good morning'
+        : now.hour < 18
+            ? 'Good afternoon'
+            : 'Good evening';
+    final name = _homeUserName.trim();
+    final photo = _homeUserPhoto;
+    String photoUrl = '';
+    if (photo != null && photo.isNotEmpty) {
+      if (photo.startsWith('http://') || photo.startsWith('https://')) {
+        photoUrl = photo;
+      } else if (photo.startsWith('/')) {
+        photoUrl = AppConfig.apiBaseUrl + photo;
+      } else {
+        photoUrl = AppConfig.uploadsUrl + photo;
+      }
+    }
 
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
-          child: Row(
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
+      child: Row(
+        children: [
+          CircleAvatar(
+            radius: 27,
+            backgroundColor: Colors.white.withOpacity(0.18),
+            backgroundImage: photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
+            child: photoUrl.isEmpty
+                ? const Icon(Icons.person_outline_rounded, color: Colors.white, size: 27)
+                : null,
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(greeting, style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 14)),
+                const SizedBox(height: 3),
+                Text(
+                  name.isEmpty ? 'Welcome to Catalyst' : name,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  _preferredCategories.isEmpty
+                      ? 'Find your next shared experience'
+                      : 'Discover more of what you love',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(width: 8),
+          Stack(
+            clipBehavior: Clip.none,
             children: [
-              CircleAvatar(
-                radius: 27,
-                backgroundColor: Colors.white.withOpacity(0.18),
-                backgroundImage: photoUrl.isNotEmpty ? NetworkImage(photoUrl) : null,
-                child: photoUrl.isEmpty
-                    ? const Icon(Icons.person_outline_rounded, color: Colors.white, size: 27)
-                    : null,
-              ),
-              const SizedBox(width: 14),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(greeting, style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 14)),
-                    const SizedBox(height: 3),
-                    Text(
-                      name.isEmpty ? 'Welcome to Catalyst' : name,
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(color: Colors.white, fontWeight: FontWeight.w800, fontSize: 20),
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      _preferredCategories.isEmpty
-                          ? 'Find your next shared experience'
-                          : 'Discover more of what you love',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(color: Colors.white.withOpacity(0.78), fontSize: 12),
-                    ),
-                  ],
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(15),
+                ),
+                child: IconButton(
+                  tooltip: 'Pending requests',
+                  icon: const Icon(Icons.notifications_none_rounded, color: Colors.white),
+                  onPressed: _showPendingRequestsDialog,
                 ),
               ),
-              const SizedBox(width: 8),
-              Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.15),
-                      borderRadius: BorderRadius.circular(15),
-                    ),
-                    child: IconButton(
-                      tooltip: 'Pending requests',
-                      icon: const Icon(Icons.notifications_none_rounded, color: Colors.white),
-                      onPressed: _showPendingRequestsDialog,
+              if (_pendingRequestsCount > 0)
+                Positioned(
+                  right: 4,
+                  top: 4,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                    decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle),
+                    child: Text(
+                      _pendingRequestsCount.toString(),
+                      style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
                     ),
                   ),
-                  if (_pendingRequestsCount > 0)
-                    Positioned(
-                      right: 4,
-                      top: 4,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-                        decoration: const BoxDecoration(color: Color(0xFFEF4444), shape: BoxShape.circle),
-                        child: Text(
-                          _pendingRequestsCount.toString(),
-                          style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.w800),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
+                ),
             ],
           ),
-        );
-      },
+        ],
+      ),
     );
   }
 
