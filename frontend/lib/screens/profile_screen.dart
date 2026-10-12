@@ -83,6 +83,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         if (user != null) selectedPreferences = _normalizePreferenceNames(user!['preferences']);
       });
     } catch (e) {
+      if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading preferences: $e')),
       );
@@ -103,6 +104,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         isLoading = false;
       });
     } catch (e) {
+      if (!mounted) return;
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Error loading profile: $e')),
@@ -117,6 +119,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       setState(() { uploadingPhoto = true; });
       try {
         final url = await UserService.uploadProfilePhoto(pickedFile);
+        if (!mounted) return;
         setState(() {
           photoUrl = url;
           uploadingPhoto = false;
@@ -125,6 +128,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           SnackBar(content: Text('Profile photo updated!')),
         );
       } catch (e) {
+        if (!mounted) return;
         setState(() { uploadingPhoto = false; });
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Error uploading photo: $e')),
@@ -151,6 +155,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             .toList();
       }
       final updated = await UserService.updateProfile(updates);
+      if (!mounted) return;
       setState(() {
         user = updated;
         isEditing = false;
@@ -160,6 +165,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
         const SnackBar(content: Text('Profile updated!')),
       );
     } catch (e) {
+      if (!mounted) return;
       setState(() => isLoading = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(content: Text('Update error: $e')),
