@@ -67,7 +67,7 @@ class _ShareDemoScreenState extends State<ShareDemoScreen> {
         ),
       ),
       child: Scaffold(
-        appBar: const PlanningoAppBar(title: 'Event Sharing'),
+        appBar: const CatalystAppBar(title: 'Event Sharing'),
         backgroundColor: Colors.transparent,
         body: SafeArea(
           child: Column(
