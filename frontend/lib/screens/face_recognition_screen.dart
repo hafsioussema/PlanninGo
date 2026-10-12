@@ -1,7 +1,5 @@
-import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:camera/camera.dart';
-import 'package:permission_handler/permission_handler.dart';
 import '../services/face_recognition_service.dart';
 
 class FaceRecognitionScreen extends StatefulWidget {
@@ -22,6 +20,7 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen> {
   CameraController? _controller;
   bool _isCameraInitialized = false;
   bool _isProcessing = false;
+  String? _cameraError;
   final FaceRecognitionService _faceService = FaceRecognitionService();
 
   @override
@@ -31,49 +30,51 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen> {
   }
 
   Future<void> _initializeCamera() async {
-    final cameras = await availableCameras();
-    if (cameras.isEmpty) return;
-
-    // Utiliser la caméra frontale de préférence
-    final frontCamera = cameras.firstWhere(
-      (camera) => camera.lensDirection == CameraLensDirection.front,
-      orElse: () => cameras.first,
-    );
-
-    _controller = CameraController(
-      frontCamera,
-      ResolutionPreset.medium,
-      enableAudio: false,
-    );
+    if (mounted) {
+      setState(() {
+        _cameraError = null;
+        _isCameraInitialized = false;
+      });
+    }
 
     try {
+      final cameras = await availableCameras();
+      if (cameras.isEmpty) {
+        if (mounted) {
+          setState(() {
+            _cameraError = 'Aucune caméra détectée. Vérifiez que votre appareil possède une caméra.';
+          });
+        }
+        return;
+      }
+
+      // Utiliser la caméra frontale de préférence
+      final frontCamera = cameras.firstWhere(
+        (camera) => camera.lensDirection == CameraLensDirection.front,
+        orElse: () => cameras.first,
+      );
+
+      await _controller?.dispose();
+      _controller = CameraController(
+        frontCamera,
+        ResolutionPreset.medium,
+        enableAudio: false,
+      );
+
       await _controller!.initialize();
       if (mounted) {
-        setState(() => _isCameraInitialized = true);
+        setState(() {
+          _isCameraInitialized = true;
+          _cameraError = null;
+        });
       }
     } catch (e) {
-      print('Error initializing camera: $e');
-    }
-  }
-
-  Future<void> _requestCameraPermission() async {
-    final status = await Permission.camera.request();
-    if (status.isDenied) {
-      // Montrer un dialogue expliquant pourquoi la caméra est nécessaire
+      debugPrint('Error initializing camera: $e');
       if (mounted) {
-        showDialog(
-          context: context,
-          builder: (context) => AlertDialog(
-            title: const Text('Permission requise'),
-            content: const Text('La caméra est nécessaire pour la reconnaissance faciale'),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(context),
-                child: const Text('OK'),
-              ),
-            ],
-          ),
-        );
+        setState(() {
+          _isCameraInitialized = false;
+          _cameraError = 'Impossible d’ouvrir la caméra. Autorisez l’accès à la caméra dans Chrome, puis réessayez.';
+        });
       }
     }
   }
@@ -140,8 +141,44 @@ class _FaceRecognitionScreenState extends State<FaceRecognitionScreen> {
   @override
   Widget build(BuildContext context) {
     if (!_isCameraInitialized) {
-      return const Scaffold(
-        body: Center(child: CircularProgressIndicator()),
+      return Scaffold(
+        appBar: AppBar(
+          title: Text(widget.isRegistration ? 'Enregistrer un visage' : 'Vérifier un visage'),
+        ),
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.photo_camera_outlined, size: 56, color: Color(0xFF0F9D8A)),
+                  const SizedBox(height: 16),
+                  Text(
+                    _cameraError ?? 'Connexion à la caméra…',
+                    textAlign: TextAlign.center,
+                    style: const TextStyle(color: Color(0xFF475569), height: 1.5),
+                  ),
+                  if (_cameraError != null) ...[
+                    const SizedBox(height: 20),
+                    ElevatedButton.icon(
+                      onPressed: _initializeCamera,
+                      icon: const Icon(Icons.refresh),
+                      label: const Text('Réessayer'),
+                    ),
+                    const SizedBox(height: 8),
+                    const Text(
+                      'Sur le Web, utilisez une connexion sécurisée (HTTPS ou localhost) et autorisez la caméra dans les paramètres du navigateur.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(color: Color(0xFF64748B), fontSize: 12, height: 1.4),
+                    ),
+                  ],
+                ],
+              ),
+            ),
+          ),
+        ),
       );
     }
 
