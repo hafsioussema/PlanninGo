@@ -117,8 +117,6 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     ),
                       ],
                     ),
-                  ),
-                ),
                 const SizedBox(height: 36),
                 // Responsive glassmorphism grid
                 Center(
@@ -206,6 +204,8 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                       },
                     ),
                   ],
+                ),
+                  ),
                 ),
                 const SizedBox(height: 36),
               ],
