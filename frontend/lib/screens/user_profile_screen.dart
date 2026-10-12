@@ -62,7 +62,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Scaffold(
       appBar: AppBar(
         title: Text('Profil de ${widget.userName}'),
-        backgroundColor: Color(0xFF6C63FF),
+        backgroundColor: Color(0xFF0F9D8A),
         foregroundColor: Colors.white,
         elevation: 0,
         actions: [
@@ -85,7 +85,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
         ],
       ),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator(color: Color(0xFF6C63FF)))
+          ? Center(child: CircularProgressIndicator(color: Color(0xFF0F9D8A)))
           : _error != null
               ? _buildErrorWidget()
               : _buildProfileContent(),
@@ -110,7 +110,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             onPressed: _loadUserData,
             child: Text('Réessayer'),
             style: ElevatedButton.styleFrom(
-              backgroundColor: Color(0xFF6C63FF),
+              backgroundColor: Color(0xFF0F9D8A),
               foregroundColor: Colors.white,
             ),
           ),
@@ -152,7 +152,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               icon: Icon(Icons.verified_user),
               label: Text('Voir le score de confiance'),
               style: ElevatedButton.styleFrom(
-                backgroundColor: Color(0xFF6C63FF),
+                backgroundColor: Color(0xFF0F9D8A),
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(12),
@@ -184,7 +184,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
       width: double.infinity,
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+          colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
@@ -203,7 +203,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               child: _userProfile!['photo'] == null
                   ? Text(
                       (_userProfile!['name']?.toString() ?? 'U').substring(0, 1).toUpperCase(),
-                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF6C63FF)),
+                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF0F9D8A)),
                     )
                   : null,
             ),
@@ -259,7 +259,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Text(
                 'Statistiques',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF2E2B5F)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 16),
               Row(
@@ -312,16 +312,16 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     return Container(
       padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Color(0xFF6C63FF).withOpacity(0.1),
+        color: Color(0xFF0F9D8A).withOpacity(0.1),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(
         children: [
-          Icon(icon, color: Color(0xFF6C63FF), size: 24),
+          Icon(icon, color: Color(0xFF0F9D8A), size: 24),
           SizedBox(height: 8),
           Text(
             value,
-            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF6C63FF)),
+            style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F9D8A)),
           ),
           Text(
             title,
@@ -348,7 +348,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Text(
                 'Préférences',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF2E2B5F)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 12),
               Wrap(
@@ -357,8 +357,8 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 children: preferences.map<Widget>((pref) {
                   return Chip(
                     label: Text(pref['name']?.toString() ?? 'Préférence'),
-                    backgroundColor: Color(0xFF6C63FF).withOpacity(0.1),
-                    labelStyle: TextStyle(color: Color(0xFF6C63FF)),
+                    backgroundColor: Color(0xFF0F9D8A).withOpacity(0.1),
+                    labelStyle: TextStyle(color: Color(0xFF0F9D8A)),
                   );
                 }).toList(),
               ),
@@ -384,7 +384,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Text(
                 'Disponibilités',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF2E2B5F)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 12),
               ...availability.map<Widget>((avail) {
@@ -392,7 +392,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   padding: EdgeInsets.symmetric(vertical: 4),
                   child: Row(
                     children: [
-                      Icon(Icons.schedule, color: Color(0xFF6C63FF), size: 16),
+                      Icon(Icons.schedule, color: Color(0xFF0F9D8A), size: 16),
                       SizedBox(width: 8),
                       Text(
                         '${avail['dayOfWeek']?.toString() ?? 'Jour'} ${avail['startTime']?.toString() ?? '00:00'} - ${avail['endTime']?.toString() ?? '00:00'}',
@@ -424,7 +424,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             children: [
               Text(
                 'Activités récentes',
-                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF2E2B5F)),
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 12),
               if (activities.isEmpty)
@@ -435,7 +435,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
               else
                 ...activities.map<Widget>((activity) {
                   return ListTile(
-                    leading: Icon(Icons.event, color: Color(0xFF6C63FF)),
+                    leading: Icon(Icons.event, color: Color(0xFF0F9D8A)),
                     title: Text(activity['title']?.toString() ?? 'Activité'),
                     subtitle: Text(
                       '${activity['category']?.toString() ?? 'Catégorie'} • ${DateFormat('dd/MM/yyyy').format(DateTime.parse(activity['date']?.toString() ?? DateTime.now().toIso8601String()))}',
