@@ -6,7 +6,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
     return Scaffold(
       appBar: AppBar(
         title: Text('Guide d\'Approbation Admin'),
-        backgroundColor: Color(0xFF2E2B5F),
+        backgroundColor: Color(0xFF123B5C),
         foregroundColor: Colors.white,
       ),
       body: Container(
@@ -14,7 +14,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: SingleChildScrollView(
@@ -35,7 +35,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 16),
@@ -61,7 +61,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 16),
@@ -101,7 +101,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 16),
@@ -147,7 +147,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 16),
@@ -193,7 +193,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 16),
@@ -238,7 +238,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
                         style: TextStyle(
                           fontSize: 24,
                           fontWeight: FontWeight.bold,
-                          color: Color(0xFF2E2B5F),
+                          color: Color(0xFF123B5C),
                         ),
                       ),
                       SizedBox(height: 16),
@@ -289,7 +289,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
             width: 32,
             height: 32,
             decoration: BoxDecoration(
-              color: Color(0xFF6C63FF),
+              color: Color(0xFF0F9D8A),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Center(
@@ -309,7 +309,7 @@ class AdminApprovalGuideScreen extends StatelessWidget {
               children: [
                 Row(
                   children: [
-                    Icon(icon, color: Color(0xFF6C63FF), size: 20),
+                    Icon(icon, color: Color(0xFF0F9D8A), size: 20),
                     SizedBox(width: 8),
                     Text(
                       title,
@@ -382,12 +382,12 @@ class AdminApprovalGuideScreen extends StatelessWidget {
           Container(
             padding: EdgeInsets.all(8),
             decoration: BoxDecoration(
-              color: Color(0xFF6C63FF).withOpacity(0.1),
+              color: Color(0xFF0F9D8A).withOpacity(0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Icon(
               icon,
-              color: Color(0xFF6C63FF),
+              color: Color(0xFF0F9D8A),
               size: 24,
             ),
           ),
