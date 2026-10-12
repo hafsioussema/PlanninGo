@@ -410,6 +410,26 @@ class _HomeMainContentState extends State<HomeMainContent> {
     );
   }
 
+  String _categoryKey(String value) {
+    final text = value.trim().toLowerCase();
+    if (text.contains('sport') || text.contains('fitness') || text.contains('outdoor') || text.contains('plein air')) return 'sports';
+    if (text.contains('music') || text.contains('musique') || text.contains('concert')) return 'music';
+    if (text.contains('art') || text.contains('culture') || text.contains('cultural') || text.contains('culturel')) return 'culture';
+    if (text.contains('business') || text.contains('network') || text.contains('profession')) return 'business';
+    if (text.contains('education') || text.contains('learning') || text.contains('apprentissage') || text.contains('workshop')) return 'education';
+    if (text.contains('food') || text.contains('cuisine') || text.contains('gastronomie')) return 'food';
+    if (text.contains('entertainment') || text.contains('divertissement') || text.contains('game') || text.contains('jeux')) return 'entertainment';
+    if (text.contains('travel') || text.contains('voyage')) return 'travel';
+    return text.replaceAll(RegExp(r'[^a-z0-9]'), '');
+  }
+
+  bool _matchesPreferredInterest(dynamic activity) {
+    if (_preferredCategories.isEmpty) return false;
+    final category = _categoryKey(activity['category']?.toString() ?? '');
+    if (category.isEmpty) return false;
+    return _preferredCategories.any((interest) => _categoryKey(interest) == category);
+  }
+
   List<dynamic> get _filteredActivities {
     if (_userId == null) return [];
     final now = DateTime.now();
@@ -453,21 +473,11 @@ class _HomeMainContentState extends State<HomeMainContent> {
       return true;
     }).toList();
 
-    // Personalize discovery by placing interest-matched categories first,
-    // while keeping every other upcoming activity available below them.
+    // Put activities matching saved interests first, then order each group by date.
+    // Non-matching activities remain discoverable below the recommendations.
     filtered.sort((a, b) {
-      int interestRank(dynamic activity) {
-        final category = activity['category']?.toString().trim().toLowerCase() ?? '';
-        if (category.isEmpty || _preferredCategories.isEmpty) return 1;
-        return _preferredCategories.any((interest) =>
-            interest == category ||
-            interest.contains(category) ||
-            category.contains(interest))
-            ? 0
-            : 1;
-      }
-
-      final rankDifference = interestRank(a).compareTo(interestRank(b));
+      final rankDifference =
+          (_matchesPreferredInterest(a) ? 0 : 1).compareTo(_matchesPreferredInterest(b) ? 0 : 1);
       if (rankDifference != 0) return rankDifference;
 
       final dateA = DateTime.tryParse(a['date']?.toString() ?? '') ?? DateTime(2100);
