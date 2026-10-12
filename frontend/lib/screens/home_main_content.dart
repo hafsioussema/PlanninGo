@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../services/activity_service.dart';
 import '../services/user_service.dart';
-import 'dart:math';
 import 'dart:convert';
 import 'package:http/http.dart' as http;
 import 'create_event_screen.dart';
