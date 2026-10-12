@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'package:image_picker/image_picker.dart';
 import 'package:http/http.dart' as http;
 import '../../config.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -200,15 +201,19 @@ class ActivityService {
     throw Exception('Erreur lors du chargement des notes');
   }
 
-  static Future<void> addFeedback({required String activityId, String? text, List<String> imagePaths = const []}) async {
+  static Future<void> addFeedback({required String activityId, String? text, List<XFile> images = const []}) async {
     final prefs = await SharedPreferences.getInstance();
     final token = prefs.getString('auth_token');
     var uri = Uri.parse('$baseUrl/$activityId/feedback');
     var request = http.MultipartRequest('POST', uri);
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     if (text != null) request.fields['text'] = text;
-    for (final path in imagePaths) {
-      request.files.add(await http.MultipartFile.fromPath('images', path));
+    for (final image in images) {
+      request.files.add(http.MultipartFile.fromBytes(
+        'images',
+        await image.readAsBytes(),
+        filename: image.name,
+      ));
     }
     final streamed = await request.send();
     final res = await http.Response.fromStream(streamed);
