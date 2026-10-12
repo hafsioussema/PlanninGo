@@ -280,7 +280,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                                     icon: const Icon(Icons.visibility, color: Colors.white, size: 18),
                                     label: const Text('Voir profil'),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Color(0xFF6C63FF),
+                                      backgroundColor: Color(0xFF0F9D8A),
                                       foregroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       padding: const EdgeInsets.symmetric(vertical: 12),
@@ -463,7 +463,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+          colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
         ),
       ),
       child: SafeArea(
@@ -476,14 +476,14 @@ class _HomeMainContentState extends State<HomeMainContent> {
             const SizedBox(height: 16),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('Interesting events', style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
+              child: Text('Discover your next experience', style: theme.textTheme.titleLarge?.copyWith(color: Colors.white, fontWeight: FontWeight.bold)),
             ),
             const SizedBox(height: 12),
             _buildEventsCarousel(),
             const SizedBox(height: 32),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20.0),
-              child: Text('Recently announced events', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white70, fontWeight: FontWeight.bold)),
+              child: Text('Recently added', style: theme.textTheme.titleMedium?.copyWith(color: Colors.white70, fontWeight: FontWeight.bold)),
             ),
             const SizedBox(height: 12),
             _buildEventsList(),
@@ -498,7 +498,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
               child: ElevatedButton.icon(
                 onPressed: _loadingPlanning ? null : _showDateSelectorAndGenerateProgram,
                 icon: Icon(Icons.auto_awesome),
-                label: Text(_loadingPlanning ? 'Chargement...' : 'Générer mon programme week-end'),
+                label: Text(_loadingPlanning ? 'Chargement...' : 'Build my weekend plan'),
               ),
             ),
           ],
@@ -665,7 +665,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
             decoration: BoxDecoration(
               color: Colors.white.withOpacity(0.25),
               borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: Color(0xFF6C63FF).withOpacity(0.4), width: 1.5),
+              border: Border.all(color: Color(0xFF0F9D8A).withOpacity(0.4), width: 1.5),
               boxShadow: [
                 BoxShadow(
                   color: Colors.black12,
@@ -676,21 +676,21 @@ class _HomeMainContentState extends State<HomeMainContent> {
             ),
             child: TextField(
               style: TextStyle(
-                color: Colors.deepPurple[900],
+                color: Color(0xFF123B5C),
                 fontWeight: FontWeight.w600,
                 letterSpacing: 0.2,
               ),
-              cursorColor: Color(0xFF6C63FF),
+              cursorColor: Color(0xFF0F9D8A),
               onChanged: (val) => setState(() => _searchQuery = val),
               decoration: InputDecoration(
-                hintText: 'Search events...',
+                hintText: 'Search activities, workshops, sports...',
                 hintStyle: TextStyle(
-                  color: Colors.deepPurple.withOpacity(0.5),
+                  color: Color(0xFF123B5C).withOpacity(0.5),
                   fontWeight: FontWeight.w500,
                   fontSize: 16,
                 ),
                 border: InputBorder.none,
-                prefixIcon: Icon(Icons.search, color: Color(0xFF6C63FF), size: 26),
+                prefixIcon: Icon(Icons.search, color: Color(0xFF0F9D8A), size: 26),
                 contentPadding: EdgeInsets.symmetric(vertical: 18, horizontal: 18),
               ),
             ),
@@ -704,13 +704,13 @@ class _HomeMainContentState extends State<HomeMainContent> {
   Widget _buildCategorySelector() {
     // Catégories utilisées lors de la création d'événements
     final categoryItems = [
-  { "_id": "", "name": "All Categories", "icon": "🌐" },
+  { "_id": "", "name": "All activities", "icon": "🌐" },
   { "_id": "Sports", "name": "Sports", "icon": "⚽" },
   { "_id": "Music", "name": "Music", "icon": "🎵" },
-  { "_id": "Art", "name": "Art", "icon": "🎨" },
+  { "_id": "Arts", "name": "Art", "icon": "🎨" },
   { "_id": "Culture", "name": "Culture", "icon": "🏛️" },
-  { "_id": "Business", "name": "Business", "icon": "💼" },
-  { "_id": "Education", "name": "Education", "icon": "📚" }
+  { "_id": "Networking", "name": "Business", "icon": "💼" },
+  { "_id": "Workshops", "name": "Education", "icon": "📚" }
 ]
 ;
     
@@ -731,19 +731,19 @@ class _HomeMainContentState extends State<HomeMainContent> {
               isExpanded: true,
               dropdownColor: Colors.white.withOpacity(0.9),
               style: TextStyle(
-                color: Colors.deepPurple[900],
+                color: Color(0xFF123B5C),
                 fontWeight: FontWeight.w500,
               ),
-              icon: Icon(Icons.arrow_drop_down, color: Color(0xFF6C63FF)),
+              icon: Icon(Icons.arrow_drop_down, color: Color(0xFF0F9D8A)),
               decoration: InputDecoration(
-                labelText: 'Filter by category',
+                labelText: 'Explore by category',
                 labelStyle: TextStyle(
-                  color: Colors.deepPurple[800],
+                  color: Color(0xFF123B5C),
                   fontWeight: FontWeight.w500,
                 ),
                 border: InputBorder.none,
                 contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                prefixIcon: Icon(Icons.category_outlined, color: Color(0xFF6C63FF)),
+                prefixIcon: Icon(Icons.category_outlined, color: Color(0xFF0F9D8A)),
               ),
               items: categoryItems.map<DropdownMenuItem<String>>((category) {
                 return DropdownMenuItem<String>(
@@ -758,7 +758,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                       Text(
                         category['name'] ?? 'No category',
                         style: TextStyle(
-                          color: Colors.deepPurple[900],
+                          color: Color(0xFF123B5C),
                           fontWeight: FontWeight.w500,
                         ),
                       ),
@@ -953,7 +953,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                 height: highlight ? 140 : 100,
                 decoration: BoxDecoration(
                   gradient: LinearGradient(
-                    colors: [Color(0xFF6C63FF), Color(0xFFB993FF)],
+                    colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
                     begin: Alignment.topLeft,
                     end: Alignment.bottomRight,
                   ),
@@ -973,7 +973,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                 child: Container(
                   padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(
-                    color: highlight ? Colors.deepPurple : Colors.deepPurple.withOpacity(0.7),
+                    color: highlight ? Color(0xFF123B5C) : Color(0xFF123B5C).withOpacity(0.7),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Text(event['category'] ?? 'Event', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
@@ -1011,7 +1011,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                       onPressed: () async {
                         await _toggleFavorite(activityId);
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris'), backgroundColor: Colors.deepPurple),
+                          SnackBar(content: Text(isFavorite ? 'Retiré des favoris' : 'Ajouté aux favoris'), backgroundColor: Color(0xFF123B5C)),
                         );
                       },
                     ),
@@ -1019,7 +1019,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                       icon: Icon(Icons.share, color: Colors.white),
                       onPressed: () {
                         ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text('Lien copié (mock)'), backgroundColor: Colors.deepPurple),
+                          SnackBar(content: Text('Lien copié (mock)'), backgroundColor: Color(0xFF123B5C)),
                         );
                       },
                     ),
@@ -1084,8 +1084,8 @@ class _HomeMainContentState extends State<HomeMainContent> {
                               if (!isCreator)
                                 ElevatedButton(
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: highlight ? Colors.deepPurple : Colors.white,
-                                    foregroundColor: highlight ? Colors.white : Colors.deepPurple,
+                                    backgroundColor: highlight ? Color(0xFF123B5C) : Colors.white,
+                                    foregroundColor: highlight ? Colors.white : Color(0xFF123B5C),
                                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                     elevation: 0,
                                     padding: EdgeInsets.symmetric(horizontal: 18, vertical: 8),
@@ -1161,22 +1161,22 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     ),
                   ),
                   SizedBox(height: 16),
-                  Text(event['title'] ?? 'No title', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.deepPurple)),
+                  Text(event['title'] ?? 'No title', style: TextStyle(fontSize: 26, fontWeight: FontWeight.bold, color: Color(0xFF123B5C))),
                   SizedBox(height: 8),
                   if (date != null)
                     Row(
                       children: [
-                        Icon(Icons.calendar_today, color: Colors.deepPurple, size: 18),
+                        Icon(Icons.calendar_today, color: Color(0xFF123B5C), size: 18),
                         SizedBox(width: 6),
-                        Text('${date.day}/${date.month}/${date.year}', style: TextStyle(color: Colors.deepPurple)),
+                        Text('${date.day}/${date.month}/${date.year}', style: TextStyle(color: Color(0xFF123B5C))),
                       ],
                     ),
                   SizedBox(height: 8),
                   Row(
                     children: [
-                      Icon(Icons.place, color: Colors.deepPurple, size: 18),
+                      Icon(Icons.place, color: Color(0xFF123B5C), size: 18),
                       SizedBox(width: 6),
-                      Text(event['city'] ?? 'Lieu inconnu', style: TextStyle(color: Colors.deepPurple)),
+                      Text(event['city'] ?? 'Lieu inconnu', style: TextStyle(color: Color(0xFF123B5C))),
                     ],
                   ),
                   SizedBox(height: 16),
@@ -1186,9 +1186,9 @@ class _HomeMainContentState extends State<HomeMainContent> {
                   if (event['creator'] != null && event['creator']['name'] != null)
                     Row(
                       children: [
-                        Icon(Icons.person, color: Colors.deepPurple, size: 18),
+                        Icon(Icons.person, color: Color(0xFF123B5C), size: 18),
                         SizedBox(width: 6),
-                        Text('Créateur: ${event['creator']['name']}', style: TextStyle(color: Colors.deepPurple)),
+                        Text('Créateur: ${event['creator']['name']}', style: TextStyle(color: Color(0xFF123B5C))),
                       ],
                     ),
                   SizedBox(height: 16),
@@ -1205,7 +1205,7 @@ class _HomeMainContentState extends State<HomeMainContent> {
                     onPressed: () {
                       Navigator.pop(context);
                       ScaffoldMessenger.of(context).showSnackBar(
-                        SnackBar(content: Text('Inscription à l\'événement (mock)'), backgroundColor: Colors.deepPurple),
+                        SnackBar(content: Text('Inscription à l\'événement (mock)'), backgroundColor: Color(0xFF123B5C)),
                       );
                     },
                   ),
@@ -1429,9 +1429,9 @@ class _AnimatedButtonState extends State<AnimatedButton> {
         child: Container(
           padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
           decoration: BoxDecoration(
-            color: Colors.deepPurple,
+            color: Color(0xFF123B5C),
             borderRadius: BorderRadius.circular(12),
-            boxShadow: [if (!_pressed) BoxShadow(color: Colors.deepPurple.withOpacity(0.2), blurRadius: 8, offset: Offset(0, 4))],
+            boxShadow: [if (!_pressed) BoxShadow(color: Color(0xFF123B5C).withOpacity(0.2), blurRadius: 8, offset: Offset(0, 4))],
           ),
           child: Row(
             mainAxisAlignment: MainAxisAlignment.center,
