@@ -100,7 +100,7 @@ class _LoginScreenState extends State<LoginScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: SafeArea(
@@ -121,22 +121,22 @@ class _LoginScreenState extends State<LoginScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          Icons.people,
+                          Icons.bolt_rounded,
                           size: 80,
-                          color: Colors.deepPurple,
+                          color: Color(0xFF123B5C),
                         ),
                         SizedBox(height: 16),
                         Text(
-                          'Planningo',
+                          'Catalyst',
                           style: TextStyle(
                             fontSize: 32,
                             fontWeight: FontWeight.bold,
-                            color: Colors.deepPurple,
+                            color: Color(0xFF123B5C),
                           ),
                         ),
                         SizedBox(height: 8),
                         Text(
-                          'Sign in to your account',
+                          'Discover events. Connect with people.',
                           style: TextStyle(
                             fontSize: 16,
                             color: Colors.white70,
@@ -146,10 +146,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         // Email Field
                         TextFormField(
                           controller: _emailController,
-                          style: TextStyle(color: Colors.deepPurple),
+                          style: TextStyle(color: Color(0xFF123B5C)),
                           decoration: InputDecoration(
                             labelText: 'Email',
-                            prefixIcon: Icon(Icons.email, color: Colors.deepPurple),
+                            prefixIcon: Icon(Icons.email, color: Color(0xFF123B5C)),
                             filled: true,
                             fillColor: Colors.white.withOpacity(0.7),
                             border: OutlineInputBorder(
@@ -163,12 +163,12 @@ class _LoginScreenState extends State<LoginScreen> {
                         TextFormField(
                           controller: _passwordController,
                           obscureText: _obscurePassword,
-                          style: TextStyle(color: Colors.deepPurple),
+                          style: TextStyle(color: Color(0xFF123B5C)),
                           decoration: InputDecoration(
                             labelText: 'Password',
-                            prefixIcon: Icon(Icons.lock, color: Colors.deepPurple),
+                            prefixIcon: Icon(Icons.lock, color: Color(0xFF123B5C)),
                             suffixIcon: IconButton(
-                              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Colors.deepPurple),
+                              icon: Icon(_obscurePassword ? Icons.visibility : Icons.visibility_off, color: Color(0xFF123B5C)),
                               onPressed: () => setState(() => _obscurePassword = !_obscurePassword),
                             ),
                             filled: true,
@@ -186,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           child: ElevatedButton(
                             onPressed: _isLoading ? null : _login,
                             style: ElevatedButton.styleFrom(
-                              backgroundColor: Colors.deepPurple,
+                              backgroundColor: Color(0xFF123B5C),
                               foregroundColor: Colors.white,
                               shape: RoundedRectangleBorder(
                                 borderRadius: BorderRadius.circular(16),
@@ -230,7 +230,7 @@ class _LoginScreenState extends State<LoginScreen> {
                               child: Text(
                                 'Sign Up',
                                 style: TextStyle(
-                                  color: Colors.deepPurple,
+                                  color: Color(0xFF123B5C),
                                   fontWeight: FontWeight.bold,
                                 ),
                               ),
