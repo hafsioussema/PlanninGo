@@ -642,10 +642,20 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
                                   return ClipRRect(
                                     borderRadius: BorderRadius.circular(8),
                                     child: Image.network(
-                                      AppConfig.uploadsUrl + img.toString(),
+                                      AppConfig.resolveMediaUrl(img)!,
                                       height: 64,
                                       width: 64,
                                       fit: BoxFit.cover,
+                                      errorBuilder: (_, __, ___) => Container(
+                                        color: const Color(0xFFE8F7F4),
+                                        width: 64,
+                                        height: 64,
+                                        child: const Icon(
+                                          Icons.image_not_supported_outlined,
+                                          color: Color(0xFF0F766E),
+                                          size: 24,
+                                        ),
+                                      ),
                                     ),
                                   );
                                 }).toList(),
