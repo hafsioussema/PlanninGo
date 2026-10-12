@@ -13,6 +13,7 @@ import 'package:image_picker/image_picker.dart';
 import 'user_profile_screen.dart';
 import 'join_request_screen.dart';
 import '../services/report_service.dart';
+import '../widgets/catalyst_navigation.dart';
 
 class EventDetailsScreen extends StatefulWidget {
   final Map<String, dynamic> event;
@@ -367,6 +368,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         title: Text(event['title'] ?? 'Event details'),
         backgroundColor: Color(0xFF123B5C),
         actions: [
+          CatalystNavigation.menuButton(color: Colors.white),
           if (isCreator)
             IconButton(
               icon: Icon(Icons.edit),
