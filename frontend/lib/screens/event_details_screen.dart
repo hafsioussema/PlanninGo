@@ -351,6 +351,7 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
   @override
   Widget build(BuildContext context) {
     final event = widget.event;
+    final imageUrl = AppConfig.eventImageUrl(event);
     final date = event['date'] != null ? DateTime.tryParse(event['date']) : null;
     final formattedDate = date != null
         ? "${date.day.toString().padLeft(2, '0')}/${date.month.toString().padLeft(2, '0')}/${date.year}"
@@ -398,14 +399,19 @@ class _EventDetailsScreenState extends State<EventDetailsScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            if (event['thumbnail'] != null)
+            if (imageUrl != null)
               ClipRRect(
                 borderRadius: BorderRadius.vertical(bottom: Radius.circular(32)),
                 child: Image.network(
-                  AppConfig.uploadsUrl + (event['thumbnail'] ?? ''),
+                  imageUrl,
                   height: 220,
                   width: double.infinity,
                   fit: BoxFit.cover,
+                  errorBuilder: (_, __, ___) => Container(
+                    height: 220,
+                    color: const Color(0xFFE8F7F4),
+                    child: const Icon(Icons.image_not_supported_outlined, color: Color(0xFF0F766E), size: 48),
+                  ),
                 ),
               ),
             Padding(
