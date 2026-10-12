@@ -55,7 +55,7 @@ class _RequestsScreenState extends State<RequestsScreen> {
         ),
       ),
       child: Scaffold(
-        appBar: const PlanningoAppBar(title: 'Mes Demandes'),
+        appBar: const CatalystAppBar(title: 'Mes Demandes'),
         backgroundColor: Colors.transparent,
         body: FutureBuilder<List<Map<String, dynamic>>>(
           future: _requestsFuture,
