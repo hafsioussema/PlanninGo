@@ -139,7 +139,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
             insetPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 24),
             title: Row(
               children: [
-                Icon(Icons.lock, color: Colors.deepPurple),
+                Icon(Icons.lock, color: Color(0xFF123B5C)),
                 SizedBox(width: 8),
                 Text('Change Password'),
               ],
@@ -202,7 +202,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
               ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
-                  backgroundColor: Colors.deepPurple,
+                  backgroundColor: Color(0xFF123B5C),
                   foregroundColor: Colors.white,
                   shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                   padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -277,7 +277,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
     final w = weather[now.day % weather.length];
     // ---
     return Scaffold(
-      appBar: const PlanningoAppBar(title: 'Profile'),
+      appBar: const CatalystAppBar(title: 'Profile'),
       extendBodyBehindAppBar: true,
       backgroundColor: Colors.transparent,
       body: Container(
@@ -287,7 +287,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF2E2B5F), Color(0xFF6C63FF), Color(0xFFB993FF)],
+            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
           ),
         ),
         child: SafeArea(
@@ -339,7 +339,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                 child: (photoUrl == null || photoUrl!.isEmpty)
                                     ? Text(
                                         user!['name']?.isNotEmpty == true ? user!['name'][0].toUpperCase() : '',
-                                        style: TextStyle(fontSize: 36, color: Colors.deepPurple),
+                                        style: TextStyle(fontSize: 36, color: Color(0xFF123B5C)),
                                       )
                                     : null,
                               ),
@@ -358,7 +358,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     padding: EdgeInsets.all(6),
                                     child: uploadingPhoto
                                         ? SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2))
-                                        : Icon(Icons.camera_alt, size: 22, color: Colors.deepPurple),
+                                        : Icon(Icons.camera_alt, size: 22, color: Color(0xFF123B5C)),
                                   ),
                                 ),
                               ),
@@ -467,7 +467,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   ElevatedButton(
                                     onPressed: _saveProfile,
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.deepPurple,
+                                      backgroundColor: Color(0xFF123B5C),
                                       foregroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                       padding: EdgeInsets.symmetric(horizontal: 32, vertical: 16),
@@ -507,11 +507,11 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       children: [
                                         Row(
                                           children: [
-                                            Icon(Icons.location_on, color: Colors.deepPurple),
+                                            Icon(Icons.location_on, color: Color(0xFF123B5C)),
                                             SizedBox(width: 8),
                                             Text(
                                               "Location",
-                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Colors.deepPurple),
+                                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: Color(0xFF123B5C)),
                                             ),
                                           ],
                                         ),
@@ -528,7 +528,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                       icon: Icon(Icons.verified_user),
                                       label: Text('Voir mon score de confiance'),
                                       style: ElevatedButton.styleFrom(
-                                        backgroundColor: Colors.deepPurple,
+                                        backgroundColor: Color(0xFF123B5C),
                                         foregroundColor: Colors.white,
                                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                                         padding: EdgeInsets.symmetric(horizontal: 24, vertical: 12),
@@ -563,7 +563,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                     icon: Icon(Icons.favorite),
                                     label: Text("Edit my interests"),
                                     style: ElevatedButton.styleFrom(
-                                      backgroundColor: Colors.deepPurple,
+                                      backgroundColor: Color(0xFF123B5C),
                                       foregroundColor: Colors.white,
                                       shape: RoundedRectangleBorder(
                                         borderRadius: BorderRadius.circular(12),
@@ -584,7 +584,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   icon: Icon(Icons.people),
                                   label: Text("Voir tous les utilisateurs"),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.deepPurple,
+                                    backgroundColor: Color(0xFF123B5C),
                                     foregroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -605,7 +605,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   icon: Icon(Icons.pending_actions),
                                   label: Text("Mes demandes d'approbation"),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.deepPurple,
+                                    backgroundColor: Color(0xFF123B5C),
                                     foregroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -626,7 +626,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   icon: Icon(Icons.help_outline),
                                   label: Text("Comment améliorer mon score"),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.deepPurple,
+                                    backgroundColor: Color(0xFF123B5C),
                                     foregroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -640,7 +640,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                                   icon: Icon(Icons.lock),
                                   label: Text("Change password"),
                                   style: ElevatedButton.styleFrom(
-                                    backgroundColor: Colors.deepPurple,
+                                    backgroundColor: Color(0xFF123B5C),
                                     foregroundColor: Colors.white,
                                     shape: RoundedRectangleBorder(
                                       borderRadius: BorderRadius.circular(12),
@@ -668,7 +668,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: Colors.deepPurple),
+          Icon(icon, color: Color(0xFF123B5C)),
           SizedBox(width: 12),
           Text(
             "$label : ",
