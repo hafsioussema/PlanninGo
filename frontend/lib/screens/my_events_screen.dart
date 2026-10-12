@@ -279,7 +279,6 @@ Come join us!
                     itemBuilder: (context, index) {
                       final event = events[index];
                       final imageUrl = AppConfig.eventImageUrl(event);
-                      final imageUrl = AppConfig.eventImageUrl(event);
                       final date = event['date'] != null
                           ? DateTime.tryParse(event['date'])
                           : null;
@@ -458,6 +457,7 @@ Come join us!
                      itemCount: events.length,
                      itemBuilder: (context, index) {
                        final event = events[index];
+                      final imageUrl = AppConfig.eventImageUrl(event);
                        final date = event['date'] != null
                            ? DateTime.tryParse(event['date'])
                            : null;
