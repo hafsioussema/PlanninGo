@@ -57,7 +57,10 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final double cardSize = MediaQuery.of(context).size.width / 2.3;
+    final screenWidth = MediaQuery.of(context).size.width;
+    final crossAxisCount = screenWidth >= 1400 ? 4 : screenWidth >= 900 ? 3 : 2;
+    final gridWidth = screenWidth - 48 < 1550 ? screenWidth - 48 : 1550.0;
+    final cardSize = (gridWidth - 18 * (crossAxisCount - 1)) / crossAxisCount;
     return Scaffold(
       // key: _scaffoldKey, (no longer need drawer key)
       backgroundColor: const Color(0xFFF6F6F9),
@@ -112,22 +115,27 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                         }
                       },
                     ),
-                  ],
+                      ],
+                    ),
+                  ),
                 ),
                 const SizedBox(height: 36),
                 // Responsive glassmorphism grid
-                GridView.count(
-                  crossAxisCount: 2,
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  crossAxisSpacing: 18,
-                  mainAxisSpacing: 18,
-                  childAspectRatio: 1,
-                  children: [
+                Center(
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 1550),
+                    child: GridView.count(
+                      crossAxisCount: crossAxisCount,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
+                      crossAxisSpacing: 18,
+                      mainAxisSpacing: 18,
+                      childAspectRatio: 1,
+                      children: [
                     GlassCard(
                       icon: Icons.map_outlined,
                       label: 'Users Map',
-                      color: Colors.blue,
+                      color: const Color(0xFF0F9D8A),
                       size: cardSize,
                       onTap: () {
                         Navigator.of(context).push(
@@ -138,14 +146,14 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     GlassCard(
                       icon: Icons.admin_panel_settings,
                       label: 'Create Admin',
-                      color: Colors.orange,
+                      color: const Color(0xFF123B5C),
                       size: cardSize,
                       onTap: () => _showCreateAdminDialog(context),
                     ),
                     GlassCard(
                       icon: Icons.event,
                       label: 'Manage Events',
-                      color: Colors.green,
+                      color: const Color(0xFF0F9D8A),
                       size: cardSize,
                       onTap: () {
                         Navigator.of(context).push(
@@ -156,7 +164,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     GlassCard(
                       icon: Icons.pending_actions,
                       label: 'Approvals',
-                      color: Colors.orange,
+                      color: const Color(0xFF123B5C),
                       size: cardSize,
                       onTap: () {
                         Navigator.of(context).push(
@@ -178,7 +186,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     GlassCard(
                       icon: Icons.bar_chart,
                       label: 'Statistics',
-                      color: Colors.purple,
+                      color: const Color(0xFF123B5C),
                       size: cardSize,
                       onTap: () {
                         Navigator.of(context).push(
@@ -189,7 +197,7 @@ class _AdminHomeScreenState extends State<AdminHomeScreen> {
                     GlassCard(
                       icon: Icons.account_circle,
                       label: 'Profile',
-                      color: Colors.teal,
+                      color: const Color(0xFF0F9D8A),
                       size: cardSize,
                       onTap: () {
                         Navigator.of(context).push(
