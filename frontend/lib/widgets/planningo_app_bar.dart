@@ -14,55 +14,34 @@ class CatalystAppBar extends StatelessWidget implements PreferredSizeWidget {
 
   @override
   Widget build(BuildContext context) {
-    return PreferredSize(
-      preferredSize: preferredSize,
-      child: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-          ),
-          borderRadius: BorderRadius.vertical(
-            bottom: Radius.circular(24),
-          ),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 8,
-              offset: Offset(0, 4),
-            ),
-          ],
+    final theme = Theme.of(context);
+
+    return AppBar(
+      backgroundColor: Colors.white,
+      surfaceTintColor: Colors.white,
+      foregroundColor: theme.colorScheme.primary,
+      elevation: 0,
+      scrolledUnderElevation: 1,
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: theme.textTheme.titleLarge?.copyWith(
+          color: const Color(0xFF123B5C),
+          fontWeight: FontWeight.w700,
         ),
-        child: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          title: Text(
-            title,
-            style: TextStyle(
-              color: Colors.white,
-              fontWeight: FontWeight.bold,
-              fontSize: 22,
-            ),
-          ),
-          iconTheme: IconThemeData(color: Colors.white),
-          centerTitle: centerTitle,
-          automaticallyImplyLeading: true,
-          actions: actions,
-          flexibleSpace: Container(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF123B5C), Color(0xFF0F9D8A), Color(0xFF65DCC8)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-            ),
-          ),
-        ),
+      ),
+      iconTheme: const IconThemeData(color: Color(0xFF123B5C)),
+      centerTitle: centerTitle,
+      automaticallyImplyLeading: true,
+      actions: actions,
+      bottom: const PreferredSize(
+        preferredSize: Size.fromHeight(1),
+        child: Divider(height: 1, thickness: 1, color: Color(0xFFE6ECF2)),
       ),
     );
   }
 
   @override
-  Size get preferredSize => Size.fromHeight(56);
-} 
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight + 1);
+}
