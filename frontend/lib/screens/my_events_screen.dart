@@ -229,6 +229,8 @@ Come join us!
                     itemCount: events.length,
                     itemBuilder: (context, index) {
                       final event = events[index];
+                      final imageUrl = AppConfig.eventImageUrl(event);
+                      final imageUrl = AppConfig.eventImageUrl(event);
                       final date = event['date'] != null
                           ? DateTime.tryParse(event['date'])
                           : null;
@@ -274,12 +276,18 @@ Come join us!
                                 children: [
                                   ClipRRect(
                                     borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
-                                    child: event['thumbnail'] != null
+                                    child: imageUrl != null
                                         ? Image.network(
-                                            AppConfig.uploadsUrl + (event['thumbnail'] ?? ''),
+                                            imageUrl,
                                             height: 120,
                                             width: double.infinity,
                                             fit: BoxFit.cover,
+                                            errorBuilder: (_, __, ___) => Container(
+                                              height: 120,
+                                              width: double.infinity,
+                                              color: const Color(0xFFE8F7F4),
+                                              child: const Icon(Icons.image_not_supported_outlined, color: Color(0xFF0F766E), size: 36),
+                                            ),
                                           )
                                         : Container(
                                             height: 120,
@@ -446,12 +454,18 @@ Come join us!
                                  children: [
                                    ClipRRect(
                                      borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
-                                     child: event['thumbnail'] != null
+                                     child: imageUrl != null
                                          ? Image.network(
-                                             AppConfig.uploadsUrl + (event['thumbnail'] ?? ''),
+                                             imageUrl,
                                              height: 120,
                                              width: double.infinity,
                                              fit: BoxFit.cover,
+                                             errorBuilder: (_, __, ___) => Container(
+                                               height: 120,
+                                               width: double.infinity,
+                                               color: const Color(0xFFE8F7F4),
+                                               child: const Icon(Icons.image_not_supported_outlined, color: Color(0xFF0F766E), size: 36),
+                                             ),
                                            )
                                          : Container(
                                              height: 120,
