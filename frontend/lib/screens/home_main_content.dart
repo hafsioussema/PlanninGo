@@ -14,7 +14,9 @@ import 'package:intl/intl.dart';
 import 'day_program_screen.dart';
 
 class HomeMainContent extends StatefulWidget {
-  const HomeMainContent({Key? key}) : super(key: key);
+  final VoidCallback? onOpenMenu;
+
+  const HomeMainContent({Key? key, this.onOpenMenu}) : super(key: key);
 
   @override
   State<HomeMainContent> createState() => _HomeMainContentState();
@@ -625,6 +627,23 @@ class _HomeMainContentState extends State<HomeMainContent> {
       padding: const EdgeInsets.fromLTRB(20, 18, 20, 18),
       child: Row(
         children: [
+          if (widget.onOpenMenu != null) ...[
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: Colors.white.withOpacity(0.16),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: Colors.white.withOpacity(0.20)),
+              ),
+              child: IconButton(
+                tooltip: 'Open navigation menu',
+                onPressed: widget.onOpenMenu,
+                icon: const Icon(Icons.menu_rounded, color: Colors.white, size: 24),
+              ),
+            ),
+            const SizedBox(width: 12),
+          ],
           CircleAvatar(
             radius: 27,
             backgroundColor: Colors.white.withOpacity(0.18),
