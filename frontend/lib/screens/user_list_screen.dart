@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../widgets/catalyst_navigation.dart';
 import '../services/user_service.dart';
 import '../models/user.dart';
 import '../services/auth_service.dart';
@@ -267,21 +268,26 @@ class _UserListScreenState extends State<UserListScreen> with SingleTickerProvid
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: const Color(0xFFF4F7FA),
       appBar: AppBar(
-        title: Text('Discover'),
-        backgroundColor: Colors.transparent,
+        title: const Text(
+          'Discover people',
+          style: TextStyle(color: Color(0xFF123B5C), fontWeight: FontWeight.w800),
+        ),
+        backgroundColor: Colors.white,
+        surfaceTintColor: Colors.white,
+        foregroundColor: const Color(0xFF123B5C),
         elevation: 0,
+        actions: [CatalystNavigation.menuButton()],
         bottom: TabBar(
           controller: _tabController,
           tabs: [
             Tab(text: 'Suggestions'),
             Tab(text: 'Tous les utilisateurs'),
           ],
-          indicatorColor: Colors.white,
-          labelColor: Colors.white,
-          unselectedLabelColor: Colors.white70,
+          indicatorColor: const Color(0xFF0F9D8A),
+          labelColor: const Color(0xFF123B5C),
+          unselectedLabelColor: const Color(0xFF64748B),
         ),
       ),
       body: Container(
@@ -311,7 +317,7 @@ class _UserListScreenState extends State<UserListScreen> with SingleTickerProvid
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 80, 16, 8),
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
           child: TextField(
             controller: searchController,
             onChanged: _onSearch,
