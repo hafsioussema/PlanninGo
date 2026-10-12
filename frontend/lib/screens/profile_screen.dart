@@ -416,8 +416,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
                   SizedBox(height: 24),
                   // --- Info card ---
                   Card(
-                    color: Colors.white.withOpacity(0.18),
-                    elevation: 8,
+                    color: Colors.white,
+                    elevation: 1,
                     margin: EdgeInsets.symmetric(horizontal: 20),
                     shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
                     child: Padding(
