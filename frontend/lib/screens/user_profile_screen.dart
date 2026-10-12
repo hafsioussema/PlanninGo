@@ -60,11 +60,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: const Color(0xFFF4F7FA),
       appBar: AppBar(
-        title: Text('Profil de ${widget.userName}'),
-        backgroundColor: Color(0xFF0F9D8A),
-        foregroundColor: Colors.white,
+        title: Text('Profile · ${widget.userName}'),
+        backgroundColor: Colors.white,
+        foregroundColor: const Color(0xFF123B5C),
+        surfaceTintColor: Colors.white,
         elevation: 0,
+        scrolledUnderElevation: 1,
         actions: [
           // Bouton pour voir le trust score
           IconButton(
@@ -80,12 +83,12 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 ),
               );
             },
-            tooltip: 'Voir le score de confiance',
+            tooltip: 'View trust score',
           ),
         ],
       ),
       body: _isLoading
-          ? Center(child: CircularProgressIndicator(color: Color(0xFF0F9D8A)))
+          ? const Center(child: CircularProgressIndicator(color: Color(0xFF0F9D8A)))
           : _error != null
               ? _buildErrorWidget()
               : _buildProfileContent(),
@@ -100,7 +103,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           Icon(Icons.error_outline, size: 64, color: Colors.red),
           SizedBox(height: 16),
           Text(
-            'Erreur de chargement',
+            'Profile could not be loaded',
             style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
           SizedBox(height: 8),
@@ -108,7 +111,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
           SizedBox(height: 16),
           ElevatedButton(
             onPressed: _loadUserData,
-            child: Text('Réessayer'),
+            child: Text('Try again'),
             style: ElevatedButton.styleFrom(
               backgroundColor: Color(0xFF0F9D8A),
               foregroundColor: Colors.white,
@@ -123,10 +126,14 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
     if (_userProfile == null) return _buildErrorWidget();
 
     return SingleChildScrollView(
-      child: Column(
-        children: [
-          // En-tête du profil
-          _buildProfileHeader(),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 40),
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 1080),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _buildProfileHeader(),
           
           // Statistiques
           if (_userStats != null) _buildStatsSection(),
@@ -173,74 +180,125 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             ),
           ),
           
-          SizedBox(height: 24),
-        ],
+              const SizedBox(height: 24),
+            ],
+          ),
+        ),
       ),
     );
   }
 
   Widget _buildProfileHeader() {
+    final name = _userProfile!['name']?.toString().trim() ?? 'Community member';
+    final email = _userProfile!['email']?.toString().trim() ?? 'Email not available';
+    final rawPhoto = _userProfile!['photo']?.toString();
+    final photoUrl = rawPhoto == null || rawPhoto.isEmpty
+        ? null
+        : rawPhoto.startsWith('http://') || rawPhoto.startsWith('https://')
+            ? rawPhoto
+            : rawPhoto.startsWith('/')
+                ? AppConfig.apiBaseUrl + rawPhoto
+                : AppConfig.uploadsUrl + rawPhoto;
+    String memberSince = '';
+    if (_userStats != null && _userStats!['memberSince'] != null) {
+      final date = DateTime.tryParse(_userStats!['memberSince'].toString());
+      if (date != null) memberSince = DateFormat('MMM yyyy').format(date);
+    }
+
     return Container(
       width: double.infinity,
+      margin: const EdgeInsets.only(bottom: 18),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [Color(0xFF0F9D8A), Color(0xFF65DCC8)],
+        gradient: const LinearGradient(
+          colors: [Color(0xFF123B5C), Color(0xFF0F766E), Color(0xFF0F9D8A)],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: const [
+          BoxShadow(color: Color(0x18123B5C), blurRadius: 22, offset: Offset(0, 9)),
+        ],
       ),
-      child: Padding(
-        padding: EdgeInsets.all(24),
-        child: Column(
-          children: [
-            // Photo de profil
-            CircleAvatar(
-              radius: 50,
-              backgroundColor: Colors.white,
-              backgroundImage: _userProfile!['photo'] != null
-                  ? NetworkImage('${AppConfig.apiBaseUrl}${_userProfile!['photo']}')
-                  : null,
-              child: _userProfile!['photo'] == null
-                  ? Text(
-                      (_userProfile!['name']?.toString() ?? 'U').substring(0, 1).toUpperCase(),
-                      style: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Color(0xFF0F9D8A)),
-                    )
-                  : null,
-            ),
-            SizedBox(height: 16),
-            
-            // Nom
-            Text(
-              _userProfile!['name']?.toString() ?? 'Utilisateur',
-              style: TextStyle(
-                fontSize: 24,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-              ),
-            ),
-            
-            // Email
-            Text(
-              _userProfile!['email']?.toString() ?? 'Email non disponible',
-              style: TextStyle(
-                fontSize: 16,
-                color: Colors.white70,
-              ),
-            ),
-            
-            // Date d'inscription
-            if (_userStats != null)
-              Padding(
-                padding: EdgeInsets.only(top: 8),
-                child: Text(
-                  'Membre depuis ${DateFormat('dd/MM/yyyy').format(DateTime.parse(_userStats!['memberSince']?.toString() ?? DateTime.now().toIso8601String()))}',
-                  style: TextStyle(
-                    fontSize: 14,
-                    color: Colors.white60,
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(24),
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: LayoutBuilder(
+            builder: (context, constraints) {
+              final compact = constraints.maxWidth < 560;
+              final avatar = CircleAvatar(
+                radius: 48,
+                backgroundColor: Colors.white,
+                backgroundImage: photoUrl == null ? null : NetworkImage(photoUrl),
+                child: photoUrl == null
+                    ? Text(
+                        name.isEmpty ? 'C' : name.substring(0, 1).toUpperCase(),
+                        style: const TextStyle(fontSize: 31, fontWeight: FontWeight.w800, color: Color(0xFF0F9D8A)),
+                      )
+                    : null,
+              );
+              final identity = Column(
+                crossAxisAlignment: compact ? CrossAxisAlignment.center : CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'CATALYST COMMUNITY',
+                    style: TextStyle(color: Colors.white.withOpacity(0.76), fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 1.4),
                   ),
-                ),
-              ),
-          ],
+                  const SizedBox(height: 8),
+                  Text(
+                    name,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: compact ? TextAlign.center : TextAlign.left,
+                    style: const TextStyle(color: Colors.white, fontSize: 26, height: 1.2, fontWeight: FontWeight.w800),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    email,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    textAlign: compact ? TextAlign.center : TextAlign.left,
+                    style: TextStyle(color: Colors.white.withOpacity(0.82), fontSize: 14),
+                  ),
+                  if (memberSince.isNotEmpty) ...[
+                    const SizedBox(height: 10),
+                    Row(
+                      mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max,
+                      mainAxisAlignment: compact ? MainAxisAlignment.center : MainAxisAlignment.start,
+                      children: [
+                        const Icon(Icons.calendar_month_outlined, color: Colors.white70, size: 16),
+                        const SizedBox(width: 6),
+                        Text('Member since $memberSince', style: TextStyle(color: Colors.white.withOpacity(0.82), fontSize: 12)),
+                      ],
+                    ),
+                  ],
+                ],
+              );
+              if (compact) {
+                return Column(
+                  children: [
+                    avatar,
+                    const SizedBox(height: 16),
+                    identity,
+                  ],
+                );
+              }
+              return Row(
+                children: [
+                  avatar,
+                  const SizedBox(width: 20),
+                  Expanded(child: identity),
+                  const SizedBox(width: 12),
+                  Container(
+                    width: 44,
+                    height: 44,
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.12), borderRadius: BorderRadius.circular(14)),
+                    child: const Icon(Icons.people_alt_outlined, color: Colors.white, size: 23),
+                  ),
+                ],
+              );
+            },
+          ),
         ),
       ),
     );
@@ -258,7 +316,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Statistiques',
+                'Activity at a glance',
                 style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF123B5C)),
               ),
               SizedBox(height: 16),
@@ -266,7 +324,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 children: [
                   Expanded(
                     child: _buildStatCard(
-                      'Activités totales',
+                      'Total activities',
                       (_userStats!['totalActivities'] ?? 0).toString(),
                       Icons.event,
                     ),
@@ -274,7 +332,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                   SizedBox(width: 12),
                   Expanded(
                     child: _buildStatCard(
-                      'Créées',
+                      'Created',
                       (_userStats!['createdActivities'] ?? 0).toString(),
                       Icons.add_circle,
                     ),
@@ -286,7 +344,7 @@ class _UserProfileScreenState extends State<UserProfileScreen> {
                 children: [
                   Expanded(
                     child: _buildStatCard(
-                      'Participations',
+                      'Joined',
                       (_userStats!['participatedActivities'] ?? 0).toString(),
                       Icons.people,
                     ),
