@@ -7,14 +7,16 @@ Mobile app to discover activities, meet people and join events. Built during a s
 Click a preview to watch the full video in your browser.
 
 <table>
-  <tr><th>Presentation with voice-over 16:9 (3 min 48)</th><th>Vertical 9:16 (3 min 42)</th></tr>
+  <tr><th>Horizontal 16:9 (2 min 45)</th><th>Vertical 9:16 (2 min 45)</th></tr>
   <tr>
-    <td><a href="https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo.mp4"><img src="docs/demo/preview.gif" width="480" alt="Catalyst demo"></a></td>
-    <td><a href="https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo_Vertical.mp4"><img src="docs/demo/preview_vertical.gif" width="200" alt="Catalyst vertical demo"></a></td>
+    <td><a href="https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo_Horizontal.mp4"><img src="docs/demo/preview_horizontal.gif" width="520" alt="Catalyst demo"></a></td>
+    <td><a href="https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo_Vertical.mp4"><img src="docs/demo/preview_vertical.gif" width="220" alt="Catalyst vertical demo"></a></td>
   </tr>
 </table>
 
-▶️ Watch: [Presentation](https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo.mp4) · [Vertical](https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo_Vertical.mp4)
+▶️ Watch: [Horizontal](https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo_Horizontal.mp4) · [Vertical](https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo_Vertical.mp4) · [Presentation with voice-over (3 min 48)](https://cdn.jsdelivr.net/gh/hafsioussema/PlanninGo@main/docs/demo/Catalyst_Demo.mp4)
+
+**Shown in the demo:** sign-up and interests · personalized home · search and join activities · weekend planner · creating an event with photo, price and place on the map · participants and real-time chat · meeting people nearby · profile and trust score.
 
 ## Features
 
@@ -27,7 +29,8 @@ Click a preview to watch the full video in your browser.
 ## Tech stack
 
 - **Mobile:** Flutter / Dart
-- **Backend:** Node.js, Express, MongoDB (Mongoose), REST APIs, Socket.IO
+- **Backend:** Node.js, Express, MongoDB (Mongoose), REST APIs, Socket.IO, JWT + bcrypt, Multer, Nodemailer
+- **Mobile libraries:** Provider, Dio, flutter_map (OpenStreetMap), Geolocator, image_picker, flutter_secure_storage, fl_chart
 
 The latest Catalyst version is on the [`catalyst-v1`](../../tree/catalyst-v1) branch.
 
